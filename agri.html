@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agriculture Traditionnelle - NutriScope</title>
+    <!-- Modern Font: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .agri-page-container {
+            padding: 20px 40px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .agri-hero {
+            position: relative;
+            background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1464047736614-af63643285bf?auto=format&fit=crop&q=80&w=1200');
+            background-size: cover;
+            background-position: center;
+            border-radius: var(--radius-lg);
+            padding: 100px 40px;
+            text-align: center;
+            color: white;
+            margin-bottom: 60px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .agri-hero h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .agri-hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        .method-section {
+            display: flex;
+            align-items: center;
+            gap: 50px;
+            margin-bottom: 80px;
+        }
+
+        .method-section.reverse {
+            flex-direction: row-reverse;
+        }
+
+        .method-image {
+            flex: 1;
+            height: 450px;
+            border-radius: var(--radius-lg);
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--shadow-md);
+            position: relative;
+        }
+
+        .method-image::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius-lg);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+        }
+
+        .img-olive {
+            background-image: url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=800');
+        }
+
+        .img-bees {
+            background-image: url('https://images.unsplash.com/photo-1563229864-ea23df32d034?auto=format&fit=crop&q=80&w=800');
+        }
+
+        .method-content {
+            flex: 1;
+        }
+
+        .method-tag {
+            display: inline-block;
+            background: rgba(82, 99, 21, 0.1);
+            color: var(--primary);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .method-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .method-content p {
+            color: var(--text);
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .features-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .features-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .features-list i {
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 900px) {
+            .method-section, .method-section.reverse {
+                flex-direction: column;
+                gap: 30px;
+            }
+            .method-image {
+                width: 100%;
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <svg class="custom-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="gradGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#a3b18a" />
+                            <stop offset="30%" stop-color="#526315" />
+                            <stop offset="70%" stop-color="#3a4710" />
+                            <stop offset="100%" stop-color="#1a240f" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M 160 170 C 150 150 140 140 120 130 C 80 110 50 140 40 100 C 30 60 60 30 100 25 C 140 20 175 55 170 100 C 165 145 130 175 100 175 C 70 175 40 155 35 120" fill="none" stroke="url(#gradGreen)" stroke-width="8" stroke-linecap="round" />
+                    <path d="M 158 168 C 148 148 138 138 118 128 C 78 108 48 138 38 98 C 28 58 58 28 98 23 C 138 18 173 53 168 98 C 163 143 128 173 98 173 C 68 173 38 153 33 118" fill="none" stroke="#713f12" stroke-width="1.5" opacity="0.4" />
+                    <g transform="translate(100, 115)">
+                        <text x="-25" y="0" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle">N</text>
+                        <text x="25" y="10" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle" style="text-shadow: -2px 0px 5px rgba(0,0,0,0.3);">S</text>
+                        <g transform="translate(-62, 10) rotate(-160) scale(1.5)">
+                            <path d="M 0 0 C -10 -5 -15 -20 0 -35 C 15 -20 10 -5 0 0 Z" fill="url(#gradGreen)" stroke="#1a240f" stroke-width="0.8" />
+                            <path d="M 0 0 L 0 -25 M 0 -15 L 8 -22 M 0 -15 L -8 -22" fill="none" stroke="#713f12" stroke-width="0.5" />
+                        </g>
+                    </g>
+                </svg>
+                <div class="brand-text">
+                    <h1><span class="nutri-text">Nutri</span><span class="scope-text">Scope</span></h1>
+                    <div class="tagline">
+                        <span class="line"></span>
+                        <span class="text" data-i18n="tagline-text">NATURE & NUTRITION IN FOCUS</span>
+                        <span class="line"></span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="index.html"><i class="fa-solid fa-store"></i> <span data-i18n="sidebar-store">Boutique Principale</span></a></li>
+                    <li><a href="benefits.html"><i class="fa-solid fa-heart-pulse"></i> <span data-i18n="sidebar-benefits">Bienfaits Naturels</span></a></li>
+                    <li><a href="nutrition.html"><i class="fa-solid fa-seedling"></i> <span data-i18n="sidebar-nutrition">Nutrition Naturelle</span></a></li>
+                    <li class="active"><a href="agri.html"><i class="fa-solid fa-wheat-awn"></i> <span data-i18n="sidebar-agri">Agro. Traditionnel</span></a></li>
+                    <li><a href="tracking.html"><i class="fa-solid fa-truck-fast"></i> <span data-i18n="sidebar-track">Suivi de Livraison</span></a></li>
+                    <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> <span data-i18n="sidebar-about">À Propos de Nous</span></a></li>
+                    <li><hr style="border: none; border-top: 1px solid rgba(0,0,0,0.05); margin: 10px 0;"></li>
+                    <li><a href="client.html" class="login-btn"><i class="fa-solid fa-user"></i> <span data-i18n="login-text">Compte</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <nav class="top-nav">
+                    <ul>
+                        <li><a href="index.html"><i class="fa-solid fa-house"></i> <span data-i18n="nav-home">Accueil</span></a></li>
+                        <li><a href="contact.html"><i class="fa-solid fa-address-book"></i> <span data-i18n="nav-contact">Contact</span></a></li>
+                        <li><a href="#" class="cart-btn"><i class="fa-solid fa-basket-shopping"></i> <span data-i18n="cart-text">Panier</span> <span class="cart-count">0</span></a></li>
+                        <li class="nav-lang-dropdown">
+                            <a href="#"><i class="fa-solid fa-globe"></i> <span data-i18n="nav-lang">Langue</span> <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+                            <div class="lang-dropdown-content">
+                                <button class="lang-btn" data-lang="fr">Français</button>
+                                <button class="lang-btn" data-lang="en">English</button>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+
+            </header>
+
+            <section class="agri-page-container">
+                
+                <div class="agri-hero">
+                    <h2 data-i18n="agri-hero-title">L'Héritage de la Terre</h2>
+                    <p data-i18n="agri-hero-sub">Le respect des saisons, la préservation de la biodiversité et la transmission des savoir-faire ancestraux sont au cœur de l'agriculture de notre terroir.</p>
+                </div>
+
+                <div class="method-section">
+                    <div class="method-image img-olive"></div>
+                    <div class="method-content">
+                        <span class="method-tag" data-i18n="agri-tag-1">Oléiculture</span>
+                        <h3 data-i18n="agri-h1-title">L'Art de l'Huile d'Olive</h3>
+                        <p data-i18n="agri-h1-desc">Dans les montagnes de Kabylie et des Aurès, nos oléiculteurs perpétuent la récolte manuelle et la pression à froid. Aucun procédé chimique ni thermique n'altère la pureté des olives, garantissant ainsi une huile vierge extra d'une qualité inégalée, gorgée de lumière et de polyphénols.</p>
+                        <ul class="features-list">
+                            <li><i class="fa-solid fa-check"></i> <span data-i18n="agri-feat-1">Récolte artisanale à la main</span></li>
+                            <li><i class="fa-solid fa-check"></i> <span data-i18n="agri-feat-2">Extraction à froid (moins de 27°C)</span></li>
+                            <li><i class="fa-solid fa-check"></i> <span data-i18n="agri-feat-3">Aucun traitement chimique sur les sols</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="method-section reverse">
+                    <div class="method-image img-bees"></div>
+                    <div class="method-content">
+                        <span class="method-tag" data-i18n="agri-tag-2">Apiculture Pastorale</span>
+                        <h3 data-i18n="agri-h2-title">Transhumance et Respect des Abeilles</h3>
+                        <p data-i18n="agri-h2-desc">Le miel authentique exige des environnements préservés. Nos apiculteurs pratiquent la transhumance, déplaçant leurs ruches au gré des floraisons sauvages (jujubier, eucalyptus, lavande) vers des zones vierges de toute pollution industrielle ou agricole. Un pacte silencieux entre l'homme et l'abeille.</p>
+                        <ul class="features-list">
+                            <li><i class="fa-solid fa-check"></i> <span data-i18n="agri-feat-4">Ruches en zones sauvages protégées</span></li>
+                            <li><i class="fa-solid fa-check"></i> <span data-i18n="agri-feat-5">Extraction à froid sans pasteurisation</span></li>
+                            <li><i class="fa-solid fa-check"></i> <span data-i18n="agri-feat-6">Préservation et soin respectueux des colonies</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentLang = localStorage.getItem('preferred-lang') || 'fr';
+            
+            const localTranslations = {
+                fr: {
+                    "agri-hero-title": "L'Héritage de la Terre",
+                    "agri-hero-sub": "Le respect des saisons, la préservation de la biodiversité et la transmission des savoir-faire ancestraux sont au cœur de l'agriculture de notre terroir.",
+                    "agri-tag-1": "Oléiculture",
+                    "agri-h1-title": "L'Art de l'Huile d'Olive",
+                    "agri-h1-desc": "Dans les montagnes de Kabylie et des Aurès, nos oléiculteurs perpétuent la récolte manuelle et la pression à froid. Aucun procédé chimique ni thermique n'altère la pureté des olives, garantissant ainsi une huile vierge extra d'une qualité inégalée, gorgée de lumière et de polyphénols.",
+                    "agri-feat-1": "Récolte artisanale à la main",
+                    "agri-feat-2": "Extraction à froid (moins de 27°C)",
+                    "agri-feat-3": "Aucun traitement chimique sur les sols",
+                    "agri-tag-2": "Apiculture Pastorale",
+                    "agri-h2-title": "Transhumance et Respect des Abeilles",
+                    "agri-h2-desc": "Le miel authentique exige des environnements préservés. Nos apiculteurs pratiquent la transhumance, déplaçant leurs ruches au gré des floraisons sauvages (jujubier, eucalyptus, lavande) vers des zones vierges de toute pollution industrielle ou agricole. Un pacte silencieux entre l'homme et l'abeille.",
+                    "agri-feat-4": "Ruches en zones sauvages protégées",
+                    "agri-feat-5": "Extraction à froid sans pasteurisation",
+                    "agri-feat-6": "Préservation et soin respectueux des colonies"
+                },
+                en: {
+                    "agri-hero-title": "The Heritage of the Land",
+                    "agri-hero-sub": "Respect for the seasons, preservation of biodiversity, and transmission of ancestral know-how are at the heart of our local agriculture.",
+                    "agri-tag-1": "Olive Growing",
+                    "agri-h1-title": "The Art of Olive Oil",
+                    "agri-h1-desc": "In the mountains of Kabylia and the Aurès, our olive growers continue manual harvesting and cold extraction. No chemical or thermal process alters the purity of the olives, guaranteeing extra virgin oil of unparalleled quality, full of light and polyphenols.",
+                    "agri-feat-1": "Artisanal hand picking",
+                    "agri-feat-2": "Cold extraction (under 27°C)",
+                    "agri-feat-3": "No chemical treatment on the soil",
+                    "agri-tag-2": "Pastoral Beekeeping",
+                    "agri-h2-title": "Transhumance and Respect for Bees",
+                    "agri-h2-desc": "Authentic honey requires preserved environments. Our beekeepers practice transhumance, moving their hives according to wild blooms (jujube, eucalyptus, lavender) to areas free of any industrial or agricultural pollution. A silent pact between man and bee.",
+                    "agri-feat-4": "Hives in protected wild areas",
+                    "agri-feat-5": "Cold extraction without pasteurization",
+                    "agri-feat-6": "Preservation and respectful care of colonies"
+                }
+            };
+            
+            function applyLocalTranslations(lang) {
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (localTranslations[lang] && localTranslations[lang][key]) {
+                        el.textContent = localTranslations[lang][key];
+                    }
+                });
+            }
+            
+            applyLocalTranslations(currentLang);
+            
+            const langBtns = document.querySelectorAll('.lang-btn');
+            langBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const l = btn.getAttribute('data-lang');
+                    setTimeout(() => applyLocalTranslations(l), 50);
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

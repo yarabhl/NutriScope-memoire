@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Client - NutriScope</title>
+    <!-- Modern Font: Outfit -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&family=Playfair+Display:wght@700;900&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* ===== CLIENT SPACE STYLE START ===== */
+        .client-page-container {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .client-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .client-container h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--primary);
+            font-size: 2rem;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .client-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .input-row>* {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+        }
+
+        @media (max-width: 600px) {
+            .input-row {
+                flex-direction: column;
+            }
+        }
+
+        .client-form input:not([type="checkbox"]),
+        .client-form select {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            background: #fafafa;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .client-form input:not([type="checkbox"]):focus,
+        .client-form select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(82, 99, 21, 0.1);
+        }
+
+        /* Regular buttons inside form */
+        .client-form button[type="submit"] {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .client-form button:hover {
+            background: var(--dark-green);
+            transform: translateY(-2px);
+        }
+
+        .switch {
+            text-align: center;
+            margin-top: 25px;
+            cursor: pointer;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+
+        .switch:hover {
+            color: var(--dark-green);
+            text-decoration: underline;
+        }
+
+        /* ===== CLIENT SPACE STYLE END ===== */
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <svg class="custom-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="gradGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#a3b18a" />
+                            <stop offset="30%" stop-color="#526315" />
+                            <stop offset="70%" stop-color="#3a4710" />
+                            <stop offset="100%" stop-color="#1a240f" />
+                        </linearGradient>
+                    </defs>
+                    <path
+                        d="M 160 170 C 150 150 140 140 120 130 C 80 110 50 140 40 100 C 30 60 60 30 100 25 C 140 20 175 55 170 100 C 165 145 130 175 100 175 C 70 175 40 155 35 120"
+                        fill="none" stroke="url(#gradGreen)" stroke-width="8" stroke-linecap="round" />
+                    <path
+                        d="M 158 168 C 148 148 138 138 118 128 C 78 108 48 138 38 98 C 28 58 58 28 98 23 C 138 18 173 53 168 98 C 163 143 128 173 98 173 C 68 173 38 153 33 118"
+                        fill="none" stroke="#713f12" stroke-width="1.5" opacity="0.4" />
+                    <g transform="translate(100, 115)">
+                        <text x="-25" y="0" font-family="'Playfair Display', serif" font-weight="900" font-size="80"
+                            fill="url(#gradGreen)" text-anchor="middle">N</text>
+                        <text x="25" y="10" font-family="'Playfair Display', serif" font-weight="900" font-size="80"
+                            fill="url(#gradGreen)" text-anchor="middle"
+                            style="text-shadow: -2px 0px 5px rgba(0,0,0,0.3);">S</text>
+                        <g transform="translate(-62, 10) rotate(-160) scale(1.5)">
+                            <path d="M 0 0 C -10 -5 -15 -20 0 -35 C 15 -20 10 -5 0 0 Z" fill="url(#gradGreen)"
+                                stroke="#1a240f" stroke-width="0.8" />
+                            <path d="M 0 0 L 0 -25 M 0 -15 L 8 -22 M 0 -15 L -8 -22" fill="none" stroke="#713f12"
+                                stroke-width="0.5" />
+                        </g>
+                    </g>
+                </svg>
+                <div class="brand-text">
+                    <h1><span class="nutri-text">Nutri</span><span class="scope-text">Scope</span></h1>
+                    <div class="tagline">
+                        <span class="line"></span>
+                        <span class="text">NATURE & NUTRITION IN FOCUS</span>
+                        <span class="line"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section for future pages -->
+            <div class="pages-placeholder" style="margin-bottom: 30px;">
+            </div>
+
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="index.html"><i class="fa-solid fa-store"></i> <span data-i18n="sidebar-store">Boutique
+                                Principale</span></a></li>
+                    <li><a href="benefits.html"><i class="fa-solid fa-heart-pulse"></i> <span
+                                data-i18n="sidebar-benefits">Bienfaits Naturels</span></a></li>
+
+                    <li><a href="tracking.html"><i class="fa-solid fa-truck-fast"></i> <span
+                                data-i18n="sidebar-track">Suivi de
+                                Livraison</span></a></li>
+                    <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> <span data-i18n="sidebar-about">À
+                                Propos de
+                                Nous</span></a></li>
+                    <li>
+                        <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.05); margin: 10px 0;">
+                    </li>
+                    <li class="active"><a href="client.html" class="login-btn"><i class="fa-solid fa-user"></i> <span
+                                data-i18n="login-text">Compte</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <nav class="top-nav">
+                    <ul>
+                        <li><a href="index.html"><i class="fa-solid fa-house"></i> <span
+                                    data-i18n="nav-home">Accueil</span></a></li>
+                        <li><a href="#"><i class="fa-solid fa-address-book"></i> <span
+                                    data-i18n="nav-contact">Contact</span></a></li>
+                        <li><a href="cart.html" class="cart-btn"><i class="fa-solid fa-basket-shopping"></i> <span
+                                    data-i18n="cart-text">Panier</span> <span class="cart-count">0</span></a></li>
+                        <li class="nav-lang-dropdown">
+                            <a href="#"><i class="fa-solid fa-globe"></i> <span data-i18n="nav-lang">Langue</span> <i
+                                    class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+                            <div class="lang-dropdown-content">
+                                <button class="lang-btn" data-lang="fr">Français</button>
+                                <button class="lang-btn" data-lang="en">English</button>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+
+            </header>
+
+            <section class="client-page-container">
+                <div class="client-container">
+                    <h2 data-i18n="login-title">Espace Client</h2>
+
+                    <div id="loginForm">
+                        <form class="client-form">
+                            <input type="email" placeholder="Email" data-i18n="email-placeholder" required>
+                            <input type="password" placeholder="Mot de passe" data-i18n="password-placeholder" required>
+                            <button type="submit" data-i18n="btn-login">Se connecter</button>
+                        </form>
+                        <p class="switch" onclick="showRegister()" data-i18n="switch-register">Créer un nouveau compte
+                        </p>
+                    </div>
+
+                    <div id="registerForm" style="display:none">
+                        <form class="client-form">
+                            <input type="text" placeholder="Nom complet" data-i18n="name-placeholder" required>
+                            <input type="email" placeholder="Email" data-i18n="email-placeholder" required>
+                            <input type="tel" placeholder="Numéro de téléphone" data-i18n="phone-placeholder" required>
+                            <input type="password" placeholder="Mot de passe" data-i18n="password-placeholder" required>
+                            <button type="submit" data-i18n="btn-register">Créer un compte</button>
+                        </form>
+                        <p class="switch" onclick="showLogin()" data-i18n="switch-login">Déjà un compte ? Se connecter
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentLang = localStorage.getItem('preferred-lang') || 'fr';
+            const localTranslations = {
+                fr: {
+                    "login-title": "Espace Client",
+                    "email-placeholder": "Email",
+                    "password-placeholder": "Mot de passe",
+                    "btn-login": "Se connecter",
+                    "switch-register": "Créer un nouveau compte",
+                    "register-title": "Créer un compte",
+                    "name-placeholder": "Nom complet",
+                    "phone-placeholder": "Numéro de téléphone",
+                    "btn-register": "Créer un compte",
+                    "switch-login": "Déjà un compte ? Se connecter"
+                },
+                en: {
+                    "login-title": "Client Area",
+                    "email-placeholder": "Email",
+                    "password-placeholder": "Password",
+                    "btn-login": "Log in",
+                    "switch-register": "Create new account",
+                    "register-title": "Create Account",
+                    "name-placeholder": "Full Name",
+                    "phone-placeholder": "Phone Number",
+                    "btn-register": "Create an account",
+                    "switch-login": "Already have an account? Log in"
+                }
+            };
+
+            function applyLocalTranslations(lang) {
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (localTranslations[lang] && localTranslations[lang][key]) {
+                        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                            el.placeholder = localTranslations[lang][key];
+                        } else if (el.tagName === 'OPTION') {
+                            el.text = localTranslations[lang][key];
+                        } else {
+                            el.textContent = localTranslations[lang][key];
+                        }
+                    }
+                });
+            }
+
+            applyLocalTranslations(currentLang);
+
+            const langBtns = document.querySelectorAll('.lang-btn');
+            langBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const l = btn.getAttribute('data-lang');
+                    setTimeout(() => applyLocalTranslations(l), 50);
+                });
+            });
+        });
+
+
+
+        function showRegister() {
+            document.getElementById("loginForm").style.display = "none";
+            document.getElementById("registerForm").style.display = "block";
+            const title = document.querySelector('.client-container h2');
+            title.setAttribute('data-i18n', 'register-title');
+            title.textContent = localStorage.getItem('preferred-lang') === 'en' ? 'Create Account' : 'Créer un compte';
+        }
+
+        function showLogin() {
+            document.getElementById("registerForm").style.display = "none";
+            document.getElementById("loginForm").style.display = "block";
+            const title = document.querySelector('.client-container h2');
+            title.setAttribute('data-i18n', 'login-title');
+            title.textContent = localStorage.getItem('preferred-lang') === 'en' ? 'Client Area' : 'Espace Client';
+        }
+    </script>
+</body>
+
+</html>
