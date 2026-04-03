@@ -9,161 +9,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
 
-    <style>
-        .contact-page-container {
-            display: flex;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .contact-wrapper {
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
-            width: 100%;
-            max-width: 900px;
-            display: flex;
-            overflow: hidden;
-            border: 1px solid rgba(0,0,0,0.05);
-        }
-
-        .contact-info {
-            background: linear-gradient(135deg, #526315, #3a4710);
-            color: white;
-            padding: 40px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .contact-info h3 {
-            font-family: 'Playfair Display', serif;
-            font-size: 2rem;
-            margin-bottom: 10px;
-        }
-
-        .contact-info p {
-            opacity: 0.9;
-            margin-bottom: 40px;
-            line-height: 1.6;
-        }
-
-        .info-item {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 25px;
-        }
-
-        .info-item i {
-            font-size: 1.2rem;
-            color: #a3b18a;
-        }
-
-        .social-links {
-            display: flex;
-            gap: 15px;
-            margin-top: auto;
-        }
-        
-        .social-links a {
-            color: white;
-            background: rgba(255,255,255,0.1);
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            transition: all 0.3s ease;
-            text-decoration: none;
-        }
-
-        .social-links a:hover {
-            background: #a3b18a;
-            color: #1a240f;
-            transform: translateY(-3px);
-        }
-
-        .contact-form-section {
-            padding: 40px;
-            flex: 1.5;
-            background: #fafafa;
-        }
-
-        .contact-form-section h3 {
-            font-size: 1.8rem;
-            color: var(--primary);
-            margin-bottom: 25px;
-            font-family: 'Playfair Display', serif;
-        }
-
-        .contact-form {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .input-group {
-            display: flex;
-            gap: 15px;
-        }
-
-        .input-group input {
-            flex: 1;
-        }
-
-        .contact-form input, .contact-form textarea {
-            padding: 15px;
-            border-radius: 8px;
-            border: 1px solid #ddd;
-            font-family: inherit;
-            font-size: 15px;
-            transition: all 0.3s ease;
-            background: white;
-        }
-
-        .contact-form textarea {
-            resize: vertical;
-            min-height: 120px;
-        }
-
-        .contact-form input:focus, .contact-form textarea:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(82, 99, 21, 0.1);
-        }
-
-        .submit-btn {
-            background: var(--primary);
-            color: white;
-            padding: 15px 30px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            align-self: flex-start;
-        }
-
-        .submit-btn:hover {
-            background: var(--dark-green);
-            transform: translateY(-2px);
-        }
-
-        @media (max-width: 768px) {
-            .contact-wrapper {
-                flex-direction: column;
-            }
-            .input-group {
-                flex-direction: column;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="css/contact.css">
 </head>
 
 <body>
@@ -206,13 +54,15 @@
 
             <nav class="nav-menu">
                 <ul>
-                    <li><a href="index.html"><i class="fa-solid fa-store"></i> <span data-i18n="sidebar-store">Boutique Principale</span></a></li>
+                    <li><a href="index.html"><i class="fa-solid fa-house"></i> <span data-i18n="nav-home">Accueil</span></a></li>
+                    <li><a href="shop.html"><i class="fa-solid fa-store"></i> <span data-i18n="sidebar-store">Boutique</span></a></li>
                     <li><a href="benefits.html"><i class="fa-solid fa-heart-pulse"></i> <span data-i18n="sidebar-benefits">Bienfaits Naturels</span></a></li>
-
                     <li><a href="tracking.html"><i class="fa-solid fa-truck-fast"></i> <span data-i18n="sidebar-track">Suivi de Livraison</span></a></li>
-                    <li><a href="#"><i class="fa-solid fa-circle-info"></i> <span data-i18n="sidebar-about">À Propos de Nous</span></a></li>
-                    <li><hr style="border: none; border-top: 1px solid rgba(0,0,0,0.05); margin: 10px 0;"></li>
-                    <li><a href="client.html" class="login-btn"><i class="fa-solid fa-user"></i> <span data-i18n="login-text">Compte</span></a></li>
+                    <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> <span data-i18n="sidebar-about">À Propos</span></a></li>
+                    <li>
+                        <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.05); margin: 10px 0;">
+                    </li>
+                    <li><a href="account.html" class="login-btn"><i class="fa-solid fa-user-circle"></i> <span data-i18n="nav-account">Mon Compte</span></a></li>
                 </ul>
             </nav>
         </aside>
@@ -276,7 +126,7 @@
                     <div class="contact-form-section">
                         <h3 data-i18n="form-title">Envoyez-nous un message</h3>
                         <form class="contact-form" onsubmit="event.preventDefault(); alert('Message envoyé !');">
-                            <div class="input-group">
+                            <div class="input-row">
                                 <input type="text" placeholder="Prénom" data-i18n="form-firstname" required>
                                 <input type="text" placeholder="Nom" data-i18n="form-lastname" required>
                             </div>
@@ -291,62 +141,8 @@
         </main>
     </div>
 
-    <script src="script.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const currentLang = localStorage.getItem('preferred-lang') || 'fr';
-            // Ajout dynamique de traductions pour cette page si elles n'existent pas dans script.js
-            const localTranslations = {
-                fr: {
-                    "contact-title": "Service Client",
-                    "contact-subtitle": "Notre équipe est à votre disposition pour toute question concernant nos produits naturels, votre commande ou votre compte NutriScope.",
-                    "form-title": "Envoyez-nous un message",
-                    "form-firstname": "Prénom",
-                    "form-lastname": "Nom",
-                    "form-email": "Adresse Email",
-                    "form-subject": "Sujet",
-                    "form-message": "Votre message...",
-                    "form-submit": "Envoyer"
-                },
-                en: {
-                    "contact-title": "Customer Service",
-                    "contact-subtitle": "Our team is here to help you with any questions about our natural products, your order, or your NutriScope account.",
-                    "form-title": "Send us a message",
-                    "form-firstname": "First Name",
-                    "form-lastname": "Last Name",
-                    "form-email": "Email Address",
-                    "form-subject": "Subject",
-                    "form-message": "Your message...",
-                    "form-submit": "Send"
-                }
-            };
-            
-            // Appliquer les traductions locales
-            function applyLocalTranslations(lang) {
-                document.querySelectorAll('[data-i18n]').forEach(el => {
-                    const key = el.getAttribute('data-i18n');
-                    if (localTranslations[lang] && localTranslations[lang][key]) {
-                        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
-                            el.placeholder = localTranslations[lang][key];
-                        } else {
-                            el.textContent = localTranslations[lang][key];
-                        }
-                    }
-                });
-            }
-            
-            applyLocalTranslations(currentLang);
-            
-            // Écouter les changements de langue
-            const langBtns = document.querySelectorAll('.lang-btn');
-            langBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const l = btn.getAttribute('data-lang');
-                    setTimeout(() => applyLocalTranslations(l), 50); // Attendre que script.js fasse son travail
-                });
-            });
-        });
-    </script>
+    <script src="js/script.js"></script>
+    <script src="js/contact.js"></script>
 </body>
 
 </html>

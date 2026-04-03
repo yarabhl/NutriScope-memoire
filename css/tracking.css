@@ -1,0 +1,245 @@
+.tracking-page-container {
+    padding: 40px 20px;
+    max-width: 900px;
+    margin: 0 auto;
+    min-height: calc(100vh - 80px);
+}
+
+.tracking-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    color: var(--dark);
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.tracking-form-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 30px;
+    margin-bottom: 40px;
+    text-align: center;
+}
+
+.tracking-input-group {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    max-width: 500px;
+    margin: 0 auto 20px auto;
+}
+
+.tracking-input {
+    flex: 1;
+    padding: 12px 20px;
+    border: 2px solid #eee;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    transition: all 0.3s;
+}
+
+.tracking-input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.tracking-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.tracking-btn:hover {
+    background: linear-gradient(135deg, #627519 0%, #d4af37 100%);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 8px 20px rgba(82, 99, 21, 0.15);
+}
+
+/* Tracking Stepper */
+.tracking-result-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 40px 30px;
+    display: none;
+    /* hidden initially */
+    animation: slideUp 0.4s ease-out forwards;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.order-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #eee;
+}
+
+.order-number {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--dark);
+}
+
+.order-status-badge {
+    background: rgba(163, 177, 138, 0.2);
+    color: var(--primary);
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.stepper-wrapper {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.stepper-wrapper::before {
+    content: '';
+    position: absolute;
+    background: #eee;
+    height: 4px;
+    width: 100%;
+    top: 30px;
+    left: 0;
+    z-index: 1;
+}
+
+.stepper-progress {
+    position: absolute;
+    background: var(--primary);
+    height: 4px;
+    width: 50%;
+    /* Example width, dynamic via JS */
+    top: 30px;
+    left: 0;
+    z-index: 2;
+    transition: width 0.5s ease;
+}
+
+.stepper-item {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 25%;
+    text-align: center;
+}
+
+.step-counter {
+    width: 60px;
+    height: 60px;
+    background: white;
+    border: 4px solid #eee;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+    color: #ccc;
+    transition: all 0.3s;
+}
+
+.step-name {
+    font-weight: 600;
+    color: #999;
+    font-size: 1.05rem;
+    margin-bottom: 5px;
+}
+
+.step-desc {
+    font-size: 0.85rem;
+    color: #aaa;
+}
+
+/* Completed Step */
+.stepper-item.completed .step-counter {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: white;
+}
+
+.stepper-item.completed .step-name {
+    color: var(--dark);
+}
+
+/* Active Step */
+.stepper-item.active .step-counter {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.stepper-item.active .step-name {
+    color: var(--primary);
+}
+
+.error-message {
+    color: #dc2626;
+    margin-top: 15px;
+    font-weight: 500;
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .stepper-wrapper {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 40px;
+        padding-left: 30px;
+    }
+
+    .stepper-wrapper::before,
+    .stepper-progress {
+        width: 4px;
+        height: 100%;
+        left: 30px;
+        top: 0;
+    }
+
+    .stepper-item {
+        width: 100%;
+        flex-direction: row;
+        align-items: flex-start;
+        text-align: left;
+        gap: 20px;
+    }
+
+    .step-counter {
+        margin-bottom: 0;
+        width: 50px;
+        height: 50px;
+        z-index: 5;
+    }
+
+    .step-text-content {
+        padding-top: 5px;
+    }
+
+    .tracking-input-group {
+        flex-direction: column;
+    }
+}

@@ -11,7 +11,7 @@
         rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
@@ -80,27 +80,30 @@
 
             <nav class="nav-menu">
                 <ul>
-                    <li class="active"><a href="index.html"><i class="fa-solid fa-store"></i> <span
-                                data-i18n="sidebar-store">Boutique Principale</span></a>
+                    <li class="active"><a href="index.html"><i class="fa-solid fa-house"></i> <span
+                                data-i18n="nav-home">Accueil</span></a>
+                    </li>
+                    <li><a href="shop.html"><i class="fa-solid fa-store"></i> <span
+                                data-i18n="sidebar-store">Boutique</span></a>
                     </li>
                     <li><a href="benefits.html"><i class="fa-solid fa-heart-pulse"></i> <span
                                 data-i18n="sidebar-benefits">Bienfaits Naturels</span></a></li>
 
-                    <li><a href="tracking.html"><i class="fa-solid fa-truck-fast"></i> <span data-i18n="sidebar-track">Suivi de
+                    <li><a href="tracking.html"><i class="fa-solid fa-truck-fast"></i> <span
+                                data-i18n="sidebar-track">Suivi de
                                 Livraison</span></a></li>
                     <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> <span data-i18n="sidebar-about">À
-                                Propos de
-                                Nous</span></a></li>
+                                Propos de Nous</span></a></li>
                     <li>
                         <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.05); margin: 10px 0;">
                     </li>
-                    <li><a href="client.html" class="login-btn"><i class="fa-solid fa-user"></i> <span
-                                data-i18n="login-text">Compte</span></a></li>
+                    <li><a href="account.html" class="login-btn"><i class="fa-solid fa-user-circle"></i> <span
+                                 data-i18n="nav-account">Mon Compte</span></a></li>
                 </ul>
             </nav>
         </aside>
 
-        <!-- Contenu Principal en haut et à droite -->
+        <!-- Main Content -->
         <main class="main-content">
             <!-- Top Header (Contenu principal en haut) -->
             <header class="top-header">
@@ -125,27 +128,27 @@
 
             </header>
 
+
+
             <!-- Hero Section Unique : Miel & Huile d'Olive -->
             <section class="hero-bannieres">
-                <div class="promo-banner"
-                    style="background-image: url('C:/Users/HP/.gemini/antigravity/brain/5d2a2e94-05af-4ab7-a43a-547c36f991d7/honey_olive_oil_premium_1772527436832.png');">
+                <div class="promo-banner" style="background-image: url('assets/images/photo_miel_olive.png');">
                     <div class="banner-overlay"></div>
                     <div class="banner-text">
                         <h2 data-i18n="hero-title">L'Honneur de la Terre : Miel & Olive</h2>
                         <p data-i18n="hero-p">Découvrez des huiles d'olive premium et des miels artisanaux provenant
                             directement de producteurs de confiance à travers le pays. Chaque produit raconte une
                             histoire de tradition et de qualité.</p>
-                        <div class="banner-actions" style="display: flex; gap: 15px;">
-                            <a href="vendor.html" class="cta-btn banner-btn"><span data-i18n="btn-vendor">Devenir
-                                    Vendeur</span> <i class="fa-solid fa-briefcase"></i></a>
-                            <a href="shop.html" class="cta-btn banner-btn"
-                                style="background: rgba(255,255,255,0.1); border-color: #4ade80; color: #fff;"><span
+                        <div class="banner-actions">
+                            <a href="shop.html" class="cta-btn banner-btn"><span
                                     data-i18n="btn-shop">Faire son shopping</span> <i
                                     class="fa-solid fa-bag-shopping"></i></a>
                         </div>
                     </div>
                 </div>
             </section>
+
+
 
             <!-- Product Grid -->
             <section class="products-section">
@@ -229,7 +232,8 @@
                             </div>
                             <div class="price-action">
                                 <span class="price">4,500 <small>DZD</small></span>
-                                <button class="add-to-cart" data-name="Miel de Jujubier (Sidr) d'El Oued" data-price="4500"
+                                <button class="add-to-cart" data-name="Miel de Jujubier (Sidr) d'El Oued"
+                                    data-price="4500"
                                     data-image="https://images.unsplash.com/photo-1574087950005-4cd95ddb3cc3?auto=format&fit=crop&q=80&w=400"><i
                                         class="fa-solid fa-plus"></i></button>
                             </div>
@@ -258,7 +262,8 @@
                             </div>
                             <div class="price-action">
                                 <span class="price">1,400 <small>DZD</small></span>
-                                <button class="add-to-cart" data-name="Huile d'Olive Extra Vierge de Tizi Ouzou" data-price="1400"
+                                <button class="add-to-cart" data-name="Huile d'Olive Extra Vierge de Tizi Ouzou"
+                                    data-price="1400"
                                     data-image="https://images.unsplash.com/photo-1520023192243-7ebb66861ca0?auto=format&fit=crop&q=80&w=400"><i
                                         class="fa-solid fa-plus"></i></button>
                             </div>
@@ -273,9 +278,11 @@
 
                 </div>
             </section>
+                </div>
+            </section>
         </main>
     </div>
-    <script src="script.js"></script>
+    <script src="js/script.js"></script>
 </body>
 
 </html>

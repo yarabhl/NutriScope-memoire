@@ -180,13 +180,16 @@ body {
 .nav-menu a {
     text-decoration: none;
     color: var(--text);
-    padding: 14px 18px;
+    padding: 12px 15px;
     border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 12px;
     font-weight: 500;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap; /* Empêche le texte de se couper sur deux lignes */
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .nav-menu a i {
@@ -198,9 +201,10 @@ body {
 }
 
 .nav-menu a:hover {
-    background: rgba(240, 247, 237, 0.6);
+    background: linear-gradient(135deg, rgba(98, 117, 25, 0.15) 0%, rgba(212, 175, 55, 0.15) 100%);
     color: var(--primary);
-    transform: translateX(5px);
+    transform: translateX(8px) scale(1.02);
+    box-shadow: 0 6px 15px rgba(82, 99, 21, 0.08);
 }
 
 /* Les styles .nutri-text et .scope-text sont gérés par le gradient sur h1 */
@@ -311,6 +315,8 @@ body {
 
 .top-nav a:hover {
     color: var(--primary);
+    transform: translateY(-2px);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .top-nav a i {
@@ -370,8 +376,10 @@ body {
 }
 
 .lang-dropdown-content button:hover {
-    background: rgba(82, 99, 21, 0.1);
+    background: rgba(82, 99, 21, 0.15);
     color: var(--primary);
+    transform: translateX(5px);
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.02);
 }
 
 .lang-dropdown-content button.active {
@@ -515,11 +523,12 @@ body {
 }
 
 .cta-btn:hover {
-    background: #000;
-    border-color: #a3b18a;
+    background: linear-gradient(135deg, #627519 0%, #d4af37 100%);
+    border-color: #fbf5b7;
+    color: white;
     text-decoration: none;
-    transform: scale(1.03);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 12px 24px rgba(82, 99, 21, 0.2);
 }
 
 .banner-btn {
@@ -684,9 +693,10 @@ body {
 }
 
 .add-to-cart:hover {
-    background: var(--primary);
+    background: linear-gradient(135deg, #627519 0%, #d4af37 100%);
     color: white;
-    transform: rotate(90deg);
+    transform: rotate(90deg) scale(1.1);
+    box-shadow: 0 5px 15px rgba(82, 99, 21, 0.3);
 }
 
 /* Custom Scrollbar */
@@ -705,6 +715,124 @@ body {
 
 .main-content::-webkit-scrollbar-thumb:hover {
     background: rgba(0, 0, 0, 0.3);
+}
+
+/* Toast Notifications */
+.toast-notification {
+    position: fixed;
+    top: 20px;
+    right: -300px;
+    background: white;
+    padding: 15px 25px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 9999;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border-left: 5px solid var(--primary);
+}
+
+.toast-notification.show {
+    right: 20px;
+}
+
+.toast-notification i {
+    color: var(--primary);
+    font-size: 1.2rem;
+}
+
+.toast-notification span {
+    font-weight: 600;
+    color: var(--dark);
+    font-size: 0.95rem;
+}
+
+/* User Profile Badge (Top Nav) */
+.nav-user-profile {
+    position: relative;
+    cursor: pointer;
+    margin-left: 15px;
+}
+
+.user-badge-container {
+    position: relative;
+    width: 40px;
+    height: 40px;
+}
+
+.user-initials-circle {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--primary) 0%, #d4af37 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 10px rgba(82, 99, 21, 0.2);
+    border: 2px solid white;
+}
+
+.profile-icon-overlay {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    background: white;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    color: var(--dark-green);
+    padding: 1px;
+}
+
+.user-dropdown {
+    position: absolute;
+    top: 120%;
+    right: 0;
+    width: 180px;
+    background: white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    border-radius: 12px;
+    padding: 15px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.nav-user-profile:hover .user-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.user-welcome {
+    display: block;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+}
+
+.user-dropdown hr {
+    border: none;
+    border-top: 1px solid #eee;
+    margin: 10px 0;
+}
+
+.user-dropdown a {
+    color: #ef4444 !important;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.user-dropdown a:hover {
+    text-decoration: underline;
 }
 
 /* Responsive */

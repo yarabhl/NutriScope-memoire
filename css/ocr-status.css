@@ -1,0 +1,75 @@
+/* OCR Verification Status Styles */
+.ocr-status-container {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #f8faf5;
+    border: 1px solid #e2e8ce;
+    display: none; /* Hidden by default */
+    font-size: 0.9rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.ocr-status-container.scanning {
+    display: block;
+    border-color: var(--primary);
+}
+
+.ocr-status-container.success {
+    display: block;
+    background: #f0fdf4;
+    border-color: #4ade80;
+    color: #166534;
+}
+
+.ocr-status-container.error {
+    display: block;
+    background: #fef2f2;
+    border-color: #f87171;
+    color: #991b1b;
+}
+
+.ocr-loader {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 3px solid rgba(82, 99, 21, 0.2);
+    border-radius: 50%;
+    border-top-color: var(--primary);
+    animation: spin 1s linear infinite;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.scanning-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--primary);
+    box-shadow: 0 0 10px var(--primary);
+    animation: scanLine 2s linear infinite;
+}
+
+@keyframes scanLine {
+    0% { top: 0; }
+    100% { top: 100%; }
+}
+
+.ocr-icon {
+    margin-right: 8px;
+}
+
+.submit-product-btn:disabled {
+    background: #cbd5e1 !important;
+    cursor: not-allowed;
+    opacity: 0.7;
+    transform: none !important;
+    box-shadow: none !important;
+}

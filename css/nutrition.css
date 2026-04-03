@@ -1,0 +1,143 @@
+.nutrition-page-container {
+    padding: 20px 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.nutrition-hero {
+    position: relative;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1543362906-acfc16c67564?auto=format&fit=crop&q=80&w=1200');
+    background-size: cover;
+    background-position: center;
+    border-radius: var(--radius-lg);
+    padding: 80px 40px;
+    text-align: center;
+    color: white;
+    margin-bottom: 60px;
+    box-shadow: var(--shadow-lg);
+}
+
+.nutrition-hero h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    margin-bottom: 20px;
+    text-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.nutrition-hero p {
+    font-size: 1.2rem;
+    max-width: 700px;
+    margin: 0 auto;
+    opacity: 0.9;
+    line-height: 1.6;
+}
+
+.nutrition-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 60px;
+}
+
+.nutrient-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.nutrient-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.1);
+}
+
+.nutrient-img {
+    height: 250px;
+    background-size: cover;
+    background-position: center;
+}
+
+.nutrient-img.honey {
+    background-image: url('https://images.unsplash.com/photo-1587049352847-4d436bd32ac8?auto=format&fit=crop&q=80&w=800');
+}
+
+.nutrient-img.oil {
+    background-image: url('https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&q=80&w=800');
+}
+
+.nutrient-content {
+    padding: 30px;
+}
+
+.nutrient-content h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--primary);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nutrient-content h3 i {
+    color: #d4af37;
+}
+
+.nutrient-content.oil-content h3 i {
+    color: var(--primary);
+}
+
+.nutrient-content p {
+    color: var(--text);
+    line-height: 1.7;
+    margin-bottom: 20px;
+    font-size: 1.05rem;
+}
+
+.nutrient-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.nutrient-list li {
+    padding: 10px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.nutrient-list li:last-child {
+    border-bottom: none;
+}
+
+.nutrient-list i {
+    color: var(--accent);
+    margin-top: 4px;
+}
+
+.nutrient-list.oil-list i {
+    color: var(--primary-light);
+}
+
+.nutrient-list strong {
+    color: var(--dark);
+    display: block;
+    margin-bottom: 3px;
+}
+
+.nutrient-list span {
+    color: var(--text-light);
+    font-size: 0.95rem;
+    line-height: 1.4;
+    display: block;
+}
+
+@media (max-width: 900px) {
+    .nutrition-grid {
+        grid-template-columns: 1fr;
+    }
+}

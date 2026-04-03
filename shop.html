@@ -11,7 +11,7 @@
         rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
@@ -77,16 +77,21 @@
 
             <nav class="nav-menu">
                 <ul>
-                    <li><a href="index.html"><i class="fa-solid fa-store"></i> <span
-                                data-i18n="sidebar-store">Boutique</span></a></li>
+                    <li><a href="index.html"><i class="fa-solid fa-house"></i> <span
+                                data-i18n="nav-home">Accueil</span></a>
+                    </li>
+                    <li class="active"><a href="shop.html"><i class="fa-solid fa-store"></i> <span
+                                data-i18n="sidebar-store">Boutique</span></a>
+                    </li>
                     <li><a href="benefits.html"><i class="fa-solid fa-leaf"></i> <span data-i18n="sidebar-benefits">Bienfaits</span></a></li>
 
-                    <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> <span data-i18n="sidebar-about">À Propos de Nous</span></a></li>
+                    <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> <span data-i18n="sidebar-about">À
+                                Propos de Nous</span></a></li>
                     <li>
                         <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.05); margin: 10px 0;">
                     </li>
-                    <li><a href="#" class="login-btn"><i class="fa-solid fa-user"></i> <span
-                                data-i18n="login-text">Compte</span></a></li>
+                    <li><a href="account.html" class="login-btn"><i class="fa-solid fa-user-circle"></i> <span
+                                 data-i18n="nav-account">Mon Compte</span></a></li>
                 </ul>
             </nav>
         </aside>
@@ -121,75 +126,44 @@
 
             <div class="shop-header" style="margin-bottom: 40px; text-align: center;">
                 <h1 id="shop-title" data-i18n="shop-title-honey"
-                    style="font-size: 2.5rem; color: var(--dark); margin-bottom: 10px;">Miels Artisanaux d'Algérie</h1>
+                    style="font-size: 2.5rem; color: var(--dark); margin-bottom: 20px;">Miels Artisanaux d'Algérie</h1>
+                
+                <!-- Category Tabs -->
+                <div class="category-tabs" style="display: flex; justify-content: center; gap: 15px; margin-bottom: 30px;">
+                    <button class="cat-tab active" onclick="switchCategory('honey')" style="padding: 10px 25px; border: 2px solid var(--primary); border-radius: 25px; background: transparent; color: var(--primary); font-weight: 600; cursor: pointer; transition: all 0.3s;">
+                        <i class="fa-solid fa-jar"></i> Miels Artisanaux
+                    </button>
+                    <button class="cat-tab" onclick="switchCategory('oil')" style="padding: 10px 25px; border: 2px solid #eee; border-radius: 25px; background: transparent; color: #888; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+                        <i class="fa-solid fa-droplet"></i> Huiles d'Olive
+                    </button>
+                </div>
+
                 <p data-i18n="shop-subtitle" style="color: var(--text-light); font-size: 1.1rem;">Provenance directe des
                     producteurs locaux, tradition et qualité garanties.</p>
             </div>
 
+            <style>
+                .cat-tab.active {
+                    background: var(--primary) !important;
+                    color: white !important;
+                    border-color: var(--primary) !important;
+                    box-shadow: 0 4px 15px rgba(82, 99, 21, 0.2);
+                }
+                .cat-tab:hover:not(.active) {
+                    border-color: var(--primary);
+                    color: var(--primary);
+                }
+            </style>
+
             <div class="products-grid" id="shop-grid">
                 <!-- Products will be injected here by script.js -->
+            </div>
             </div>
         </main>
     </div>
 
-    <script src="script.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const category = urlParams.get('cat') || 'honey';
-
-            const products = [
-                { id: 2, cat: 'honey', name_fr: 'Miel d\'Eucalyptus de Blida', name_en: 'Blida Eucalyptus Honey', price: 2200, img: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&q=80&w=400', seller_name: 'Ahmed le Blidi', seller_img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100' },
-                { id: 3, cat: 'honey', name_fr: 'Miel de Lavande des Aurès', name_en: 'Aurès Lavender Honey', price: 2800, img: 'https://images.unsplash.com/photo-1471943311424-646960669fbc?auto=format&fit=crop&q=80&w=400', seller_name: 'Fatima Batni', seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100' },
-                { id: 4, cat: 'honey', name_fr: 'Miel Multiflora de Kabylie', name_en: 'Kabylie Multiflora Honey', price: 1800, img: 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&q=80&w=400', seller_name: 'Mohamed Kabyle', seller_img: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=100' },
-                { id: 5, cat: 'oil', name_fr: 'Huile d\'Olive Vierge (Kabylie)', name_en: 'Kabylie Extra Virgin Olive Oil', price: 1200, img: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&q=80&w=400', seller_name: 'Rabah d\'Akbou', seller_img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100' },
-                { id: 6, cat: 'oil', name_fr: 'Huile d\'Olive Bio de Biskra', name_en: 'Biskra Organic Olive Oil', price: 1500, img: 'https://images.unsplash.com/photo-1590779033100-9f60702a053b?auto=format&fit=crop&q=80&w=400', seller_name: 'Yacine Saharien', seller_img: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=100' },
-                { id: 7, cat: 'oil', name_fr: 'Huile Traditionnelle du Dahra', name_en: 'Dahra Traditional Olive Oil', price: 900, img: 'https://images.unsplash.com/photo-1563200729-06795e04937f?auto=format&fit=crop&q=80&w=400', seller_name: 'Zohra de Mosta', seller_img: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100' },
-                { id: 8, cat: 'honey', name_fr: 'Miel de Jujubier (Sidr) d\'El Oued', name_en: 'El Oued Sidr Honey', price: 4500, img: 'https://images.unsplash.com/photo-1574087950005-4cd95ddb3cc3?auto=format&fit=crop&q=80&w=400', seller_name: 'Tarik Soufi', seller_img: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&q=80&w=100' },
-                { id: 9, cat: 'honey', name_fr: 'Miel de Thym Sauvage du Djurdjura', name_en: 'Djurdjura Wild Thyme Honey', price: 3200, img: 'https://images.unsplash.com/photo-1550081699-cb7f9b8c9462?auto=format&fit=crop&q=80&w=400', seller_name: 'Idir Ath Yenni', seller_img: 'https://images.unsplash.com/photo-1552058544-f2b08422138a?auto=format&fit=crop&q=80&w=100' },
-                { id: 10, cat: 'honey', name_fr: 'Miel d\'Oranger de Boufarik', name_en: 'Boufarik Orange Blossom Honey', price: 2500, img: 'https://images.unsplash.com/photo-1587049352847-4d4b122aa6e8?auto=format&fit=crop&q=80&w=400', seller_name: 'Amine Mitidja', seller_img: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=100' },
-                { id: 11, cat: 'oil', name_fr: 'Huile d\'Olive Extra Vierge de Tizi Ouzou', name_en: 'Tizi Ouzou Extra Virgin Olive Oil', price: 1400, img: 'https://images.unsplash.com/photo-1520023192243-7ebb66861ca0?auto=format&fit=crop&q=80&w=400', seller_name: 'Massinissa Tizi', seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100' },
-                { id: 12, cat: 'oil', name_fr: 'Huile 1ère Pression à Froid de Jijel', name_en: 'Jijel First Cold Pressed Olive Oil', price: 1350, img: 'https://images.unsplash.com/photo-1606132785535-64906f2e82ce?auto=format&fit=crop&q=80&w=400', seller_name: 'Salim Jijli', seller_img: 'https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&q=80&w=100' },
-                { id: 13, cat: 'oil', name_fr: 'Huile d\'Olive de Montagne (Béjaïa)', name_en: 'Bejaia Mountain Olive Oil', price: 1250, img: 'https://images.unsplash.com/photo-1558980838-842c5bda5ab2?auto=format&fit=crop&q=80&w=400', seller_name: 'Syphax Bgayet', seller_img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100' }
-            ];
-
-            const shopTitle = document.getElementById('shop-title');
-            const shopGrid = document.getElementById('shop-grid');
-            const currentLang = localStorage.getItem('preferred-lang') || 'fr';
-
-            if (category === 'oil') {
-                shopTitle.setAttribute('data-i18n', 'shop-title-oil');
-                shopTitle.textContent = currentLang === 'fr' ? 'Huiles d\'Olive Premium d\'Algérie' : 'Premium Algerian Olive Oils';
-            }
-
-            const filteredProducts = products.filter(p => p.cat === category);
-
-            shopGrid.innerHTML = filteredProducts.map(p => `
-                <div class="product-card">
-                    <a href="product-details.html?id=${p.id}" style="text-decoration: none;">
-                        <div class="card-img" style="background-image: url('${p.img}')">
-                            <span class="stock" data-i18n="in-stock">En stock</span>
-                        </div>
-                    </a>
-                    <div class="card-content">
-                        <h4 style="cursor: pointer;" onclick="window.location.href='product-details.html?id=${p.id}'">${currentLang === 'fr' ? p.name_fr : p.name_en}</h4>
-                        <div class="price-action">
-                            <span class="price">${p.price} <small>DZD</small></span>
-                            <button class="add-to-cart" data-name="${p.name_fr}" data-price="${p.price}" data-image="${p.img}">
-                                <i class="fa-solid fa-plus"></i>
-                            </button>
-                        </div>
-                        <div class="seller-info">
-                            <div class="seller-avatar" style="background-image: url('${p.seller_img}')"></div>
-                            <span class="seller-name">${p.seller_name}</span>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        });
-
-        // addToCart is now global in script.js
-    </script>
+    <script src="js/script.js"></script>
+    <script src="js/shop.js"></script>
 </body>
 
 </html>

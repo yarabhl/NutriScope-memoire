@@ -14,6 +14,65 @@ document.addEventListener('DOMContentLoaded', () => {
     
     updateCartCount();
 
+    // --- User Profile Badge Logic ---
+    function updateHeaderProfile() {
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        const topNavList = document.querySelector('.top-nav ul');
+        
+        if (user && topNavList) {
+            // Remove existing login links if any
+            const loginLink = document.querySelector('.login-btn');
+            // We keep sidebar links but we add a badge to top-nav
+            
+            // Extract initials
+            const nameParts = user.name.split(' ');
+            let initials = '';
+            if (nameParts.length >= 2) {
+                initials = nameParts[0][0] + nameParts[1][0];
+            } else {
+                initials = user.name.substring(0, 2);
+            }
+            initials = initials.toUpperCase();
+
+            // Create Profile Badge
+            const profileLi = document.createElement('li');
+            profileLi.className = 'nav-user-profile';
+            profileLi.innerHTML = `
+                <div class="user-badge-container">
+                    <div class="user-initials-circle">${initials}</div>
+                    <i class="fa-solid fa-circle-user profile-icon-overlay"></i>
+                </div>
+                <div class="user-dropdown">
+                    <span class="user-welcome">Bonjour, ${user.name.split(' ')[0]}</span>
+                    <hr>
+                    <a href="#" onclick="localStorage.removeItem('currentUser'); location.reload();">Déconnexion</a>
+                </div>
+            `;
+            topNavList.appendChild(profileLi);
+        }
+    }
+
+    updateHeaderProfile();
+
+    window.showNotification = function (message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `toast-notification ${type}`;
+        toast.innerHTML = `
+            <i class="fa-solid ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i>
+            <span>${message}</span>
+        `;
+        document.body.appendChild(toast);
+        
+        // Trigger animation
+        setTimeout(() => toast.classList.add('show'), 10);
+        
+        // Remove after 3 seconds
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 400);
+        }, 3000);
+    };
+
     window.addToCart = function (name, price, image) {
         const existingItem = cart.find(item => item.name === name);
         if (existingItem) {
@@ -23,7 +82,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         localStorage.setItem('cart', JSON.stringify(cart));
         updateCartCount();
-        console.log(name + ' added to cart');
+        
+        // Visual feedback
+        window.showNotification(`${name} ajouté au panier !`);
     };
 
     document.addEventListener('click', function (e) {
@@ -32,27 +93,27 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             const productName = button.getAttribute('data-name') || 'Produit';
             const productPrice = button.getAttribute('data-price') || 0;
-            const productImage = button.getAttribute('data-image') || 'placeholder.jpg'; // We will add data-image to buttons next
+            const productImage = button.getAttribute('data-image') || 'placeholder.jpg';
 
             button.style.transform = 'scale(0.8)';
-            setTimeout(() => { button.style.transform = 'rotate(90deg)'; }, 150);
-
-            window.addToCart(productName, productPrice, productImage);
+            setTimeout(() => { 
+                button.style.transform = 'scale(1.1)'; 
+                window.addToCart(productName, productPrice, productImage);
+            }, 100);
 
             const icon = button.querySelector('i');
             if (icon) {
-                const oldClass = icon.classList.contains('fa-plus') ? 'fa-plus' : (icon.classList.contains('fa-cart-plus') ? 'fa-cart-plus' : '');
-                if (oldClass) icon.classList.remove(oldClass);
+                const oldClass = icon.classList.contains('fa-plus') ? 'fa-plus' : (icon.classList.contains('fa-cart-plus') ? 'fa-cart-plus' : 'fa-check');
+                icon.classList.remove(oldClass);
                 icon.classList.add('fa-check');
-                button.style.background = 'var(--primary)';
-                button.style.color = 'white';
+                button.classList.add('added');
+                
                 setTimeout(() => {
                     icon.classList.remove('fa-check');
-                    if (oldClass) icon.classList.add(oldClass);
-                    button.style.background = '';
-                    button.style.color = '';
+                    icon.classList.add(oldClass);
+                    button.classList.remove('added');
                     button.style.transform = '';
-                }, 1200);
+                }, 1500);
             }
         }
     });
@@ -90,7 +151,10 @@ document.addEventListener('DOMContentLoaded', () => {
             "currency": "DZD",
             "add-to-cart": "Ajouter au Panier",
             "return": "Retour",
-            "sidebar-store": " Boutique Principale",
+            "nav-home": "Accueil",
+            "nav-account": "Mon Compte",
+            "sidebar-store": " Boutique",
+            "sidebar-ai": " NutriScope AI",
             "sidebar-benefits": " Bienfaits Naturels",
             "sidebar-nutrition": " Nutrition Naturelle",
             "sidebar-agri": " Agro. Traditionnel",
@@ -98,7 +162,6 @@ document.addEventListener('DOMContentLoaded', () => {
             "sidebar-about": " À Propos de Nous",
             "hero-title": "Trésors Purs et Naturels",
             "hero-p": "Découvrez des huiles d'olive premium et des miels artisanaux provenant directement de producteurs de confiance à travers le pays. Chaque produit raconte une histoire de tradition et de qualité.",
-            "btn-vendor": "Devenir Vendeur ",
             "btn-shop": "Faire son shopping ",
             "section-recommended": "Produits Recommandés",
             "view-all": "Voir tout",
@@ -141,6 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
             "cart-text": " Cart ",
             "login-text": " Client Area",
             "nav-home": "Home",
+            "nav-account": "My Account",
             "nav-contact": "Contact",
             "nav-faq": "FAQ",
             "nav-blog": "Blog",
@@ -154,7 +218,8 @@ document.addEventListener('DOMContentLoaded', () => {
             "currency": "DZD",
             "add-to-cart": "Add to Cart",
             "return": "Return",
-            "sidebar-store": " Main Shop",
+            "sidebar-store": " Shop",
+            "sidebar-ai": " NutriScope AI",
             "sidebar-benefits": " Natural Benefits",
             "sidebar-nutrition": " Natural Nutrition",
             "sidebar-agri": " Trad. Agri-food",
@@ -162,7 +227,6 @@ document.addEventListener('DOMContentLoaded', () => {
             "sidebar-about": " About Us",
             "hero-title": "Pure and natural treasures",
             "hero-p": "Discover premium olive oils and artisan honeys sourced directly from trusted producers around the country. Every product tells a story of tradition and quality.",
-            "btn-vendor": "Become a Vendor ",
             "btn-shop": "Go Shopping ",
             "section-recommended": "Recommended Products",
             "view-all": "View all",

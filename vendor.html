@@ -11,201 +11,8 @@
         rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
-    <style>
-        /* ===== VENDOR SPACE STYLE START ===== */
-        .client-page-container {
-            display: flex;
-            justify-content: center;
-            padding: 40px 20px;
-            background-color: var(--light-bg);
-            background-image: radial-gradient(circle at 100% 100%, rgba(82, 99, 21, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 0% 0%, rgba(163, 177, 138, 0.05) 0%, transparent 50%);
-        }
-
-        .client-container {
-            width: 100%;
-            max-width: 500px;
-            background: white;
-            padding: 40px;
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-lg);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .client-container::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 6px;
-            background: linear-gradient(90deg, var(--primary), var(--primary-light));
-        }
-
-        .client-container h2 {
-            font-family: 'Playfair Display', serif;
-            font-size: 2.2rem;
-            color: var(--dark);
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .client-form {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .input-row {
-            display: flex;
-            gap: 15px;
-        }
-
-        .input-row > * {
-            flex: 1;
-            min-width: 0;
-            width: 100%;
-        }
-
-        @media (max-width: 600px) {
-            .input-row {
-                flex-direction: column;
-                gap: 20px;
-            }
-        }
-
-        .client-form input:not([type="checkbox"]),
-        .client-form select {
-            padding: 15px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            font-family: inherit;
-            transition: all 0.3s ease;
-            background: #fdfdfd;
-            min-width: 0;
-            width: 100%;
-        }
-
-        .client-form input:not([type="checkbox"]):focus,
-        .client-form select:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(82, 99, 21, 0.1);
-            background: white;
-        }
-
-        /* Custom Multi-Select Styles */
-        .multi-select-container {
-            position: relative;
-            width: 100%;
-        }
-
-        .multi-select-btn {
-            padding: 15px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            background: #fdfdfd;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            color: #757575; /* Similar to placeholder color */
-            transition: all 0.3s ease;
-        }
-        
-        .multi-select-btn:hover, .multi-select-container.active .multi-select-btn {
-            border-color: var(--primary);
-            background: white;
-        }
-
-        .multi-select-container.active .multi-select-btn i {
-            transform: rotate(180deg);
-        }
-
-        .multi-select-dropdown {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            width: 100%;
-            background: white;
-            border: 1px solid #ddd;
-            border-top: none;
-            border-radius: 0 0 8px 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            display: none;
-            z-index: 10;
-            max-height: 200px;
-            overflow-y: auto;
-            margin-top: -2px; /* Slight overlap for seamless look */
-        }
-
-        .multi-select-container.active .multi-select-dropdown {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .checkbox-label {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 15px;
-            cursor: pointer;
-            transition: background 0.2s;
-            color: var(--dark);
-        }
-
-        .checkbox-label:hover {
-            background: #f5f7f2;
-        }
-
-        .checkbox-label input[type="checkbox"] {
-            accent-color: var(--primary);
-            width: 16px;
-            height: 16px;
-            cursor: pointer;
-        }
-        
-        /* Regular buttons inside form */
-        .client-form button[type="submit"] {
-            padding: 15px;
-            border: none;
-            border-radius: 8px;
-            background: var(--primary);
-            color: white;
-            font-weight: 600;
-            font-size: 1rem;
-            font-family: inherit;
-            cursor: pointer;
-            transition: background 0.3s ease, transform 0.2s ease;
-            margin-top: 10px;
-        }
-
-        .client-form button:hover {
-            background: var(--dark-green);
-            transform: translateY(-2px);
-        }
-
-        .switch {
-            text-align: center;
-            margin-top: 25px;
-            cursor: pointer;
-            color: var(--primary);
-            font-weight: 600;
-            font-size: 0.95rem;
-            transition: color 0.3s ease;
-        }
-
-        .switch:hover {
-            color: var(--dark-green);
-            text-decoration: underline;
-        }
-
-        /* ===== VENDOR SPACE STYLE END ===== */
-    </style>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/vendor.css">
 </head>
 
 <body>
@@ -262,16 +69,16 @@
                                 Principale</span></a></li>
                     <li><a href="benefits.html"><i class="fa-solid fa-heart-pulse"></i> <span
                                 data-i18n="sidebar-benefits">Bienfaits Naturels</span></a></li>
-
-                    <li><a href="tracking.html"><i class="fa-solid fa-truck-fast"></i> <span data-i18n="sidebar-track">Suivi de
+                    <li><a href="tracking.html"><i class="fa-solid fa-truck-fast"></i> <span
+                                data-i18n="sidebar-track">Suivi de
                                 Livraison</span></a></li>
-                    <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> <span data-i18n="sidebar-about">À Propos de
+                    <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> <span data-i18n="sidebar-about">À
+                                Propos de
                                 Nous</span></a></li>
-                    <li>
-                        <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.05); margin: 10px 0;">
-                    </li>
+                    <li><a href="vendor.html" class="vendor-btn"><i class="fa-solid fa-shop"></i> <span
+                                 data-i18n="sidebar-vendor">Espace Vendeur</span></a></li>
                     <li><a href="client.html" class="login-btn"><i class="fa-solid fa-user"></i> <span
-                                data-i18n="login-text">Compte</span></a></li>
+                                 data-i18n="login-text">Espace Client</span></a></li>
                 </ul>
             </nav>
         </aside>
@@ -307,162 +114,306 @@
 
                     <div id="loginForm" style="display:none;">
                         <form class="client-form">
-                            <input type="email" placeholder="Email professionnel" data-i18n="email-pro-placeholder" required>
-                            <input type="password" placeholder="Mot de passe" data-i18n="password-placeholder" required>
+                            <input type="email" placeholder="Email professionnel" data-i18n="email-pro-placeholder"
+                                required>
+                            <div style="position: relative; width: 100%;">
+                                <input type="password" id="loginPassword" placeholder="Mot de passe"
+                                    data-i18n="password-placeholder" required style="width: 100%; padding-right: 40px;">
+                                <i class="fa-regular fa-eye-slash"
+                                    onclick="const p1=document.getElementById('loginPassword'); if(p1.type==='password'){p1.type='text'; this.classList.remove('fa-eye-slash'); this.classList.add('fa-eye');}else{p1.type='password'; this.classList.remove('fa-eye'); this.classList.add('fa-eye-slash');}"
+                                    style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #757575;"></i>
+                            </div>
+                            <div style="text-align: right; margin-top: 5px;">
+                                <a href="#"
+                                    onclick="document.getElementById('forgotPassModal').style.display='flex'; return false;"
+                                    style="color: var(--primary); font-size: 0.85rem; text-decoration: none; font-weight: 500;"
+                                    data-i18n="forgot-password">Mot de passe oublié ?</a>
+                            </div>
                             <button type="submit" data-i18n="btn-login">Se connecter</button>
                         </form>
-                        <p class="switch" onclick="showRegister()" data-i18n="switch-register">Créer un profil vendeur</p>
+                        <p class="switch" onclick="showRegister()" data-i18n="switch-register">Créer un profil vendeur
+                        </p>
                     </div>
 
                     <div id="registerForm">
-                        <p style="text-align: center; margin-bottom: 5px; color: var(--text-light); font-size: 0.95rem;" data-i18n="register-pro-subtitle">Inscription exclusive pour les professionnels et distributeurs.</p>
-                        <form class="client-form">
-                            <div class="input-row">
-                                <input type="text" placeholder="Nom de l'entreprise" data-i18n="business-name-placeholder" required>
-                                <input type="text" placeholder="Nom du contact" data-i18n="contact-name-placeholder" required>
+                        <div id="vendorCategorySelection" style="margin-bottom: 30px; text-align: center;">
+                            <p style="margin-bottom: 20px; color: var(--text-light); font-weight: 500;" data-i18n="select-category-text">Choisissez votre profil vendeur :</p>
+                            <div class="category-cards" style="display: flex; gap: 15px; justify-content: center;">
+                                <div class="category-card" onclick="selectVendorCategory('individual')" id="catIndividual" style="flex: 1; padding: 20px; border: 2px solid #eee; border-radius: 12px; cursor: pointer; transition: all 0.3s; background: #fff;">
+                                    <i class="fa-solid fa-user" style="font-size: 1.8rem; color: var(--primary); margin-bottom: 10px;"></i>
+                                    <h4 style="font-size: 0.95rem; color: var(--dark);" data-i18n="cat-individual-title">Particulier</h4>
+                                    <p style="font-size: 0.75rem; color: #888; margin-top: 5px;" data-i18n="cat-individual-desc">Vendeur indépendant</p>
+                                </div>
+                                <div class="category-card" onclick="selectVendorCategory('enterprise')" id="catEnterprise" style="flex: 1; padding: 20px; border: 2px solid #eee; border-radius: 12px; cursor: pointer; transition: all 0.3s; background: #fff;">
+                                    <i class="fa-solid fa-building" style="font-size: 1.8rem; color: var(--primary); margin-bottom: 10px;"></i>
+                                    <h4 style="font-size: 0.95rem; color: var(--dark);" data-i18n="cat-enterprise-title">Entreprise</h4>
+                                    <p style="font-size: 0.75rem; color: #888; margin-top: 5px;" data-i18n="cat-enterprise-desc">Société enregistrée</p>
+                                </div>
                             </div>
+                        </div>
+
+                        <form class="client-form" id="regClientForm" style="display: none;">
+                            <input type="hidden" id="vendorType" name="vendor_type" value="individual">
                             
-                            <div class="input-row">
-                                <input type="email" placeholder="Email professionnel" data-i18n="email-pro-placeholder" required>
-                                <input type="tel" placeholder="Numéro de téléphone" data-i18n="phone-placeholder" required>
+                            <!-- Fields for Individual -->
+                            <div id="individualFields">
+                                <div class="input-row">
+                                    <input type="text" placeholder="Nom complet" data-i18n="full-name-placeholder">
+                                </div>
                             </div>
-                            
+
+                            <!-- Fields for Enterprise -->
+                            <div id="enterpriseFields" style="display: none;">
+                                <div class="input-row">
+                                    <input type="text" placeholder="Nom de l'entreprise" data-i18n="business-name-placeholder">
+                                    <input type="text" placeholder="Nom du responsable" data-i18n="manager-name-placeholder">
+                                </div>
+                                <div class="input-row" style="margin-top: 15px;">
+                                    <input type="text" placeholder="NIF / Registre du Commerce" data-i18n="nif-rc-placeholder">
+                                </div>
+                            </div>
+
+                            <div class="input-row">
+                                <input type="email" id="regEmail" placeholder="Email professionnel"
+                                    data-i18n="email-pro-placeholder" required
+                                    pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
+                                    title="L'email doit être au format valide (ex: nom@domaine.com)">
+                                <input type="tel" id="regPhone" placeholder="Numéro de téléphone"
+                                    data-i18n="phone-placeholder" required pattern="^0[567][0-9]{8}$"
+                                    title="Numéro de téléphone algérien (10 chiffres commençant par 05, 06 ou 07)">
+                            </div>
+ 
                             <div class="input-row">
                                 <div class="multi-select-container" id="productTypeSelect">
                                     <div class="multi-select-btn" onclick="toggleMultiSelect(event)">
-                                        <span id="multiSelectText" data-i18n="select-product-type">Type de produit d'intérêt</span>
+                                        <span id="multiSelectText" data-i18n="select-product-type">Type de produit
+                                            d'intérêt</span>
                                         <i class="fa-solid fa-chevron-down"></i>
                                     </div>
                                     <div class="multi-select-dropdown" onclick="event.stopPropagation()">
                                         <label class="checkbox-label">
-                                            <input type="checkbox" name="product_type" value="miel" onchange="updateMultiSelectText()">
+                                            <input type="checkbox" name="product_type" value="miel"
+                                                onchange="updateMultiSelectText()">
                                             <span data-i18n="option-honey">Miel</span>
                                         </label>
                                         <label class="checkbox-label">
-                                            <input type="checkbox" name="product_type" value="huile" onchange="updateMultiSelectText()">
+                                            <input type="checkbox" name="product_type" value="huile"
+                                                onchange="updateMultiSelectText()">
                                             <span data-i18n="option-oil">Huile d'olive</span>
                                         </label>
                                     </div>
                                 </div>
-                                
-                                <input type="text" placeholder="Localisation (Wilaya / Ville)" data-i18n="location-placeholder" required>
+ 
+                                <div class="autocomplete-container" style="position: relative; width: 100%;">
+                                    <input type="text" id="wilayaInput" placeholder="Localisation (Wilaya / Ville)"
+                                        data-i18n="location-placeholder" required autocomplete="off">
+                                </div>
                             </div>
-                            
-                            <input type="password" placeholder="Mot de passe" data-i18n="password-placeholder" required>
-                            <button type="submit" data-i18n="btn-register-pro">Créer un compte</button>
+ 
+                            <!-- Legal Documents Section -->
+                            <div id="legalDocsSection" style="margin-top: 15px; margin-bottom: 20px;">
+                                <label id="docLabel" style="font-weight: 600; color: var(--dark); display: block; margin-bottom: 8px;" data-i18n="doc-license-label">Licence de vendeur</label>
+                                <div class="file-upload-wrapper" style="position: relative; height: 50px;">
+                                    <input type="file" id="legalDoc" style="position: absolute; inset: 0; opacity: 0; z-index: 2; cursor: pointer;">
+                                    <div class="file-custom-design" style="position: absolute; inset: 0; border: 2px dashed #ddd; border-radius: 8px; display: flex; align-items: center; padding: 0 15px; gap: 10px; color: #757575; transition: all 0.3s; background: #fdfdfd;">
+                                        <i class="fa-solid fa-file-contract"></i>
+                                        <span id="docPlaceholderText" data-i18n="doc-individual-placeholder">Scanner de votre licence de vendeur (.pdf, .jpg)</span>
+                                    </div>
+                                </div>
+                                <small id="docHelpText" style="display: block; margin-top: 5px; color: #888; font-size: 0.8rem;" data-i18n="doc-individual-help">Document obligatoire pour authentifier votre activité.</small>
+                            </div>
+
+                            <div class="input-row">
+                                <div style="position: relative; width: 100%;">
+                                    <input type="password" id="regPassword" placeholder="Mot de passe"
+                                        data-i18n="password-placeholder" required
+                                        style="width: 100%; padding-right: 40px;">
+                                    <i class="fa-regular fa-eye-slash"
+                                        onclick="const p2=document.getElementById('regPassword'); if(p2.type==='password'){p2.type='text'; this.classList.remove('fa-eye-slash'); this.classList.add('fa-eye');}else{p2.type='password'; this.classList.remove('fa-eye'); this.classList.add('fa-eye-slash');}"
+                                        style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #757575;"></i>
+                                </div>
+                                <input type="text" id="regConfirmPassword" placeholder="Confirmer le mot de passe"
+                                    data-i18n="confirm-password-placeholder" required>
+                            </div>
+                            <div id="passError"
+                                style="color: #e63946; font-size: 0.9rem; margin-top: -10px; display: none; margin-bottom: 10px; font-weight: 500;"
+                                data-i18n="password-error">Les mots de passe ne correspondent pas !</div>
+                            <button type="submit" data-i18n="btn-register-pro">Créer un profil vendeur</button>
                         </form>
-                        <p class="switch" onclick="showLogin()" data-i18n="switch-login-pro">Déjà un compte ? Se connecter</p>
+                        <div id="registerSuccess" style="display: none; text-align: center; padding: 30px 10px;">
+                            <i class="fa-regular fa-envelope-open"
+                                style="font-size: 4rem; color: var(--primary); margin-bottom: 20px;"></i>
+                            <h3
+                                style="font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--dark); margin-bottom: 15px;">
+                                Vérifiez votre boîte mail !</h3>
+                            <p style="color: var(--text-light); line-height: 1.6;">Un lien de confirmation a été envoyé
+                                à <strong id="sentEmailAddress" style="color: var(--dark-green);"></strong>.</p>
+                            
+                            <div class="vendor-dash-preview" style="margin-top: 30px; padding: 20px; background: #f9fbf2; border-radius: 12px; border: 1px dashed var(--primary);">
+                                <h4 style="color: var(--dark); margin-bottom: 15px;">Accès rapide (Simulation)</h4>
+                                <a href="add-product.html" style="display: inline-block; padding: 12px 20px; background: var(--primary); color: white; text-decoration: none; border-radius: 8px; font-weight: 600;">
+                                    <i class="fa-solid fa-plus-circle"></i> Ajouter mon premier produit
+                                </a>
+                            </div>
+
+                            <button onclick="window.location.reload()"
+                                style="margin-top: 25px; padding: 12px 25px; border: 1px solid var(--primary); background: transparent; border-radius: 8px; cursor: pointer; color: var(--primary); font-weight: 600; transition: all 0.3s;">Retour
+                                à l'accueil</button>
+                        </div>
+                        <p class="switch" id="loginSwitchBtn" onclick="showLogin()" data-i18n="switch-login-pro">Déjà un
+                            compte ? Se
+                            connecter</p>
+                    </div>
+
+                    <!-- Vendor Dashboard (Initially Hidden) -->
+                    <div id="vendorDashboard" style="display: none;">
+                        <div class="dashboard-header">
+                            <div class="user-avatar">
+                                <i class="fa-solid fa-shop"></i>
+                            </div>
+                            <div class="user-info">
+                                <h3 id="dashVendorName">Nom du Vendeur</h3>
+                                <p id="dashVendorEmail">email@exemple.com</p>
+                                <span class="badge" id="dashVendorType">Individu</span>
+                            </div>
+                            <button onclick="logout()" class="logout-btn"><i class="fa-solid fa-power-off"></i></button>
+                        </div>
+
+                        <div class="dashboard-stats">
+                            <div class="stat-card">
+                                <span class="stat-value" id="countMyProducts">0</span>
+                                <span class="stat-label">Produits actifs</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-value">---</span>
+                                <span class="stat-label">Ventes (Simulées)</span>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-section">
+                            <div class="section-header">
+                                <h3><i class="fa-solid fa-boxes-stacked"></i> Mes Produits</h3>
+                                <a href="add-product.html" class="add-shortcut-btn"><i class="fa-solid fa-plus"></i></a>
+                            </div>
+                            <div id="myProductsList" class="my-products-grid">
+                                <!-- Products will be injected here -->
+                                <div class="empty-state">
+                                    <p>Vous n'avez pas encore publié de produit.</p>
+                                    <a href="add-product.html">Commencer maintenant</a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
         </main>
     </div>
 
-    <script src="script.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const currentLang = localStorage.getItem('preferred-lang') || 'fr';
-            const localTranslations = {
-                fr: {
-                    "login-title": "Espace Vendeur",
-                    "email-pro-placeholder": "Email professionnel",
-                    "password-placeholder": "Mot de passe",
-                    "btn-login": "Se connecter",
-                    "switch-register": "Créer un profil vendeur",
-                    "register-pro-subtitle": "Inscription exclusive pour les professionnels et distributeurs.",
-                    "business-name-placeholder": "Nom de l'entreprise",
-                    "contact-name-placeholder": "Nom du contact",
-                    "phone-placeholder": "Numéro de téléphone",
-                    "select-product-type": "Produits vendus",
-                    "option-honey": "Miel (et dérivés)",
-                    "option-oil": "Huile d'olive",
-                    "location-placeholder": "Localisation (Wilaya / Ville)",
-                    "btn-register-pro": "Créer l'espace vendeur",
-                    "switch-login-pro": "Déjà inscrit ? Se connecter"
-                },
-                en: {
-                    "login-title": "Vendor Space",
-                    "email-pro-placeholder": "Professional Email",
-                    "password-placeholder": "Password",
-                    "btn-login": "Log in",
-                    "switch-register": "Create vendor profile",
-                    "register-pro-subtitle": "Exclusive registration for professionals and distributors.",
-                    "business-name-placeholder": "Business Name",
-                    "contact-name-placeholder": "Contact Name",
-                    "phone-placeholder": "Phone Number",
-                    "select-product-type": "Products sold",
-                    "option-honey": "Honey (and derivatives)",
-                    "option-oil": "Olive oil",
-                    "location-placeholder": "Location (State / City)",
-                    "btn-register-pro": "Create vendor space",
-                    "switch-login-pro": "Already registered? Log in"
-                }
-            };
-            
-            function applyLocalTranslations(lang) {
-                document.querySelectorAll('[data-i18n]').forEach(el => {
-                    const key = el.getAttribute('data-i18n');
-                    if (localTranslations[lang] && localTranslations[lang][key]) {
-                        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
-                            el.placeholder = localTranslations[lang][key];
-                        } else if (el.tagName === 'OPTION') {
-                            el.text = localTranslations[lang][key];
-                        } else {
-                            el.textContent = localTranslations[lang][key];
-                        }
-                    }
-                });
-            }
-            
-            applyLocalTranslations(currentLang);
-            
-            const langBtns = document.querySelectorAll('.lang-btn');
-            langBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const l = btn.getAttribute('data-lang');
-                    setTimeout(() => applyLocalTranslations(l), 50);
-                });
-            });
-        });
+    <script src="js/script.js"></script>
+    <script src="js/vendor.js"></script>
+    <div id="forgotPassModal"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
+        <div id="forgotPassContent"
+            style="background: #fff; padding: 30px; border-radius: 12px; width: 90%; max-width: 400px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); position: relative;">
+            <i class="fa-solid fa-xmark"
+                onclick="document.getElementById('forgotPassModal').style.display='none'; setTimeout(()=>{document.getElementById('step1').style.display='block'; document.getElementById('step2').style.display='none'; document.getElementById('step3').style.display='none';}, 300)"
+                style="position: absolute; top: 15px; right: 15px; font-size: 1.2rem; cursor: pointer; color: #999; padding: 5px; z-index: 10;"></i>
 
-        // Multi-select Dropdown Logic
-        function toggleMultiSelect(event) {
-            event.stopPropagation();
-            document.getElementById('productTypeSelect').classList.toggle('active');
-        }
+            <!-- Step 1: Choose Method & Send Code -->
+            <div id="step1">
+                <i class="fa-solid fa-shield-halved"
+                    style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;"></i>
+                <h3 data-i18n="forgot-pass-title"
+                    style="margin-bottom: 10px; font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--dark);">
+                    Mot de passe oublié</h3>
+                <p style="color: var(--text-light); font-size: 0.95rem; margin-bottom: 20px;">Comment souhaitez-vous
+                    recevoir votre code de réinitialisation ?</p>
 
-        function updateMultiSelectText() {
-            const checkboxes = document.querySelectorAll('#productTypeSelect input[type="checkbox"]:checked');
-            const textElement = document.getElementById('multiSelectText');
-            const defaultText = localStorage.getItem('preferred-lang') === 'en' ? 'Products sold' : "Produits vendus";
-            
-            if (checkboxes.length === 0) {
-                textElement.textContent = defaultText;
-            } else if (checkboxes.length === 1) {
-                textElement.textContent = checkboxes[0].nextElementSibling.textContent;
-            } else {
-                textElement.textContent = localStorage.getItem('preferred-lang') === 'en' ? 'Multiple products selected' : 'Plusieurs produits sélectionnés';
-            }
-        }
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <button id="btnMethodEmail"
+                        onclick="document.getElementById('resetMethodInput').placeholder='Votre email professionnel'; document.getElementById('resetMethodInput').type='email'; this.style.background='var(--primary)'; this.style.color='#fff'; document.getElementById('btnMethodSms').style.background='#f0f0f0'; document.getElementById('btnMethodSms').style.color='#333';"
+                        style="flex: 1; padding: 10px; border: none; border-radius: 8px; background: var(--primary); color: #fff; cursor: pointer; font-weight: 500; transition: all 0.2s;"><i
+                            class="fa-solid fa-envelope"></i> Email</button>
+                    <button id="btnMethodSms"
+                        onclick="document.getElementById('resetMethodInput').placeholder='Votre numéro de téléphone'; document.getElementById('resetMethodInput').type='tel'; this.style.background='var(--primary)'; this.style.color='#fff'; document.getElementById('btnMethodEmail').style.background='#f0f0f0'; document.getElementById('btnMethodEmail').style.color='#333';"
+                        style="flex: 1; padding: 10px; border: none; border-radius: 8px; background: #f0f0f0; color: #333; cursor: pointer; font-weight: 500; transition: all 0.2s;"><i
+                            class="fa-solid fa-comment-sms"></i> SMS</button>
+                </div>
 
-        // Close dropdown when clicking outside
-        document.addEventListener('click', function(event) {
-            const dropdown = document.getElementById('productTypeSelect');
-            if (dropdown && dropdown.classList.contains('active') && !dropdown.contains(event.target)) {
-                dropdown.classList.remove('active');
-            }
-        });
+                <input type="email" id="resetMethodInput" placeholder="Votre email professionnel"
+                    style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 15px; font-family: inherit; font-size: 0.95rem;">
 
-        function showRegister() {
-            document.getElementById('loginForm').style.display = 'none';
-            document.getElementById('registerForm').style.display = 'block';
-        }
+                <button onclick="
+                    const val = document.getElementById('resetMethodInput').value;
+                    if(!val) return;
+                    document.getElementById('sentTargetDisplay').textContent = val;
+                    document.getElementById('step1').style.display='none';
+                    document.getElementById('step2').style.display='block';
+                    setTimeout(() => document.getElementById('code1').focus(), 100);
+                "
+                    style="width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; transition: background 0.3s;">Recevoir
+                    le code</button>
+            </div>
 
-        function showLogin() {
-            document.getElementById('loginForm').style.display = 'block';
-            document.getElementById('registerForm').style.display = 'none';
-        }
-    </script>
+            <!-- Step 2: Enter Code -->
+            <div id="step2" style="display: none;">
+                <i class="fa-solid fa-mobile-screen-button"
+                    style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;"></i>
+                <h3
+                    style="margin-bottom: 10px; font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--dark);">
+                    Vérification</h3>
+                <p style="color: var(--text-light); font-size: 0.95rem; margin-bottom: 20px;">Un code à 6 chiffres a été
+                    envoyé à <strong id="sentTargetDisplay" style="color: var(--dark-green);"></strong>.</p>
+
+                <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 20px;">
+                    <input type="text" id="code1" maxlength="1"
+                        oninput="if(this.value) document.getElementById('code2').focus()"
+                        style="width: 40px; height: 50px; text-align: center; font-size: 1.5rem; border: 1px solid #ddd; border-radius: 8px; font-weight: bold; background: #f9f9f9;">
+                    <input type="text" id="code2" maxlength="1"
+                        oninput="if(this.value) document.getElementById('code3').focus()"
+                        style="width: 40px; height: 50px; text-align: center; font-size: 1.5rem; border: 1px solid #ddd; border-radius: 8px; font-weight: bold; background: #f9f9f9;">
+                    <input type="text" id="code3" maxlength="1"
+                        oninput="if(this.value) document.getElementById('code4').focus()"
+                        style="width: 40px; height: 50px; text-align: center; font-size: 1.5rem; border: 1px solid #ddd; border-radius: 8px; font-weight: bold; background: #f9f9f9;">
+                    <input type="text" id="code4" maxlength="1"
+                        oninput="if(this.value) document.getElementById('code5').focus()"
+                        style="width: 40px; height: 50px; text-align: center; font-size: 1.5rem; border: 1px solid #ddd; border-radius: 8px; font-weight: bold; background: #f9f9f9;">
+                    <input type="text" id="code5" maxlength="1"
+                        oninput="if(this.value) document.getElementById('code6').focus()"
+                        style="width: 40px; height: 50px; text-align: center; font-size: 1.5rem; border: 1px solid #ddd; border-radius: 8px; font-weight: bold; background: #f9f9f9;">
+                    <input type="text" id="code6" maxlength="1"
+                        style="width: 40px; height: 50px; text-align: center; font-size: 1.5rem; border: 1px solid #ddd; border-radius: 8px; font-weight: bold; background: #f9f9f9;">
+                </div>
+
+                <button onclick="
+                    document.getElementById('step2').style.display='none';
+                    document.getElementById('step3').style.display='block';
+                "
+                    style="width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; transition: background 0.3s;">Vérifier
+                    le code</button>
+                <div style="margin-top: 15px;">
+                    <a href="#"
+                        onclick="document.getElementById('step2').style.display='none'; document.getElementById('step1').style.display='block'; return false;"
+                        style="color: var(--text-light); font-size: 0.85rem; text-decoration: underline;">Retourner</a>
+                </div>
+            </div>
+
+            <!-- Step 3: Success -->
+            <div id="step3" style="display: none;">
+                <i class="fa-solid fa-circle-check"
+                    style="font-size: 3.5rem; color: var(--primary); margin-bottom: 15px;"></i>
+                <h3
+                    style="margin-bottom: 10px; font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--dark);">
+                    Code validé !</h3>
+                <p style="color: var(--text-light); line-height: 1.5; margin-bottom: 20px;">Votre identité est
+                    confirmée. En situation réelle, vous seriez redirigé pour créer votre nouveau mot de passe.</p>
+                <button
+                    onclick="document.getElementById('forgotPassModal').style.display='none'; setTimeout(()=>{document.getElementById('step1').style.display='block'; document.getElementById('step2').style.display='none'; document.getElementById('step3').style.display='none';}, 300);"
+                    style="padding: 12px 25px; border: 1px solid var(--primary); background: transparent; border-radius: 8px; cursor: pointer; color: var(--primary); font-weight: 600; font-size: 1rem; width: 100%;">Terminer
+                    (Simulation)</button>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>

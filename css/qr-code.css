@@ -1,0 +1,95 @@
+/* QR Code Display Card - NutriScope Style */
+.qr-container {
+    margin-top: 30px;
+    padding: 25px;
+    background: #ffffff;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(82, 99, 21, 0.15);
+    box-shadow: var(--shadow-md);
+    text-align: center;
+    animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.qr-header {
+    margin-bottom: 20px;
+}
+
+.qr-header h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--dark);
+    margin-bottom: 8px;
+}
+
+.qr-header p {
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
+.qr-image-wrapper {
+    background: #f8faf5;
+    padding: 20px;
+    border-radius: var(--radius-sm);
+    display: inline-block;
+    border: 1px solid #e2e8ce;
+    margin-bottom: 20px;
+}
+
+#qrcode img {
+    margin: 0 auto;
+    border-radius: 8px;
+}
+
+.qr-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 15px;
+}
+
+.qr-btn {
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.download-qr {
+    background: var(--primary);
+    color: white;
+    border: none;
+}
+
+.download-qr:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(82, 99, 21, 0.2);
+}
+
+.copy-link {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.copy-link:hover {
+    background: #e2e8f0;
+}
+
+.qr-tip {
+    margin-top: 20px;
+    font-size: 0.8rem;
+    color: #64748b;
+    font-style: italic;
+}
