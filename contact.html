@@ -43,26 +43,21 @@
                     <h1><span class="nutri-text">Nutri</span><span class="scope-text">Scope</span></h1>
                     <div class="tagline">
                         <span class="line"></span>
-                        <span class="text">NATURE & NUTRITION IN FOCUS</span>
+                        <span class="text" data-i18n="tagline-text">NATURE & NUTRITION IN FOCUS</span>
                         <span class="line"></span>
                     </div>
                 </div>
             </div>
 
-            <div class="pages-placeholder" style="margin-bottom: 30px;">
-            </div>
+            <div class="pages-placeholder" style="margin-bottom: 30px;"></div>
 
             <nav class="nav-menu">
-                <ul>
-                    <li><a href="index.html"><i class="fa-solid fa-house"></i> <span data-i18n="nav-home">Accueil</span></a></li>
-                    <li><a href="shop.html"><i class="fa-solid fa-store"></i> <span data-i18n="sidebar-store">Boutique</span></a></li>
-                    <li><a href="benefits.html"><i class="fa-solid fa-heart-pulse"></i> <span data-i18n="sidebar-benefits">Bienfaits Naturels</span></a></li>
-                    <li><a href="tracking.html"><i class="fa-solid fa-truck-fast"></i> <span data-i18n="sidebar-track">Suivi de Livraison</span></a></li>
-                    <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> <span data-i18n="sidebar-about">À Propos</span></a></li>
-                    <li>
-                        <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.05); margin: 10px 0;">
-                    </li>
-                    <li><a href="account.html" class="login-btn"><i class="fa-solid fa-user-circle"></i> <span data-i18n="nav-account">Mon Compte</span></a></li>
+                <ul id="main-nav-menu">
+                    <!-- Dynamic Navigation injected by script.js -->
+                </ul>
+                <div class="nav-separator"></div>
+                <ul id="secondary-nav-menu">
+                    <!-- Fixed Account Link injected by script.js -->
                 </ul>
             </nav>
         </aside>
@@ -75,12 +70,15 @@
                     <ul>
                         <li><a href="index.html"><i class="fa-solid fa-house"></i> <span data-i18n="nav-home">Accueil</span></a></li>
                         <li class="active"><a href="contact.html"><i class="fa-solid fa-address-book"></i> <span data-i18n="nav-contact">Contact</span></a></li>
+                        <li><a href="faq.html"><i class="fa-solid fa-circle-question"></i> <span data-i18n="nav-faq">FAQ</span></a></li>
                         <li><a href="cart.html" class="cart-btn"><i class="fa-solid fa-basket-shopping"></i> <span data-i18n="cart-text">Panier</span> <span class="cart-count">0</span></a></li>
                         <li class="nav-lang-dropdown">
-                            <a href="#"><i class="fa-solid fa-globe"></i> <span data-i18n="nav-lang">Langue</span> <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+                            <a href="#"><i class="fa-solid fa-globe"></i> <span data-i18n="nav-lang">Langue</span> <i
+                                    class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
                             <div class="lang-dropdown-content">
                                 <button class="lang-btn" data-lang="fr">Français</button>
                                 <button class="lang-btn" data-lang="en">English</button>
+                                <button class="lang-btn" data-lang="ar">العربية</button>
                             </div>
                         </li>
                     </ul>

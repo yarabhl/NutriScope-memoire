@@ -85,6 +85,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 dashboard.style.display = 'block';
                 document.getElementById('dashClientName').textContent = user.name;
                 document.getElementById('dashClientEmail').textContent = user.email;
+                
+                // --- Update Stats ---
+                const allOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+                const userOrders = allOrders.filter(o => o.userId === (user.email || user.username));
+                const orderCount = document.getElementById('dashOrderCount');
+                if (orderCount) orderCount.textContent = userOrders.length;
             }
             if (title) title.textContent = localStorage.getItem('preferred-lang') === 'en' ? 'My Dashboard' : 'Mon Tableau de Bord';
         }

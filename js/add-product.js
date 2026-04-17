@@ -2,9 +2,19 @@ document.addEventListener('DOMContentLoaded', function() {
     const imageInput = document.getElementById('imageInput');
     const imagePreview = document.getElementById('imagePreview');
     const dropZone = document.getElementById('dropZone');
-    const addProductForm = document.getElementById('addProductForm');
     const publishSuccess = document.getElementById('publishSuccess');
+    const submitBtn = document.querySelector('.submit-product-btn');
     let uploadedImages = [];
+
+    // --- Auto-Categorization based on Role ---
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    // Simplification: No automatic prodType anymore, but we can set a default if needed.
+    const catSelect = document.getElementById('productCategory');
+    if (catSelect) {
+        catSelect.value = 'artisanal';
+    }
+    submitBtn.disabled = false; // Enable by default since complex verification is removed
+
 
     // --- Image Preview Handler ---
     if (imageInput) {
@@ -57,6 +67,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     const imgUrl = e.target.result;
                     uploadedImages.push({ id: Date.now() + Math.random(), url: imgUrl });
                     renderPreviews();
+                    // Update Preview Card Main Image
+                    const previewImg = document.getElementById('previewImg');
+                    if (previewImg) previewImg.src = imgUrl;
                 };
                 reader.readAsDataURL(file);
             }
@@ -81,6 +94,14 @@ document.addEventListener('DOMContentLoaded', function() {
     window.removeImage = function(id) {
         uploadedImages = uploadedImages.filter(img => img.id !== id);
         renderPreviews();
+        // Reset Preview Card Image if no images left
+        if (uploadedImages.length === 0) {
+            const previewImg = document.getElementById('previewImg');
+            if (previewImg) previewImg.src = 'https://images.unsplash.com/photo-1547496613-4e193fb40723?auto=format&fit=crop&q=80&w=800';
+        } else {
+            const previewImg = document.getElementById('previewImg');
+            if (previewImg) previewImg.src = uploadedImages[0].url;
+        }
     };
 
     // --- Form Submission Real Simulation ---
@@ -103,19 +124,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Create new product object
             const newProduct = {
-                id: 'user_' + Date.now(),
-                cat: (category === 'miel' ? 'honey' : 'oil'),
+                id: 'prod_' + Date.now(),
+                cat: category,
                 name: name,
-                name_fr: name,
-                name_en: name,
-                essential: essential,
-                price: parseInt(price),
+                price: parseFloat(price),
+                quantity: document.getElementById('productStock').value || '0',
                 img: productImg,
                 desc: desc,
                 hasLabDoc: !!labDoc,
-                labDocName: labDoc ? labDoc.name : null,
-                seller_name: 'Mon Échoppe Artisanale',
-                seller_img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100'
+                producer_id: user ? user.email : 'guest',
+                date_added: new Date().toLocaleDateString()
             };
 
             // Save to localStorage
@@ -186,7 +204,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const ocrStatus = document.getElementById('ocrStatus');
     const ocrMessage = document.getElementById('ocrMessage');
     const ocrScanBar = document.getElementById('ocrScanBar');
-    const submitBtn = document.querySelector('.submit-product-btn');
     
     let isOcrVerified = false;
 
@@ -197,7 +214,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Reset state
             isOcrVerified = false;
-            submitBtn.disabled = true;
             ocrStatus.className = 'ocr-status-container scanning';
             ocrScanBar.style.display = 'block';
             ocrMessage.innerHTML = '<div class="ocr-loader"></div> Analyse du document en cours...';
@@ -240,4 +256,62 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+    // --- REAL-TIME PREVIEW LOGIC ---
+    const previewInputs = {
+        'productName': 'previewName',
+        'productPrice': 'previewPrice',
+        'productCategory': 'previewCat',
+        'productEssential': 'previewEssential'
+    };
+
+    Object.keys(previewInputs).forEach(inputId => {
+        const input = document.getElementById(inputId);
+        const previewElement = document.getElementById(previewInputs[inputId]);
+
+        if (input && previewElement) {
+            input.addEventListener('input', () => {
+                let value = input.value;
+                if (inputId === 'productPrice') {
+                    value = value || '0';
+                }
+                if (inputId === 'productCategory') {
+                    const options = {
+                        'primary': 'Primaire',
+                        'industrial': 'Industriel',
+                        'artisanal': 'Artisanal',
+                        'bio': 'Biologique',
+                        'integrated': 'Intégré'
+                    };
+                    value = options[value] || value;
+                }
+                previewElement.textContent = value || (inputId === 'productName' ? 'Nom du Produit' : '...');
+            });
+        }
+    });
+
+    // --- PREVIEW MODAL TOGGLE ---
+    const previewBtn = document.getElementById('previewBtn');
+    const previewModal = document.getElementById('productPreviewModal');
+    
+    if (previewBtn && previewModal) {
+        previewBtn.addEventListener('click', () => {
+            previewModal.style.display = 'flex';
+        });
+    }
+
+    // Modal close when clicking outside
+    if (previewModal) {
+        previewModal.addEventListener('click', (e) => {
+            if (e.target === previewModal) {
+                previewModal.style.display = 'none';
+            }
+        });
+    }
 });
+
+// Global close function for the X button
+window.closePreviewModal = function() {
+    const modal = document.getElementById('productPreviewModal');
+    if (modal) modal.style.display = 'none';
+};

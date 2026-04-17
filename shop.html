@@ -12,6 +12,7 @@
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/shop.css">
 </head>
 
 <body>
@@ -67,7 +68,7 @@
                     <h1><span class="nutri-text">Nutri</span><span class="scope-text">Scope</span></h1>
                     <div class="tagline">
                         <span class="line"></span>
-                        <span class="text">NATURE & NUTRITION IN FOCUS</span>
+                        <span class="text" data-i18n="tagline-text">NATURE & NUTRITION IN FOCUS</span>
                         <span class="line"></span>
                     </div>
                 </div>
@@ -76,22 +77,12 @@
             <div class="pages-placeholder" style="margin-bottom: 30px;"></div>
 
             <nav class="nav-menu">
-                <ul>
-                    <li><a href="index.html"><i class="fa-solid fa-house"></i> <span
-                                data-i18n="nav-home">Accueil</span></a>
-                    </li>
-                    <li class="active"><a href="shop.html"><i class="fa-solid fa-store"></i> <span
-                                data-i18n="sidebar-store">Boutique</span></a>
-                    </li>
-                    <li><a href="benefits.html"><i class="fa-solid fa-leaf"></i> <span data-i18n="sidebar-benefits">Bienfaits Naturels</span></a></li>
-                    <li><a href="tracking.html"><i class="fa-solid fa-truck-fast"></i> <span data-i18n="sidebar-track">Suivi de Livraison</span></a></li>
-                    <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> <span data-i18n="sidebar-about">À
-                                Propos de Nous</span></a></li>
-                    <li>
-                        <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.05); margin: 10px 0;">
-                    </li>
-                    <li><a href="account.html" class="login-btn"><i class="fa-solid fa-user-circle"></i> <span
-                                 data-i18n="nav-account">Mon Compte</span></a></li>
+                <ul id="main-nav-menu">
+                    <!-- Dynamic Navigation injected by script.js -->
+                </ul>
+                <div class="nav-separator"></div>
+                <ul id="secondary-nav-menu">
+                    <!-- Fixed Account Link injected by script.js -->
                 </ul>
             </nav>
         </aside>
@@ -101,18 +92,17 @@
             <header class="top-header">
                 <nav class="top-nav">
                     <ul>
-                        <li><a href="index.html"><i class="fa-solid fa-house"></i> <span
-                                    data-i18n="nav-home">Accueil</span></a></li>
-                        <li><a href="#"><i class="fa-solid fa-address-book"></i> <span
-                                    data-i18n="nav-contact">Contact</span></a></li>
-                        <li><a href="cart.html" class="cart-btn"><i class="fa-solid fa-basket-shopping"></i> <span
-                                    data-i18n="cart-text">Panier</span> <span class="cart-count">0</span></a></li>
+                        <li><a href="index.html"><i class="fa-solid fa-house"></i> <span data-i18n="nav-home">Accueil</span></a></li>
+                        <li><a href="contact.html"><i class="fa-solid fa-address-book"></i> <span data-i18n="nav-contact">Contact</span></a></li>
+                        <li><a href="faq.html"><i class="fa-solid fa-circle-question"></i> <span data-i18n="nav-faq">FAQ</span></a></li>
+                        <li><a href="cart.html" class="cart-btn"><i class="fa-solid fa-basket-shopping"></i> <span data-i18n="cart-text">Panier</span> <span class="cart-count">0</span></a></li>
                         <li class="nav-lang-dropdown">
                             <a href="#"><i class="fa-solid fa-globe"></i> <span data-i18n="nav-lang">Langue</span> <i
                                     class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
                             <div class="lang-dropdown-content">
                                 <button class="lang-btn" data-lang="fr">Français</button>
                                 <button class="lang-btn" data-lang="en">English</button>
+                                <button class="lang-btn" data-lang="ar">العربية</button>
                             </div>
                         </li>
                     </ul>
@@ -124,40 +114,23 @@
                 </div>
             </header>
 
-            <div class="shop-header" style="margin-bottom: 40px; text-align: center;">
-                <h1 id="shop-title" data-i18n="shop-title-honey"
-                    style="font-size: 2.5rem; color: var(--dark); margin-bottom: 20px;">Miels Artisanaux d'Algérie</h1>
-                
-                <!-- Category Tabs -->
-                <div class="category-tabs" style="display: flex; justify-content: center; gap: 15px; margin-bottom: 30px;">
-                    <button class="cat-tab active" onclick="switchCategory('honey')" style="padding: 10px 25px; border: 2px solid var(--primary); border-radius: 25px; background: transparent; color: var(--primary); font-weight: 600; cursor: pointer; transition: all 0.3s;">
-                        <i class="fa-solid fa-jar"></i> Miels Artisanaux
-                    </button>
-                    <button class="cat-tab" onclick="switchCategory('oil')" style="padding: 10px 25px; border: 2px solid #eee; border-radius: 25px; background: transparent; color: #888; font-weight: 600; cursor: pointer; transition: all 0.3s;">
-                        <i class="fa-solid fa-droplet"></i> Huiles d'Olive
-                    </button>
+            <div class="shop-header" style="margin-bottom: 30px; text-align: center;">
+                <h1 id="shop-title" data-i18n="shop-title"
+                    style="font-size: 2.2rem; color: var(--dark); margin-bottom: 15px;">Boutique NutriScope</h1>
+                <p data-i18n="shop-subtitle" style="color: var(--text-light); font-size: 1rem; max-width: 600px; margin: 0 auto 30px;">
+                    Produits authentiques du terroir algérien, certifiés et récoltés avec tradition.
+                </p>
+
+                <!-- Shein-style Category Scroller -->
+                <div class="category-scroller-container">
+                    <div class="category-scroller" id="categoryScroller">
+                        <!-- Categories will be injected by shop.js -->
+                    </div>
                 </div>
-
-                <p data-i18n="shop-subtitle" style="color: var(--text-light); font-size: 1.1rem;">Provenance directe des
-                    producteurs locaux, tradition et qualité garanties.</p>
             </div>
-
-            <style>
-                .cat-tab.active {
-                    background: var(--primary) !important;
-                    color: white !important;
-                    border-color: var(--primary) !important;
-                    box-shadow: 0 4px 15px rgba(82, 99, 21, 0.2);
-                }
-                .cat-tab:hover:not(.active) {
-                    border-color: var(--primary);
-                    color: var(--primary);
-                }
-            </style>
 
             <div class="products-grid" id="shop-grid">
                 <!-- Products will be injected here by script.js -->
-            </div>
             </div>
         </main>
     </div>

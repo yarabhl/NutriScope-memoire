@@ -81,11 +81,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }, 100);
 
-    // Tracking Simulation Logic
+    // Real Tracking Logic
     window.trackOrder = function () {
         const inputEl = document.getElementById('orderNumberInput');
         if (!inputEl) return;
-        const input = inputEl.value.trim();
+        const input = inputEl.value.trim().toUpperCase();
         const errorMsg = document.getElementById('trackingError');
         const resultCard = document.getElementById('trackingResult');
 
@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Simulate processing
+        // Simulate processing speed
         const btn = document.querySelector('.tracking-btn');
         const originalText = btn.innerHTML;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
@@ -105,22 +105,22 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.innerHTML = originalText;
             btn.disabled = false;
 
-            // Dummy logic: accept any tracking number starting with NS
-            if (input.toUpperCase().startsWith('NS')) {
+            const allOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            const foundOrder = allOrders.find(o => o.orderId === input);
+
+            if (foundOrder) {
                 if (errorMsg) errorMsg.style.display = 'none';
                 const resOrderNum = document.getElementById('resultOrderNumber');
-                if (resOrderNum) resOrderNum.textContent = input.toUpperCase();
+                if (resOrderNum) resOrderNum.textContent = foundOrder.orderId;
 
-                // Fake progress generation based on order number length/value just for variety
-                const progressLevel = (input.length % 3) + 1; // Returns 1, 2, or 3
+                // Map status to level
+                const statusMap = { 'pending': 1, 'processing': 2, 'shipped': 3, 'delivered': 4 };
+                const level = statusMap[foundOrder.status] || 1;
 
-                updateStepper(progressLevel);
+                updateStepper(level);
 
                 if (resultCard) {
                     resultCard.style.display = 'block';
-                    resultCard.style.animation = 'none';
-                    resultCard.offsetHeight; /* trigger reflow */
-                    resultCard.style.animation = null;
                 }
             } else {
                 if (errorMsg) errorMsg.style.display = 'block';
@@ -177,5 +177,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (statusEl) statusEl.textContent = statusText;
+    }
+
+    // Auto-track if ID is in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlId = urlParams.get('id');
+    if (urlId) {
+        const inputEl = document.getElementById('orderNumberInput');
+        if (inputEl) {
+            inputEl.value = urlId;
+            window.trackOrder();
+        }
     }
 });

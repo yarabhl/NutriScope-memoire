@@ -67,7 +67,7 @@
                     <h1><span class="nutri-text">Nutri</span><span class="scope-text">Scope</span></h1>
                     <div class="tagline">
                         <span class="line"></span>
-                        <span class="text">NATURE & NUTRITION IN FOCUS</span>
+                        <span class="text" data-i18n="tagline-text">NATURE & NUTRITION IN FOCUS</span>
                         <span class="line"></span>
                     </div>
                 </div>
@@ -79,26 +79,12 @@
             </div>
 
             <nav class="nav-menu">
-                <ul>
-                    <li class="active"><a href="index.html"><i class="fa-solid fa-house"></i> <span
-                                data-i18n="nav-home">Accueil</span></a>
-                    </li>
-                    <li><a href="shop.html"><i class="fa-solid fa-store"></i> <span
-                                data-i18n="sidebar-store">Boutique</span></a>
-                    </li>
-                    <li><a href="benefits.html"><i class="fa-solid fa-heart-pulse"></i> <span
-                                data-i18n="sidebar-benefits">Bienfaits Naturels</span></a></li>
-
-                    <li><a href="tracking.html"><i class="fa-solid fa-truck-fast"></i> <span
-                                data-i18n="sidebar-track">Suivi de
-                                Livraison</span></a></li>
-                    <li><a href="about.html"><i class="fa-solid fa-circle-info"></i> <span data-i18n="sidebar-about">À
-                                Propos de Nous</span></a></li>
-                    <li>
-                        <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.05); margin: 10px 0;">
-                    </li>
-                    <li><a href="account.html" class="login-btn"><i class="fa-solid fa-user-circle"></i> <span
-                                 data-i18n="nav-account">Mon Compte</span></a></li>
+                <ul id="main-nav-menu">
+                    <!-- Dynamic Navigation injected by script.js -->
+                </ul>
+                <div class="nav-separator"></div>
+                <ul id="secondary-nav-menu">
+                    <!-- Fixed Account Link injected by script.js -->
                 </ul>
             </nav>
         </aside>
@@ -109,18 +95,17 @@
             <header class="top-header">
                 <nav class="top-nav">
                     <ul>
-                        <li><a href="index.html"><i class="fa-solid fa-house"></i> <span
-                                    data-i18n="nav-home">Accueil</span></a></li>
-                        <li><a href="contact.html"><i class="fa-solid fa-address-book"></i> <span
-                                    data-i18n="nav-contact">Contact</span></a></li>
-                        <li><a href="cart.html" class="cart-btn"><i class="fa-solid fa-basket-shopping"></i> <span
-                                    data-i18n="cart-text">Panier</span> <span class="cart-count">0</span></a></li>
+                        <li><a href="index.html"><i class="fa-solid fa-house"></i> <span data-i18n="nav-home">Accueil</span></a></li>
+                        <li><a href="contact.html"><i class="fa-solid fa-address-book"></i> <span data-i18n="nav-contact">Contact</span></a></li>
+                        <li><a href="faq.html"><i class="fa-solid fa-circle-question"></i> <span data-i18n="nav-faq">FAQ</span></a></li>
+                        <li><a href="cart.html" class="cart-btn"><i class="fa-solid fa-basket-shopping"></i> <span data-i18n="cart-text">Panier</span> <span class="cart-count">0</span></a></li>
                         <li class="nav-lang-dropdown">
                             <a href="#"><i class="fa-solid fa-globe"></i> <span data-i18n="nav-lang">Langue</span> <i
                                     class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
                             <div class="lang-dropdown-content">
                                 <button class="lang-btn" data-lang="fr">Français</button>
                                 <button class="lang-btn" data-lang="en">English</button>
+                                <button class="lang-btn" data-lang="ar">العربية</button>
                             </div>
                         </li>
                     </ul>
@@ -128,17 +113,14 @@
 
             </header>
 
-
-
             <!-- Hero Section Unique : Miel & Huile d'Olive -->
+            <!-- Hero Section General : Tous les produits -->
             <section class="hero-bannieres">
-                <div class="promo-banner" style="background-image: url('assets/images/photo_miel_olive.png');">
+                <div class="promo-banner" style="background-image: url('assets/images/home_hero_general.png');">
                     <div class="banner-overlay"></div>
                     <div class="banner-text">
-                        <h2 data-i18n="hero-title">L'Honneur de la Terre : Miel & Olive</h2>
-                        <p data-i18n="hero-p">Découvrez des huiles d'olive premium et des miels artisanaux provenant
-                            directement de producteurs de confiance à travers le pays. Chaque produit raconte une
-                            histoire de tradition et de qualité.</p>
+                        <h2 data-i18n="hero-title">Les Trésors de la Nature & du Terroir</h2>
+                        <p data-i18n="hero-p">Explorez notre sélection complète de produits authentiques : du miel pur, de l'huile d'olive d'exception, des dattes savoureuses et bien plus encore, directement de nos producteurs.</p>
                         <div class="banner-actions">
                             <a href="shop.html" class="cta-btn banner-btn"><span
                                     data-i18n="btn-shop">Faire son shopping</span> <i
@@ -148,136 +130,14 @@
                 </div>
             </section>
 
-
-
             <!-- Product Grid -->
             <section class="products-section">
                 <div class="section-title">
                     <h3 data-i18n="section-recommended">Produits Recommandés</h3>
                     <a href="#" class="view-all" data-i18n="view-all">Voir tout</a>
                 </div>
-                <div class="products-grid">
-                    <!-- Product 1 -->
-                    <div class="product-card">
-                        <a href="product-details.html?id=3">
-                            <div class="card-img"
-                                style="background-image: url('https://images.unsplash.com/photo-1471943311424-646960669fbc?auto=format&fit=crop&q=80&w=400');">
-                            </div>
-                        </a>
-                        <div class="card-content">
-                            <span class="category">Miel</span>
-                            <h4><a href="product-details.html?id=3" style="color: inherit; text-decoration: none;"
-                                    data-i18n="product-honey">Miel de Lavande des Aurès</a></h4>
-                            <div class="product-meta">
-                                <span class="rating"><i class="fa-solid fa-star"></i> 4.9</span>
-                                <span class="stock">En stock</span>
-                            </div>
-                            <div class="price-action">
-                                <span class="price">2,800 <small>DZD</small></span>
-                                <button class="add-to-cart" data-name="Miel de Lavande des Aurès" data-price="2800"
-                                    data-image="https://images.unsplash.com/photo-1471943311424-646960669fbc?auto=format&fit=crop&q=80&w=400"><i
-                                        class="fa-solid fa-plus"></i></button>
-                            </div>
-                            <div class="seller-info">
-                                <div class="seller-avatar"
-                                    style="background-image: url('https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100')">
-                                </div>
-                                <span class="seller-name">Fatima Batni</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Product 2 -->
-                    <div class="product-card">
-                        <a href="product-details.html?id=5">
-                            <div class="card-img"
-                                style="background-image: url('https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&q=80&w=400');">
-                            </div>
-                        </a>
-                        <div class="card-content">
-                            <span class="category">Huile d'Olive</span>
-                            <h4><a href="product-details.html?id=5" style="color: inherit; text-decoration: none;"
-                                    data-i18n="product-oil">Huile d'Olive Vierge (Kabylie)</a></h4>
-                            <div class="product-meta">
-                                <span class="rating"><i class="fa-solid fa-star"></i> 4.8</span>
-                                <span class="stock">En stock</span>
-                            </div>
-                            <div class="price-action">
-                                <span class="price">1,200 <small>DZD</small></span>
-                                <button class="add-to-cart" data-name="Huile d'Olive Vierge (Kabylie)" data-price="1200"
-                                    data-image="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&q=80&w=400"><i
-                                        class="fa-solid fa-plus"></i></button>
-                            </div>
-                            <div class="seller-info">
-                                <div class="seller-avatar"
-                                    style="background-image: url('https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100')">
-                                </div>
-                                <span class="seller-name">Rabah d'Akbou</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Product 3 -->
-                    <div class="product-card">
-                        <a href="product-details.html?id=8">
-                            <div class="card-img"
-                                style="background-image: url('https://lamiellee.com.dz/wp-content/uploads/2024/04/Miel-de-jujubier-800x800.webp');">
-                            </div>
-                        </a>
-                        <div class="card-content">
-                            <span class="category">Miel</span>
-                            <h4><a href="product-details.html?id=8" style="color: inherit; text-decoration: none;"
-                                    data-i18n="product-sidr">Miel de Jujubier (Sidr) d'El Oued</a></h4>
-                            <div class="product-meta">
-                                <span class="rating"><i class="fa-solid fa-star"></i> 5.0</span>
-                                <span class="stock">En stock</span>
-                            </div>
-                            <div class="price-action">
-                                <span class="price">4,500 <small>DZD</small></span>
-                                <button class="add-to-cart" data-name="Miel de Jujubier (Sidr) d'El Oued"
-                                    data-price="4500"
-                                    data-image="https://lamiellee.com.dz/wp-content/uploads/2024/04/Miel-de-jujubier-800x800.webp"><i
-                                        class="fa-solid fa-plus"></i></button>
-                            </div>
-                            <div class="seller-info">
-                                <div class="seller-avatar"
-                                    style="background-image: url('https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&q=80&w=100')">
-                                </div>
-                                <span class="seller-name">Tarik Soufi</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Product 4 -->
-                    <div class="product-card">
-                        <a href="product-details.html?id=11">
-                            <div class="card-img"
-                                style="background-image: url('https://images.unsplash.com/photo-1558980838-842c5bda5ab2?auto=format&fit=crop&q=80&w=400');">
-                            </div>
-                        </a>
-                        <div class="card-content">
-                            <span class="category">Huile d'Olive</span>
-                            <h4><a href="product-details.html?id=11" style="color: inherit; text-decoration: none;"
-                                    data-i18n="product-tizi">Huile d'Olive Extra Vierge de Tizi Ouzou</a></h4>
-                            <div class="product-meta">
-                                <span class="rating"><i class="fa-solid fa-star"></i> 4.9</span>
-                                <span class="stock">En stock</span>
-                            </div>
-                            <div class="price-action">
-                                <span class="price">1,400 <small>DZD</small></span>
-                                <button class="add-to-cart" data-name="Huile d'Olive Extra Vierge de Tizi Ouzou"
-                                    data-price="1400"
-                                    data-image="https://images.unsplash.com/photo-1558980838-842c5bda5ab2?auto=format&fit=crop&q=80&w=400"><i
-                                        class="fa-solid fa-plus"></i></button>
-                            </div>
-                            <div class="seller-info">
-                                <div class="seller-avatar"
-                                    style="background-image: url('https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100')">
-                                </div>
-                                <span class="seller-name">Massinissa Tizi</span>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </section>
+                <div class="products-grid" id="recommended-grid">
+                    <!-- Products will be dynamically injected by script.js -->
                 </div>
             </section>
         </main>

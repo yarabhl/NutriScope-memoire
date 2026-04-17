@@ -1,155 +1,44 @@
 document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
-    const productId = parseInt(urlParams.get('id'));
+    const rawId = urlParams.get('id');
+    const productId = rawId && rawId.startsWith('prod_') ? rawId : parseInt(rawId);
 
         const detailedProducts = [
         {
             id: 1,
-            cat: 'honey',
+            cat: 'artisanal',
             name_fr: 'Miel de Harmel – عسل الحرمل',
-            name_en: 'Miel de Harmel – عسل الحرمل',
+            name_en: 'Harmel Honey - Pure',
             price: 1300,
-            img: 'https://lamiellee.com.dz/wp-content/uploads/2020/06/Harmel.jpg',
+            img: 'assets/images/miel_harmel.png',
             seller_name: 'La Miellée',
             seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100',
             process_fr: 'Miel de Harmel d’Algérie – Récolté dans les Hauts plateaux de Djelfa, ce miel clair et doux provient d’une plante rare et précieuse, offrant une saveur délicate et authentique du terroir algérien.',
-            process_en: 'Miel de Harmel d’Algérie – Récolté dans les Hauts plateaux de Djelfa, ce miel clair et doux provient d’une plante rare et précieuse, offrant une saveur délicate et authentique du terroir algérien.',
+            process_en: 'Harmel Honey – Harvested in the Highlands of Djelfa, this clear and mild honey comes from a rare and precious plant, offering a delicate and authentic flavor of the Algerian terroir.',
             story_fr: 'Un miel directement récolté avec savoir-faire.',
             story_en: 'Honey directly harvested with expertise.'
         },
         {
             id: 2,
-            cat: 'honey',
+            cat: 'artisanal',
             name_fr: 'Miel de Thym - عسل الزعتر',
-            name_en: 'Miel de Thym - عسل الزعتر',
+            name_en: 'Thyme Honey',
             price: 1800,
-            img: 'https://lamiellee.com.dz/wp-content/uploads/2024/04/Thym-scaled.jpg',
+            img: 'assets/images/miel_thym.png',
             seller_name: 'La Miellée',
             seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100',
             process_fr: 'Miel de Thym d’Algérie – Un miel pur et aromatique issu des fleurs de thym des hauts plateaux algériens. Sa saveur intense et légèrement épicée en fait un allié idéal pour sucrer naturellement vos boissons et agrémenter vos recettes.',
-            process_en: 'Miel de Thym d’Algérie – Un miel pur et aromatique issu des fleurs de thym des hauts plateaux algériens. Sa saveur intense et légèrement épicée en fait un allié idéal pour sucrer naturellement vos boissons et agrémenter vos recettes.',
-            story_fr: 'Un miel directement récolté avec savoir-faire.',
-            story_en: 'Honey directly harvested with expertise.'
-        },
-        {
-            id: 3,
-            cat: 'honey',
-            name_fr: 'Miel multifleurs - عسل متعدد ازهار',
-            name_en: 'Miel multifleurs - عسل متعدد ازهار',
-            price: 1500,
-            img: 'https://lamiellee.com.dz/wp-content/uploads/2024/04/Multifleurs-scaled.jpg',
-            seller_name: 'La Miellée',
-            seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100',
-            process_fr: 'Découvrez l’authenticité du Miel Multi-Fleurs d’Algérie La Miellée, récolté dans les vastes plaines fleuries du pays. Ce miel 100 % naturel reflète la diversité florale et le savoir-faire traditionnel des apiculteurs algériens.Le Miel Multi-Fleurs d’Algérie La Miellée est issu du butinage des fleurs sauvages qui tapissent les plaines et les vallées d’Algérie. Cette grande variété florale confère au miel une richesse aromatique et chromatique unique, véritable témoignage de la biodiversité locale.Récolté avec soin par des apiculteurs passionnés, chaque pot incarne la tradition apicole algérienne et l’engagement pour une production respectueuse de l’environnement. Sa texture onctueuse et sa couleur dorée reflètent la pureté d’un produit brut et authentique.Caractéristiques :Origine : Algérie – plaines et zones florales sauvagesType : Miel multi-fleursRécolte : Artisanale, respectueuse de l’environnementEngagement qualité :La Miellée s’engage à préserver la pureté et l’authenticité de son Miel Multi-Fleurs. Chaque pot est minutieusement contrôlé afin de garantir une traçabilité complète et un respect total du savoir-faire traditionnel.',
-            process_en: 'Découvrez l’authenticité du Miel Multi-Fleurs d’Algérie La Miellée, récolté dans les vastes plaines fleuries du pays. Ce miel 100 % naturel reflète la diversité florale et le savoir-faire traditionnel des apiculteurs algériens.Le Miel Multi-Fleurs d’Algérie La Miellée est issu du butinage des fleurs sauvages qui tapissent les plaines et les vallées d’Algérie. Cette grande variété florale confère au miel une richesse aromatique et chromatique unique, véritable témoignage de la biodiversité locale.Récolté avec soin par des apiculteurs passionnés, chaque pot incarne la tradition apicole algérienne et l’engagement pour une production respectueuse de l’environnement. Sa texture onctueuse et sa couleur dorée reflètent la pureté d’un produit brut et authentique.Caractéristiques :Origine : Algérie – plaines et zones florales sauvagesType : Miel multi-fleursRécolte : Artisanale, respectueuse de l’environnementEngagement qualité :La Miellée s’engage à préserver la pureté et l’authenticité de son Miel Multi-Fleurs. Chaque pot est minutieusement contrôlé afin de garantir une traçabilité complète et un respect total du savoir-faire traditionnel.',
-            story_fr: 'Un miel directement récolté avec savoir-faire.',
-            story_en: 'Honey directly harvested with expertise.'
-        },
-        {
-            id: 4,
-            cat: 'honey',
-            name_fr: 'Miel de Chardon - عسل الشوكيات',
-            name_en: 'Miel de Chardon - عسل الشوكيات',
-            price: 1300,
-            img: 'https://lamiellee.com.dz/wp-content/uploads/2024/04/Chardon-scaled.jpg',
-            seller_name: 'La Miellée',
-            seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100',
-            process_fr: 'Miel de Chardon d’Algérie – Un miel rare et raffiné issu des steppes sauvages algériennes, aux notes douces et florales, idéal pour sucrer naturellement vos boissons et sublimer vos recettes.',
-            process_en: 'Miel de Chardon d’Algérie – Un miel rare et raffiné issu des steppes sauvages algériennes, aux notes douces et florales, idéal pour sucrer naturellement vos boissons et sublimer vos recettes.',
-            story_fr: 'Un miel directement récolté avec savoir-faire.',
-            story_en: 'Honey directly harvested with expertise.'
-        },
-        {
-            id: 5,
-            cat: 'honey',
-            name_fr: 'Miel de fleurs d\'oranger - عسل ازهار البرتقال',
-            name_en: 'Miel de fleurs d\'oranger - عسل ازهار البرتقال',
-            price: 1200,
-            img: 'https://lamiellee.com.dz/wp-content/uploads/2024/04/Oranger-scaled.jpg',
-            seller_name: 'La Miellée',
-            seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100',
-            process_fr: 'Miel de Fleurs d’Oranger d’Algérie – Un miel délicat et parfumé issu des orangeraies algériennes, aux notes florales et ensoleillées, idéal pour sucrer naturellement vos boissons et vos préparations gourmandes.',
-            process_en: 'Miel de Fleurs d’Oranger d’Algérie – Un miel délicat et parfumé issu des orangeraies algériennes, aux notes florales et ensoleillées, idéal pour sucrer naturellement vos boissons et vos préparations gourmandes.',
-            story_fr: 'Un miel directement récolté avec savoir-faire.',
-            story_en: 'Honey directly harvested with expertise.'
-        },
-        {
-            id: 6,
-            cat: 'honey',
-            name_fr: 'Miel de cresson - عسل الجرجير',
-            name_en: 'Miel de cresson - عسل الجرجير',
-            price: 1500,
-            img: 'https://lamiellee.com.dz/wp-content/uploads/2024/04/miel-blanc-WEBP.webp',
-            seller_name: 'La Miellée',
-            seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100',
-            process_fr: 'Miel de Cresson d’Algérie – Un miel rare et délicat, récolté dans les environnements sahariens préservés. Ses notes subtiles et sa texture onctueuse en font un produit authentique et raffiné, symbole du terroir algérien.',
-            process_en: 'Miel de Cresson d’Algérie – Un miel rare et délicat, récolté dans les environnements sahariens préservés. Ses notes subtiles et sa texture onctueuse en font un produit authentique et raffiné, symbole du terroir algérien.',
-            story_fr: 'Un miel directement récolté avec savoir-faire.',
-            story_en: 'Honey directly harvested with expertise.'
-        },
-        {
-            id: 7,
-            cat: 'honey',
-            name_fr: 'Miel d’Euphorbe – عسل اللبينة - disponible en livraison',
-            name_en: 'Miel d’Euphorbe – عسل اللبينة - disponible en livraison',
-            price: 1500,
-            img: 'https://lamiellee.com.dz/wp-content/uploads/2020/06/Euphorbe.jpg',
-            seller_name: 'La Miellée',
-            seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100',
-            process_fr: 'Miel d’Euphorbe d’Algérie – Récolté artisanalement dans les hautes plaines de El Bayadh, ce miel monofloral ambré offre une texture crémeuse et onctueuse ainsi qu’un arôme fort, épicé et caractéristique de la plante d’euphorbe.',
-            process_en: 'Miel d’Euphorbe d’Algérie – Récolté artisanalement dans les hautes plaines de El Bayadh, ce miel monofloral ambré offre une texture crémeuse et onctueuse ainsi qu’un arôme fort, épicé et caractéristique de la plante d’euphorbe.',
-            story_fr: 'Un miel directement récolté avec savoir-faire.',
-            story_en: 'Honey directly harvested with expertise.'
-        },
-        {
-            id: 8,
-            cat: 'honey',
-            name_fr: 'Miel de Montagne – عسل الجبل',
-            name_en: 'Miel de Montagne – عسل الجبل',
-            price: 1500,
-            img: 'https://lamiellee.com.dz/wp-content/uploads/2020/06/Montagne-scaled.jpg',
-            seller_name: 'La Miellée',
-            seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100',
-            process_fr: 'Miel de Montagne d’Algérie – Récolté dans les régions montagneuses de Chlef à plus de 1000 mètres d’altitude, ce miel polyfloral se distingue par sa couleur ambrée, sa texture épaisse et ses arômes riches et corsés.',
-            process_en: 'Miel de Montagne d’Algérie – Récolté dans les régions montagneuses de Chlef à plus de 1000 mètres d’altitude, ce miel polyfloral se distingue par sa couleur ambrée, sa texture épaisse et ses arômes riches et corsés.',
-            story_fr: 'Un miel directement récolté avec savoir-faire.',
-            story_en: 'Honey directly harvested with expertise.'
-        },
-        {
-            id: 9,
-            cat: 'honey',
-            name_fr: 'Miel de jujubier - عسل السدرة',
-            name_en: 'Miel de jujubier - عسل السدرة',
-            price: 1800,
-            img: 'https://lamiellee.com.dz/wp-content/uploads/2024/04/Miel-de-jujubier.webp',
-            seller_name: 'La Miellée',
-            seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100',
-            process_fr: 'Découvrez le Miel de Jujubier d’Algérie, une délicatesse aux arômes uniques et aux multiples bienfaits pour la santé, conditionné en pot de 1Kg.',
-            process_en: 'Découvrez le Miel de Jujubier d’Algérie, une délicatesse aux arômes uniques et aux multiples bienfaits pour la santé, conditionné en pot de 1Kg.',
-            story_fr: 'Un miel directement récolté avec savoir-faire.',
-            story_en: 'Honey directly harvested with expertise.'
-        },
-        {
-            id: 10,
-            cat: 'honey',
-            name_fr: 'Miel d\'eucalyptus - عسل الكاليتوس',
-            name_en: 'Miel d\'eucalyptus - عسل الكاليتوس',
-            price: 1500,
-            img: 'https://lamiellee.com.dz/wp-content/uploads/2024/04/Miel-deucalyptus.webp',
-            seller_name: 'La Miellée',
-            seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100',
-            process_fr: 'Miel d’Eucalyptus d’Algérie – Un miel pur et naturel, aux notes légèrement mentholées issues des forêts d’eucalyptus algériennes. Idéal pour sucrer vos boissons, accompagner vos recettes ou savourer tel quel.',
-            process_en: 'Miel d’Eucalyptus d’Algérie – Un miel pur et naturel, aux notes légèrement mentholées issues des forêts d’eucalyptus algériennes. Idéal pour sucrer vos boissons, accompagner vos recettes ou savourer tel quel.',
+            process_en: 'Thyme Honey – A pure and aromatic honey from thyme flowers of the Algerian highlands. Its intense and slightly spicy flavor makes it an ideal ally to naturally sweeten your drinks and enhance your recipes.',
             story_fr: 'Un miel directement récolté avec savoir-faire.',
             story_en: 'Honey directly harvested with expertise.'
         },
         {
             id: 11,
-            cat: 'oil',
-            name_fr: 'Huile d\'Olive Kabyle',
-            name_en: 'Kabylie Extra Virgin Olive Oil',
+            cat: 'artisanal',
+            name_fr: 'Huile d\'Olive de Kabylie',
+            name_en: 'Kabyle Olive Oil',
             price: 1400,
-            img: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&q=80&w=600',
+            img: 'assets/images/huile_olive_kabylie.png',
             seller_name: 'Massinissa Tizi',
             seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100',
             process_fr: 'Olives cueillies à la main et pressées dans les 24 heures suivant la récolte.',
@@ -158,22 +47,63 @@ document.addEventListener('DOMContentLoaded', () => {
             story_en: 'A product from a generous land and rigorous work.'
         },
         {
-            id: 12,
-            cat: 'oil',
-            name_fr: 'Huile d\'Olive du Dahra',
-            name_en: 'Dahra Traditional Olive Oil',
-            price: 950,
-            img: 'https://images.unsplash.com/photo-1563200729-06795e04937f?auto=format&fit=crop&q=80&w=600',
-            seller_name: 'Zohra Mosta',
+            id: 30,
+            cat: 'primary',
+            name_fr: 'Dattes Deglet Nour de Tolga',
+            name_en: 'Deglet Nour Dates - Tolga',
+            price: 850,
+            img: 'assets/images/dattes_deglet_nour.png',
+            seller_name: 'Palmeraie Biskra',
+            seller_img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100',
+            process_fr: 'Dattes mûries naturellement sur le palmier et récoltées avec soin.',
+            process_en: 'Dates naturally ripened on the palm and carefully harvested.',
+            story_fr: 'La Deglet Nour est la reine des dattes de Biskra.',
+            story_en: 'Deglet Nour is the queen of dates from Biskra.'
+        },
+        {
+            id: 40,
+            cat: 'artisanal',
+            name_fr: 'Couscous Artisanal (Blé Dur)',
+            name_en: 'Artisanal Couscous (Hard Wheat)',
+            price: 450,
+            img: 'assets/images/couscous_artisanal.png',
+            seller_name: 'Maison Tradition',
             seller_img: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100',
-            process_fr: 'Pressage traditionnel à la meule de pierre, conservant le goût authentique.',
-            process_en: 'Traditional stone-mill pressing, preserving the authentic taste.',
-            story_fr: 'Chaque bouteille reflète la richesse de la région de Dahra.',
-            story_en: 'Every bottle reflects the richness of the Dahra region.'
+            process_fr: 'Roulé à la main traditionnellement par des artisanes.',
+            process_en: 'Hand-rolled traditionally by craftswomen.',
+            story_fr: 'Un savoir-faire transmis de génération en génération.',
+            story_en: 'Expertise passed down from generation to generation.'
         }
     ];
 
-    const product = detailedProducts.find(p => p.id === productId);
+    // Load custom products from localStorage
+    const userProducts = JSON.parse(localStorage.getItem('userProducts')) || [];
+
+    // Combine hardcoded and custom products
+    let product = detailedProducts.find(p => p.id === productId);
+
+    if (!product) {
+        // Try searching in userProducts
+        // Map user product info to match expected detailedProducts format
+        const customProd = userProducts.find(p => p.id === productId);
+        if (customProd) {
+            product = {
+                id: customProd.id,
+                cat: customProd.cat,
+                name_fr: customProd.name,
+                name_en: customProd.name,
+                price: customProd.price,
+                img: customProd.img,
+                seller_name: customProd.seller_name || customProd.producer_id || 'Producteur Local',
+                seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100', // Default local avatar
+                process_fr: customProd.desc || 'Méthode artisanale locale.',
+                process_en: customProd.desc || 'Local artisanal method.',
+                story_fr: 'Un produit authentique.',
+                story_en: 'An authentic product.'
+            };
+        }
+    }
+
     const container = document.getElementById('product-details-container');
     const lang = localStorage.getItem('preferred-lang') || 'fr';
 
@@ -208,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     <p class="product-story">${story}</p>
 
-                    <button class="cta-btn buy-btn add-to-cart" data-name="${name}" data-price="${product.price}" title="${lang === 'fr' ? 'Ajouter au Panier' : 'Add to Cart'}">
+                    <button class="cta-btn buy-btn add-to-cart" data-name="${name}" data-price="${product.price}" data-image="${product.img}" title="${lang === 'fr' ? 'Ajouter au Panier' : 'Add to Cart'}">
                         <i class="fa-solid fa-cart-plus"></i>
                     </button>
                 </div>
@@ -242,6 +172,8 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Setup interactive local rating
         const ratingEl = document.querySelector('.interactive-rating');
+        const userRole = localStorage.getItem('userRole');
+        
         if (ratingEl) {
             const pid = ratingEl.getAttribute('data-id');
             const stars = ratingEl.querySelectorAll('.user-star');
@@ -256,23 +188,33 @@ document.addEventListener('DOMContentLoaded', () => {
             
             if (savedRating) {
                 fillStars(savedRating);
-                txt.textContent = 'Votre note : ' + savedRating + ' / 5';
+                txt.textContent = 'Note moyenne : ' + savedRating + ' / 5';
                 txt.style.color = '#eab308';
                 txt.style.fontWeight = 'bold';
+            } else {
+                 if (userRole !== 'client') {
+                     fillStars(0);
+                     txt.textContent = 'Non évalué';
+                 }
             }
             
-            stars.forEach(s => {
-                s.addEventListener('mouseover', () => fillStars(s.getAttribute('data-val')));
-                s.addEventListener('mouseout', () => fillStars(localStorage.getItem('user_rating_' + pid) || 0));
-                s.addEventListener('click', () => {
-                    const val = s.getAttribute('data-val');
-                    localStorage.setItem('user_rating_' + pid, val);
-                    fillStars(val);
-                    txt.textContent = 'Merci ! (' + val + '/5)';
-                    txt.style.color = '#eab308';
-                    txt.style.fontWeight = 'bold';
+            if (userRole === 'client') {
+                stars.forEach(s => {
+                    s.addEventListener('mouseover', () => fillStars(s.getAttribute('data-val')));
+                    s.addEventListener('mouseout', () => fillStars(localStorage.getItem('user_rating_' + pid) || 0));
+                    s.addEventListener('click', () => {
+                        const val = s.getAttribute('data-val');
+                        localStorage.setItem('user_rating_' + pid, val);
+                        fillStars(val);
+                        txt.textContent = 'Merci ! (' + val + '/5)';
+                        txt.style.color = '#eab308';
+                        txt.style.fontWeight = 'bold';
+                    });
                 });
-            });
+            } else {
+                ratingEl.style.cursor = 'default';
+                stars.forEach(s => s.classList.remove('user-star'));
+            }
         }
         
         // Initialize Reviews

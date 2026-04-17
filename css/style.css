@@ -89,6 +89,11 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.brand:hover .brand-text {
+    transform: translateX(5px) scale(1.02);
 }
 
 .brand h1 {
@@ -98,12 +103,29 @@ body {
     margin: 0;
     display: flex;
     gap: 2px;
-    background: linear-gradient(135deg, #a3b18a 0%, #526315 30%, #3a4710 60%, #1a240f 100%);
+    background: linear-gradient(135deg, 
+        #a3b18a 0%, 
+        #526315 25%, 
+        #d4af37 50%, 
+        #526315 75%, 
+        #1a240f 100%);
+    background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.05));
     letter-spacing: -0.5px;
+    animation: shine 4s linear infinite, floatLogo 3s ease-in-out infinite;
+}
+
+@keyframes floatLogo {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+@keyframes shine {
+    to {
+        background-position: 200% center;
+    }
 }
 
 @keyframes goldShine {
@@ -177,6 +199,16 @@ body {
     gap: 10px;
 }
 
+.nav-separator {
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.05), transparent);
+    margin: 20px 10px;
+}
+
+#secondary-nav-menu {
+    margin-top: auto;
+}
+
 .nav-menu a {
     text-decoration: none;
     color: var(--text);
@@ -210,10 +242,10 @@ body {
 /* Les styles .nutri-text et .scope-text sont gérés par le gradient sur h1 */
 .nutri-text,
 .scope-text {
-    background: inherit;
-    -webkit-background-clip: inherit;
-    background-clip: inherit;
-    -webkit-text-fill-color: inherit;
+    background: linear-gradient(135deg, #a3b18a 0%, #526315 30%, #3a4710 60%, #1a240f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 .nav-menu li.active a {
@@ -234,6 +266,10 @@ body {
     overflow-y: auto;
     padding: 30px 40px;
     scroll-behavior: smooth;
+    min-width: 0; /* Fixes Firefox flex container overflow */
+    min-height: 0;
+    scrollbar-width: thin; /* Firefox custom scrollbar */
+    scrollbar-color: rgba(0, 0, 0, 0.15) transparent; /* Firefox custom scrollbar */
 }
 
 /* Header principal EN HAUT */
@@ -749,11 +785,118 @@ body {
     font-size: 0.95rem;
 }
 
+/* Undo Toast Specifics */
+.undo-toast {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: white;
+    border-left: 4px solid var(--primary);
+}
+
+.undo-toast button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+}
+
+.undo-toast button:hover {
+    background: var(--dark);
+    transform: scale(1.05);
+}
+
 /* User Profile Badge (Top Nav) */
 .nav-user-profile {
     position: relative;
     cursor: pointer;
     margin-left: 15px;
+}
+
+/* Centered Modal for Checkout */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; 
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    display: none; /* JS toggles display: flex */
+    align-items: center;
+    justify-content: center;
+    z-index: 5000;
+    padding: 20px;
+}
+
+.modal-overlay.show {
+    display: flex;
+}
+
+.checkout-confirm-modal {
+    background: white;
+    width: 100%;
+    max-width: 500px;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    overflow: hidden;
+    animation: zoomIn 0.3s ease-out;
+}
+
+.modal-header {
+    background: var(--primary);
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-family: 'Playfair Display', serif;
+}
+
+.close-modal {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.modal-body {
+    padding: 25px;
+}
+
+.modal-footer {
+    padding: 15px 25px 25px;
+    display: flex;
+    gap: 12px;
+}
+
+.modal-footer button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-secondary { background: #f5f5f5; border: none; color: #666; }
+.btn-primary { background: var(--primary); border: none; color: white; }
+
+.btn-primary:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(82, 99, 21, 0.2); }
+
+@keyframes zoomIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
 }
 
 .user-badge-container {
@@ -825,14 +968,28 @@ body {
 }
 
 .user-dropdown a {
-    color: #ef4444 !important;
-    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    color: var(--dark);
+    font-size: 0.9rem;
     font-weight: 500;
     text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s ease;
 }
 
 .user-dropdown a:hover {
-    text-decoration: underline;
+    background: #f5f7f2;
+    color: var(--primary);
+    transform: translateX(5px);
+}
+
+.user-dropdown a i {
+    width: 20px;
+    color: var(--primary-light);
+    font-size: 1rem;
 }
 
 /* Responsive */
@@ -1061,4 +1218,67 @@ body {
     .info-grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* --- RTL Support (Arabic) --- */
+[dir="rtl"] {
+    text-align: right;
+}
+
+[dir="rtl"] .nav-menu a:hover {
+    transform: translateX(-8px) scale(1.02);
+}
+
+[dir="rtl"] .top-header .top-nav ul {
+    flex-direction: row;
+}
+
+[dir="rtl"] .top-header .top-nav ul li {
+    margin-left: initial;
+    margin-right: initial;
+}
+
+[dir="rtl"] .top-nav .cart-btn .cart-count {
+    right: auto;
+    left: -8px;
+}
+
+[dir="rtl"] .user-welcome {
+    margin-right: initial;
+    margin-left: 10px;
+}
+
+[dir="rtl"] .user-dropdown {
+    left: 0;
+    right: auto;
+}
+
+[dir="rtl"] .lang-dropdown-content {
+    right: auto;
+    left: 0;
+}
+
+[dir="rtl"] .user-badge-container {
+    margin-right: 15px;
+    margin-left: 0;
+}
+
+/* Ensure sidebar stays logical */
+[dir="rtl"] .app-container {
+    flex-direction: row; /* Flex auto-swaps children in RTL */
+}
+
+/* Fonts for Arabic */
+[dir="rtl"] body, 
+[dir="rtl"] h1, 
+[dir="rtl"] h2, 
+[dir="rtl"] h3, 
+[dir="rtl"] h4, 
+[dir="rtl"] h5, 
+[dir="rtl"] h6, 
+[dir="rtl"] button, 
+[dir="rtl"] input, 
+[dir="rtl"] select, 
+[dir="rtl"] textarea {
+    font-family: 'Outfit', sans-serif;
 }

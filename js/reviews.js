@@ -24,11 +24,13 @@ class ReviewsManager {
         const formContainer = document.getElementById('review-form-container');
         if (!formContainer) return;
 
-        if (!this.currentUser) {
+        const userRole = localStorage.getItem('userRole');
+
+        if (!this.currentUser || userRole !== 'client') {
             formContainer.innerHTML = `
                 <div class="restricted-msg">
                     <i class="fa-solid fa-lock"></i> 
-                    ${this.lang === 'en' ? 'Please log in to leave a review.' : 'Veuillez vous connecter pour laisser un avis.'}
+                    ${this.lang === 'en' ? 'Only clients can leave a review.' : 'Seuls les clients peuvent laisser un avis.'}
                 </div>
             `;
             return;

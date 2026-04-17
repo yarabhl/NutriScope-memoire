@@ -1,4 +1,114 @@
 document.addEventListener('DOMContentLoaded', () => {
+    
+    // --- 1. Path Migration (Local Assets) ---
+    function migrateCartPaths() {
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        let updated = false;
+        cart = cart.map(item => {
+            if (!item.image || item.image.includes('http') || item.image.includes('lamiellee') || item.image.includes('unsplash')) {
+                const name = (item.name || '').toLowerCase();
+                let newImg = null;
+                if (name.includes('harmel')) newImg = 'assets/images/miel_harmel.png';
+                else if (name.includes('thym')) newImg = 'assets/images/miel_thym.png';
+                else if (name.includes('olive')) newImg = 'assets/images/huile_olive_kabylie.png';
+                else if (name.includes('datte')) newImg = 'assets/images/dattes_deglet_nour.png';
+                else if (name.includes('couscous')) newImg = 'assets/images/couscous_artisanal.png';
+
+                if (newImg && item.image !== newImg) {
+                    item.image = newImg;
+                    updated = true;
+                }
+            }
+            return item;
+        });
+        if (updated) {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            console.log("NutriScope: Cart paths migrated to local assets.");
+        }
+    }
+    migrateCartPaths();
+
+    // --- 2. Shipping & Tax Logic ---
+    const getShippingCost = (wilaya) => {
+        if (!wilaya) return 0;
+        const code = parseInt(wilaya.substring(0, 2));
+        if (code === 16) return 400; // Alger
+        if ([9, 35, 42].includes(code)) return 500; // Proximité (Blida, Tipaza, Boumerdes)
+        if ([1, 8, 11, 33, 37, 47, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58].includes(code)) return 1200; // Grand Sud
+        return 700; // Autres (Nord / Hauts Plateaux)
+    };
+
+    function updateSummary() {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const checkedBoxes = document.querySelectorAll('.item-checkbox input:checked');
+        let productsTotal = 0;
+        let itemCount = 0;
+
+        checkedBoxes.forEach(cb => {
+            const match = cb.getAttribute('onchange').match(/\d+/);
+            const index = match ? parseInt(match[0]) : -1;
+            if (index !== -1 && cart[index]) {
+                productsTotal += (cart[index].price * cart[index].quantity);
+                itemCount += cart[index].quantity;
+            }
+        });
+
+        const wilayaSelect = document.getElementById('orderWilaya');
+        const selectedWilaya = wilayaSelect ? wilayaSelect.value : "";
+        const shippingCost = getShippingCost(selectedWilaya);
+        const finalTotal = productsTotal + shippingCost;
+
+        // --- Update Form Shipping Info ---
+        const shippingInfo = document.getElementById('wilayaShippingInfo');
+        const formPrice = document.getElementById('formShippingPrice');
+        if (shippingInfo && formPrice) {
+            if (shippingCost > 0) {
+                shippingInfo.style.display = 'block';
+                formPrice.textContent = shippingCost.toLocaleString();
+            } else {
+                shippingInfo.style.display = 'none';
+            }
+        }
+
+        // --- Update Breakdown Box ---
+        const breakdownEl = document.getElementById('checkoutBreakdown');
+        if (breakdownEl && itemCount > 0) {
+            const lang = localStorage.getItem('preferred-lang') || 'fr';
+            breakdownEl.style.display = 'block';
+            if (lang === 'ar') {
+                breakdownEl.innerHTML = `
+                    <div style="font-size: 0.95rem; line-height: 1.6;">
+                        <strong>تفاصيل الطلب:</strong><br>
+                        • المنتجات (${itemCount}): ${productsTotal.toLocaleString()} دج<br>
+                        • التوصيل: ${shippingCost > 0 ? shippingCost.toLocaleString() + ' دج' : (selectedWilaya ? 'مجاني' : 'يُحدد بعد اختيار الولاية')}<br>
+                        <hr style="margin: 8px 0; border: none; border-top: 1px solid #ddd;">
+                        <strong>الإجمالي: ${finalTotal.toLocaleString()} دج</strong>
+                    </div>
+                `;
+            } else {
+                breakdownEl.innerHTML = `
+                    <div style="font-size: 0.95rem; line-height: 1.6;">
+                        <strong>Récapitulatif :</strong><br>
+                        • Produits (${itemCount} articles) : ${productsTotal.toLocaleString()} DZD<br>
+                        • Livraison : ${shippingCost > 0 ? shippingCost.toLocaleString() + ' DZD' : (selectedWilaya ? 'Gratuite' : 'Sélectionnez une wilaya')}<br>
+                        <hr style="margin: 8px 0; border: none; border-top: 1px solid #ddd;">
+                        <strong>Total Final : ${finalTotal.toLocaleString()} DZD</strong>
+                    </div>
+                `;
+            }
+        } else if (breakdownEl) {
+            breakdownEl.style.display = 'none';
+        }
+
+        if (document.getElementById('summarySubtotalHT')) 
+            document.getElementById('summarySubtotalHT').textContent = productsTotal.toLocaleString() + ' DZD';
+        if (document.getElementById('summaryShipping')) 
+            document.getElementById('summaryShipping').textContent = shippingCost.toLocaleString() + ' DZD';
+        if (document.getElementById('summaryTotal')) 
+            document.getElementById('summaryTotal').textContent = finalTotal.toLocaleString() + ' DZD';
+    }
+
+    // --- 3. Rendering ---
     function renderCart() {
         const cart = JSON.parse(localStorage.getItem('cart') || '[]');
         const container = document.getElementById('cartItemsContainer');
@@ -12,49 +122,46 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         emptyMsg.style.display = 'none';
-        contentDiv.style.display = 'grid';
+        contentDiv.style.display = 'flex';
         container.innerHTML = '';
 
-        let subtotal = 0;
-
         cart.forEach((item, index) => {
-            const itemTotal = item.price * item.quantity;
-            subtotal += itemTotal;
-
-            const itemHTML = `
+            container.innerHTML += `
                 <div class="cart-item">
-                    <img src="${item.image}" alt="${item.name}" class="cart-item-img">
+                    <div class="item-checkbox">
+                        <input type="checkbox" checked onchange="toggleItemSelection(${index})">
+                    </div>
+                    <div class="item-img-container">
+                        <img src="${item.image}" alt="${item.name}" class="cart-item-img" onerror="this.src='assets/images/photo_miel_olive.png'">
+                    </div>
                     <div class="cart-item-details">
-                        <h4 class="cart-item-title">${item.name}</h4>
-                        <div class="cart-item-price">${item.price.toLocaleString()} DZD</div>
-                        <div class="quantity-controls">
-                            <button class="qty-btn" onclick="updateQuantity(${index}, -1)"><i class="fa-solid fa-minus"></i></button>
-                            <span class="qty-value">${item.quantity}</span>
-                            <button class="qty-btn" onclick="updateQuantity(${index}, 1)"><i class="fa-solid fa-plus"></i></button>
+                        <div class="item-header">
+                            <h4 class="cart-item-title">${item.name}</h4>
+                            <button class="remove-btn" onclick="removeItem(${index})"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <div class="item-footer">
+                            <div class="cart-item-price">${item.price.toLocaleString()} DZD</div>
+                            <div class="quantity-controls">
+                                <button class="qty-btn" onclick="updateQuantity(${index}, -1)"><i class="fa-solid fa-minus"></i></button>
+                                <span class="qty-value">${item.quantity}</span>
+                                <button class="qty-btn" onclick="updateQuantity(${index}, 1)"><i class="fa-solid fa-plus"></i></button>
+                            </div>
                         </div>
                     </div>
-                    <button class="remove-btn" onclick="removeItem(${index})"><i class="fa-solid fa-trash"></i></button>
                 </div>
             `;
-            container.innerHTML += itemHTML;
         });
-
-        document.getElementById('summarySubtotal').textContent = subtotal.toLocaleString() + ' DZD';
-        document.getElementById('summaryTotal').textContent = subtotal.toLocaleString() + ' DZD';
+        updateSummary();
     }
 
-    // Make functions available globally for onclick handlers
+    // --- 4. Global Actions ---
     window.updateQuantity = function (index, change) {
         let cart = JSON.parse(localStorage.getItem('cart') || '[]');
         if (cart[index]) {
             cart[index].quantity += change;
-            if (cart[index].quantity <= 0) {
-                cart.splice(index, 1);
-            }
+            if (cart[index].quantity <= 0) cart.splice(index, 1);
             localStorage.setItem('cart', JSON.stringify(cart));
-            // Update global count using script.js function if available, else manual reload
-            if (typeof updateCartCount === 'function') updateCartCount();
-            else location.reload();
+            if (window.updateCartCount) window.updateCartCount();
             renderCart();
         }
     };
@@ -63,160 +170,170 @@ document.addEventListener('DOMContentLoaded', () => {
         let cart = JSON.parse(localStorage.getItem('cart') || '[]');
         cart.splice(index, 1);
         localStorage.setItem('cart', JSON.stringify(cart));
-        if (typeof updateCartCount === 'function') updateCartCount();
-        else location.reload();
+        if (window.updateCartCount) window.updateCartCount();
         renderCart();
     };
 
-    // Initial render
-    renderCart();
-
-    // Translations specifically for this page
-    const currentLang = localStorage.getItem('preferred-lang') || 'fr';
-    const pageTranslations = {
-        fr: {
-            "cart-page-title": "Mon Panier",
-            "cart-empty-text": "Votre panier est actuellement vide.",
-            "btn-continue-shopping": "Continuer mes achats",
-            "summary-title": "Résumé de la commande",
-            "summary-subtotal": "Sous-total",
-            "summary-shipping": "Livraison",
-            "summary-calc-checkout": "Calculé à l'étape suivante",
-            "summary-total": "Total",
-            "btn-checkout": "Procéder au paiement",
-            "checkout-header": "Finaliser la commande",
-            "label-fullname": "Nom complet",
-            "label-phone": "Numéro de téléphone",
-            "label-address": "Adresse de livraison",
-            "label-wilaya": "Wilaya",
-            "checkout-payment-method": "Méthode de paiement",
-            "pay-cod-title": "Paiement à la livraison",
-            "pay-cod-desc": "Payez en espèces à réception",
-            "pay-ccp-title": "Virement CCP / BaridiMob",
-            "pay-ccp-desc": "Virement postal sécurisé",
-            "ccp-instructions": "Veuillez effectuer le virement puis envoyer le reçu via WhatsApp à notre numéro de contact.",
-            "btn-confirm-order": "Confirmer la commande"
-        },
-        en: {
-            "cart-page-title": "My Cart",
-            "cart-empty-text": "Your cart is currently empty.",
-            "btn-continue-shopping": "Continue Shopping",
-            "summary-title": "Order Summary",
-            "summary-subtotal": "Subtotal",
-            "summary-shipping": "Shipping",
-            "summary-calc-checkout": "Calculated at next step",
-            "summary-total": "Total",
-            "btn-checkout": "Proceed to Checkout",
-            "checkout-header": "Complete your order",
-            "label-fullname": "Full Name",
-            "label-phone": "Phone Number",
-            "label-address": "Shipping Address",
-            "label-wilaya": "Province/State",
-            "checkout-payment-method": "Payment Method",
-            "pay-cod-title": "Cash on Delivery",
-            "pay-cod-desc": "Pay in cash upon receipt",
-            "pay-ccp-title": "CCP / BaridiMob Transfer",
-            "pay-ccp-desc": "Secure postal transfer",
-            "ccp-instructions": "Please make the transfer and send the receipt via WhatsApp to our contact number.",
-            "btn-confirm-order": "Confirm Order"
-        }
+    window.toggleSelectAll = function(isChecked) {
+        document.querySelectorAll('.item-checkbox input').forEach(cb => cb.checked = isChecked);
+        updateSummary();
     };
 
-    function applyPageTranslations(lang) {
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-            const key = el.getAttribute('data-i18n');
-            if (pageTranslations[lang] && pageTranslations[lang][key]) {
-                el.textContent = pageTranslations[lang][key];
-            }
-        });
-    }
+    window.toggleItemSelection = function(index) {
+        const all = document.querySelectorAll('.item-checkbox input');
+        const checked = document.querySelectorAll('.item-checkbox input:checked');
+        const selectAllCb = document.getElementById('selectAllCheckbox');
+        if (selectAllCb) selectAllCb.checked = (all.length === checked.length);
+        updateSummary();
+    };
 
-    // Wait slightly for script.js to finish its standard translations, then apply page specifics
-    setTimeout(() => {
-        applyPageTranslations(currentLang);
-
-        const langBtns = document.querySelectorAll('.lang-btn');
-        langBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const l = btn.getAttribute('data-lang');
-                setTimeout(() => applyPageTranslations(l), 50); // Small delay to let script.js process first
-            });
-        });
-    }, 100);
-
-    // Checkout Logic
+    // --- 5. Checkout Persistence & Flow ---
     const showCheckoutBtn = document.getElementById('showCheckoutBtn');
     const checkoutSection = document.getElementById('checkoutSection');
 
     if (showCheckoutBtn) {
         showCheckoutBtn.addEventListener('click', () => {
             checkoutSection.style.display = 'block';
-            showCheckoutBtn.style.display = 'none'; // Optional: hide to prevent double clicks
+            showCheckoutBtn.style.display = 'none';
+            // Populate Wilayas
+            const wSelect = document.getElementById('orderWilaya');
+            const wilayas = ["01 - Adrar", "02 - Chlef", "03 - Laghouat", "04 - Oum El Bouaghi", "05 - Batna", "06 - Béjaïa", "07 - Biskra", "08 - Béchar", "09 - Blida", "10 - Bouira", "11 - Tamanrasset", "12 - Tébessa", "13 - Tlemcen", "14 - Tiaret", "15 - Tizi Ouzou", "16 - Alger", "17 - Djelfa", "18 - Jijel", "19 - Sétif", "20 - Saïda", "21 - Skikda", "22 - Sidi Bel Abbès", "23 - Annaba", "24 - Guelma", "25 - Constantine", "26 - Médéa", "27 - Mostaganem", "28 - M'Sila", "29 - Mascara", "30 - Ouargla", "31 - Oran", "32 - El Bayadh", "33 - Illizi", "34 - Bordj Bou Arreridj", "35 - Boumerdès", "36 - El Tarf", "37 - Tindouf", "38 - Tissemsilt", "39 - El Oued", "40 - Khenchela", "41 - Souk Ahras", "42 - Tipaza", "43 - Mila", "44 - Aïn Defla", "45 - Naâma", "46 - Aïn Témouchent", "47 - Ghardaïa", "48 - Relizane", "49 - Timimoun", "50 - Bordj Badji Mokhtar", "51 - Ouled Djellal", "52 - Béni Abbès", "53 - In Salah", "54 - In Guezzam", "55 - Touggourt", "56 - Djanet", "57 - El M'Ghair", "58 - El Meniaa"];
+            if (wSelect && wSelect.options.length <= 1) {
+                wilayas.forEach(w => {
+                    const opt = document.createElement('option');
+                    opt.value = opt.textContent = w;
+                    wSelect.appendChild(opt);
+                });
+            }
+            wSelect?.addEventListener('change', updateSummary);
             checkoutSection.scrollIntoView({ behavior: 'smooth' });
         });
     }
 
     window.selectPaymentMethod = function (method, element) {
-        document.querySelectorAll('.payment-method-card').forEach(card => card.classList.remove('selected'));
+        document.querySelectorAll('.payment-method-card').forEach(c => c.classList.remove('selected'));
         element.classList.add('selected');
+        document.getElementById('ccpDetails').style.display = (method === 'ccp') ? 'block' : 'none';
+    };
 
-        if (method === 'ccp') {
-            document.getElementById('ccpDetails').style.display = 'block';
-        } else {
-            document.getElementById('ccpDetails').style.display = 'none';
-        }
+    window.closeConfirmModal = function() {
+        document.getElementById('confirmModal').classList.remove('show');
     };
 
     window.confirmOrder = function () {
-        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-        const user = JSON.parse(localStorage.getItem('currentUser'));
         const lang = localStorage.getItem('preferred-lang') || 'fr';
-        
-        if (cart.length > 0 && user) {
-            // Save to order history for review verification
-            const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-            const newOrder = {
-                orderId: 'NS-' + Math.floor(Math.random() * 90000 + 10000),
-                userId: user.email || user.username, // Unique identifier
-                items: cart.map(item => ({ 
-                    name: item.name, 
-                    price: item.price,
-                    // Note: Here we'd ideally have IDs, for now we match by name since our details are static
-                    id: item.id // Ensure this exists or matches
-                })),
-                date: new Date().toISOString()
-            };
-            userOrders.push(newOrder);
-            localStorage.setItem('userOrders', JSON.stringify(userOrders));
-            
-            // Clear cart
-            localStorage.removeItem('cart');
-            if (typeof updateCartCount === 'function') updateCartCount();
+        const name = document.getElementById('orderFullname').value;
+        const phone = document.getElementById('orderPhone').value;
+        const address = document.getElementById('orderAddress').value;
+        const wilaya = document.getElementById('orderWilaya').value;
+
+        if (!name || !phone || !address || !wilaya) {
+            alert(lang === 'ar' ? "يرجى ملء جميع الحقول" : "Veuillez remplir tous les champs.");
+            return;
         }
 
+        // --- Use Custom Modal instead of confirm() ---
+        const modal = document.getElementById('confirmModal');
+        const modalBody = document.getElementById('confirmModalBody');
+        const productsPrice = parseInt(document.getElementById('summarySubtotalHT').textContent.replace(/\D/g,'')) || 0;
+        const shippingPrice = parseInt(document.getElementById('summaryShipping').textContent.replace(/\D/g,'')) || 0;
+        const finalTotal = productsPrice + shippingPrice;
+        const checkoutItems = document.querySelectorAll('.item-checkbox input:checked').length;
+
+        modalBody.innerHTML = `
+            <div class="confirm-summary" style="background: #f9fbf2; padding: 20px; border-radius: 12px; border: 1px solid var(--primary-light);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span>Produits (${checkoutItems} articles)</span>
+                    <strong>${productsPrice.toLocaleString()} DZD</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span>Livraison (${wilaya})</span>
+                    <strong>${shippingPrice.toLocaleString()} DZD</strong>
+                </div>
+                <hr style="border: none; border-top: 1px solid #ddd; margin: 15px 0;">
+                <div style="display: flex; justify-content: space-between; font-size: 1.2rem; color: var(--primary);">
+                    <strong>TOTAL À PAYER</strong>
+                    <strong>${finalTotal.toLocaleString()} DZD</strong>
+                </div>
+            </div>
+            <p style="margin-top: 20px; font-size: 0.9rem; color: #666; text-align: center;">Voulez-vous confirmer cet achat ?</p>
+        `;
+
+        modal.classList.add('show');
+    };
+
+    window.processFinalOrder = function() {
+        const lang = localStorage.getItem('preferred-lang') || 'fr';
+        const name = document.getElementById('orderFullname').value;
+        const phone = document.getElementById('orderPhone').value;
+        const address = document.getElementById('orderAddress').value;
+        const wilaya = document.getElementById('orderWilaya').value;
+        const trackingCode = 'NS-' + new Date().getFullYear() + '-' + Math.floor(10000 + Math.random() * 90000);
+        
+        // Save order to history
+        const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const productsPrice = parseInt(document.getElementById('summarySubtotalHT').textContent.replace(/\D/g,'')) || 0;
+        const shippingPrice = parseInt(document.getElementById('summaryShipping').textContent.replace(/\D/g,'')) || 0;
+        const finalTotal = productsPrice + shippingPrice;
+
+        const newOrder = {
+            orderId: trackingCode,
+            userId: user ? (user.email || user.username) : 'Guest',
+            userName: name,
+            phone: phone,
+            address: address + ', ' + wilaya,
+            items: cart.filter((item, idx) => document.querySelectorAll('.item-checkbox input')[idx].checked),
+            total: finalTotal,
+            status: 'pending',
+            date: new Date().toISOString()
+        };
+        
+        userOrders.push(newOrder);
+        localStorage.setItem('userOrders', JSON.stringify(userOrders));
+
+        localStorage.removeItem('cart');
+        if (window.updateCartCount) window.updateCartCount();
+
+        // Close modal
+        closeConfirmModal();
+
+        // Show success
+        const checkoutSection = document.getElementById('checkoutSection');
         checkoutSection.innerHTML = `
-            <div class="order-success-premium" style="text-align: center; padding: 60px 20px; animation: fadeInUp 0.8s ease-out forwards;">
-                <div class="success-icon-wrapper" style="width: 100px; height: 100px; background: #f9fbf2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 30px; border: 2px solid var(--primary); box-shadow: 0 10px 20px rgba(82, 99, 21, 0.1);">
-                    <i class="fa-solid fa-check" style="color: var(--primary); font-size: 3rem;"></i>
+            <div class="order-success-premium" style="text-align: center; padding: 40px 20px;">
+                <div style="width: 80px; height: 80px; background: #f9fbf2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; border: 2px solid #526315;">
+                    <i class="fa-solid fa-check" style="color: #526315; font-size: 2rem;"></i>
                 </div>
-                
-                <h3 style="font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--dark); margin-bottom: 15px;">
-                    ${lang === 'en' ? 'Your Order is Confirmed!' : 'Votre Commande est Confirmée !'}
-                </h3>
-                
-                <p style="color: var(--text-light); font-size: 1.2rem; max-width: 500px; margin: 0 auto 40px; line-height: 1.6;">
-                    ${lang === 'en' ? 'Thank you for choosing our artisanal treasures. We will prepare your package with care and contact you shortly for delivery.' : 'Merci de faire confiance à nos trésors artisanaux. Nous préparons votre colis avec soin et vous contacterons très bientôt pour la livraison.'}
+                <h3 style="font-size: 1.8rem; margin-bottom: 20px;">${lang === 'ar' ? 'تم تأكيد طلبك!' : 'Commande Confirmée !'}</h3>
+                <div style="background: #f7f7f7; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                    <p style="font-weight: 700;">Code de suivi : <span style="color: #526315;">${trackingCode}</span></p>
+                    <p style="color: #2ecc71; font-weight: 700; margin-top: 10px;">👉 Votre commande sera confirmée par téléphone prochainement</p>
+                </div>
+                <p style="color: #666; line-height: 1.6; margin-bottom: 30px;">
+                    ${lang === 'ar' ? 'شكرا لثقتكم. سنتصل بكم قريبا لتأكيد تفاصيل التوصيل.' : 'Merci de votre confiance. Notre équipe vous contactera sous peu pour confirmer la livraison.'}
                 </p>
-                
-                <div class="success-footer" style="display: flex; flex-direction: column; gap: 15px; align-items: center;">
-                    <a href="shop.html" class="continue-shopping-btn" style="padding: 15px 40px; background: var(--primary); color: white; text-decoration: none; border-radius: 30px; font-weight: 700; font-size: 1.1rem; box-shadow: 0 5px 15px rgba(82, 99, 21, 0.3); transition: transform 0.3s ease;">
-                        <i class="fa-solid fa-arrow-left"></i> ${lang === 'en' ? 'Back to Shop' : 'Retour à la boutique'}
-                    </a>
-                    <span style="color: #999; font-size: 0.9rem;">Commande N°${Math.floor(Math.random() * 90000) + 10000}</span>
-                </div>
+                <a href="shop.html" class="checkout-btn" style="text-decoration: none; padding: 12px 30px;">Retour à la boutique</a>
             </div>
         `;
         document.getElementById('cartContent').style.display = 'none';
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
+
+    // --- Init ---
+    renderCart();
+
+    // i18n support
+    const currentLang = localStorage.getItem('preferred-lang') || 'fr';
+    const translations = {
+        fr: { "summary-subtotal-ht": "Sous-total (HT)", "summary-tva": "TVA (19%)", "summary-total": "Total (TTC)", "btn-confirm-order": "Confirmer ma commande" },
+        ar: { "summary-subtotal-ht": "المجموع (بدون ضريبة)", "summary-tva": "الضريبة (19%)", "summary-total": "الإجمالي (شامل الضريبة)", "btn-confirm-order": "تأكيد طلبي" }
+    };
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[currentLang] && translations[currentLang][key]) el.textContent = translations[currentLang][key];
+    });
+
 });
