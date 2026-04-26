@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi des Livraisons | NutriScope</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboards.css">
+    <script>
+        const _u = JSON.parse(localStorage.getItem('currentUser'));
+        if (!_u || _u.type !== 'logistics') window.location.href = 'account.html';
+    </script>
+    <style>
+        .delivery-card {
+            background: white; border-radius: 18px; padding: 22px;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            transition: all 0.25s ease;
+        }
+        .delivery-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,0.08); }
+        .delivery-card .client-name { font-weight:800; font-size:1rem; color:var(--p-text); }
+        .delivery-card .order-ref  { font-size:.78rem; font-weight:700; color:var(--p-primary); background:#eef2ff; padding:3px 9px; border-radius:8px; }
+        .delivery-card .driver-line { display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #f8fafc; }
+        .driver-avatar { width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--p-success),#059669);color:white;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem; }
+        .dot { width:9px;height:9px;border-radius:50%;display:inline-block; }
+        .dot-live { background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25);animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.5} }
+
+        /* Grid layout */
+        .delivery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <!-- Logo -->
+        <div class="brand">
+            <svg class="custom-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="gradGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%"   stop-color="#a3b18a"/>
+                        <stop offset="30%"  stop-color="#526315"/>
+                        <stop offset="70%"  stop-color="#3a4710"/>
+                        <stop offset="100%" stop-color="#1a240f"/>
+                    </linearGradient>
+                </defs>
+                <path d="M 160 170 C 150 150 140 140 120 130 C 80 110 50 140 40 100 C 30 60 60 30 100 25 C 140 20 175 55 170 100 C 165 145 130 175 100 175 C 70 175 40 155 35 120" fill="none" stroke="url(#gradGreen)" stroke-width="8" stroke-linecap="round"/>
+                <path d="M 158 168 C 148 148 138 138 118 128 C 78 108 48 138 38 98 C 28 58 58 28 98 23 C 138 18 173 53 168 98 C 163 143 128 173 98 173 C 68 173 38 153 33 118" fill="none" stroke="#713f12" stroke-width="1.5" opacity="0.4"/>
+                <g transform="translate(100, 115)">
+                    <text x="-25" y="0" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle">N</text>
+                    <text x="25" y="10" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle">S</text>
+                    <g transform="translate(-62, 10) rotate(-160) scale(1.5)">
+                        <path d="M 0 0 C -10 -5 -15 -20 0 -35 C 15 -20 10 -5 0 0 Z" fill="url(#gradGreen)" stroke="#1a240f" stroke-width="0.8"/>
+                        <path d="M 0 0 L 0 -25 M 0 -15 L 8 -22 M 0 -15 L -8 -22" fill="none" stroke="#713f12" stroke-width="0.5"/>
+                    </g>
+                </g>
+            </svg>
+            <div class="brand-text">
+                <h1><span class="nutri-text">Nutri</span><span class="scope-text">Scope</span></h1>
+                <div class="tagline">
+                    <span class="line"></span>
+                    <span class="text" data-i18n="tagline-text">NATURE &amp; NUTRITION IN FOCUS</span>
+                    <span class="line"></span>
+                </div>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <ul id="main-nav-menu"></ul>
+            <div class="nav-separator"></div>
+            <ul id="secondary-nav-menu"></ul>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header">
+            <nav class="top-nav">
+                <ul>
+                    <li><a href="index.html"><i class="fa-solid fa-house"></i> <span data-i18n="nav-home">Accueil</span></a></li>
+                    <li><a href="contact.html"><i class="fa-solid fa-address-book"></i> <span data-i18n="nav-contact">Contact</span></a></li>
+                    <li><a href="faq.html"><i class="fa-solid fa-circle-question"></i> <span data-i18n="nav-faq">FAQ</span></a></li>
+                    <li><a href="cart.html" class="cart-btn"><i class="fa-solid fa-basket-shopping"></i> <span data-i18n="cart-text">Panier</span> <span class="cart-count">0</span></a></li>
+                    <li class="nav-lang-dropdown">
+                        <a href="#"><i class="fa-solid fa-globe"></i> <span data-i18n="nav-lang">Langue</span> <i class="fa-solid fa-chevron-down" style="font-size:.7rem;"></i></a>
+                        <div class="lang-dropdown-content">
+                            <button class="lang-btn" data-lang="fr">Français</button>
+                            <button class="lang-btn" data-lang="en">English</button>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
+        <div style="padding:24px 30px 100px;max-width:1400px;margin:0 auto;background:var(--p-bg);min-height:100vh;">
+
+            <!-- Hero -->
+            <div style="margin-bottom:30px;display:flex;align-items:center;gap:24px;">
+                <div style="width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--p-info),#2563eb);color:white;display:flex;align-items:center;justify-content:center;font-size:1.6rem;box-shadow:0 10px 20px rgba(59,130,246,.2);">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                </div>
+                <div>
+                    <h2 class="animated-title" data-i18n="logi-del-title" style="margin:0;font-size:2rem;color:var(--p-text);">Suivi des Livraisons</h2>
+                    <p style="margin:0;color:var(--p-text-lt);" data-i18n="logi-del-desc">Annaba — Suivi en temps réel des tournées et des livreurs actifs.</p>
+                </div>
+            </div>
+
+            <!-- KPI -->
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:30px;">
+                <div class="premium-card" style="display:flex;align-items:center;gap:15px;">
+                    <div style="width:46px;height:46px;border-radius:13px;background:#eff6ff;color:#2563eb;display:flex;align-items:center;justify-content:center;font-size:1.2rem;"><i class="fa-solid fa-truck-fast"></i></div>
+                    <div>
+                        <div style="font-size:1.6rem;font-weight:800;color:var(--p-text);" id="kpiActive">0</div>
+                        <div style="font-size:.75rem;font-weight:700;color:var(--p-text-lt);text-transform:uppercase;">En cours</div>
+                    </div>
+                </div>
+                <div class="premium-card" style="display:flex;align-items:center;gap:15px;">
+                    <div style="width:46px;height:46px;border-radius:13px;background:#f0fdf4;color:#16a34a;display:flex;align-items:center;justify-content:center;font-size:1.2rem;"><i class="fa-solid fa-circle-check"></i></div>
+                    <div>
+                        <div style="font-size:1.6rem;font-weight:800;color:var(--p-text);" id="kpiDone">0</div>
+                        <div style="font-size:.75rem;font-weight:700;color:var(--p-text-lt);text-transform:uppercase;">Livrées auj.</div>
+                    </div>
+                </div>
+                <div class="premium-card" style="display:flex;align-items:center;gap:15px;">
+                    <div style="width:46px;height:46px;border-radius:13px;background:#faf5ff;color:#7c3aed;display:flex;align-items:center;justify-content:center;font-size:1.2rem;"><i class="fa-solid fa-box-open"></i></div>
+                    <div>
+                        <div style="font-size:1.6rem;font-weight:800;color:var(--p-text);" id="kpiReady">0</div>
+                        <div style="font-size:.75rem;font-weight:700;color:var(--p-text-lt);text-transform:uppercase;">Prêtes à partir</div>
+                    </div>
+                </div>
+                <div class="premium-card" style="display:flex;align-items:center;gap:15px;">
+                    <div style="width:46px;height:46px;border-radius:13px;background:#fff1f2;color:#e11d48;display:flex;align-items:center;justify-content:center;font-size:1.2rem;"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <div>
+                        <div style="font-size:1.6rem;font-weight:800;color:var(--p-text);" id="kpiRetard">0</div>
+                        <div style="font-size:.75rem;font-weight:700;color:var(--p-text-lt);text-transform:uppercase;">Retards</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section : Livraisons actives -->
+            <div style="margin-bottom:30px;">
+                <h4 style="margin:0 0 18px;color:var(--p-text);display:flex;align-items:center;gap:10px;">
+                    <span class="dot dot-live"></span> Livraisons en cours — <span style="color:var(--p-info);" id="activeTitle">0 tournée(s)</span>
+                </h4>
+                <div class="delivery-grid" id="activeGrid">
+                    <div style="text-align:center;padding:50px;color:#cbd5e1;grid-column:1/-1;">
+                        <i class="fa-solid fa-truck" style="font-size:3rem;margin-bottom:15px;display:block;"></i>Aucune livraison en cours.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section : Prêtes à assigner -->
+            <div style="margin-bottom:30px;">
+                <h4 style="margin:0 0 18px;color:var(--p-text);display:flex;align-items:center;gap:10px;">
+                    <i class="fa-solid fa-box-open" style="color:#7c3aed;"></i> Prêtes à assigner
+                </h4>
+                <div class="delivery-grid" id="readyGrid">
+                    <div style="text-align:center;padding:50px;color:#cbd5e1;grid-column:1/-1;">
+                        <i class="fa-solid fa-box-open" style="font-size:3rem;margin-bottom:15px;display:block;"></i>Aucune commande prête.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section : Livrées aujourd'hui -->
+            <div>
+                <h4 style="margin:0 0 18px;color:var(--p-text);display:flex;align-items:center;gap:10px;">
+                    <i class="fa-solid fa-circle-check" style="color:var(--p-success);"></i> Livrées aujourd'hui
+                </h4>
+                <div class="delivery-grid" id="doneGrid">
+                    <div style="text-align:center;padding:50px;color:#cbd5e1;grid-column:1/-1;">
+                        <i class="fa-solid fa-circle-check" style="font-size:3rem;margin-bottom:15px;display:block;"></i>Aucune livraison terminée.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="js/script.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    function render() {
+        const orders  = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const drivers = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
+
+        const active   = orders.filter(o => o.status === 'processing');
+        const ready    = orders.filter(o => o.status === 'ready');
+        const done     = orders.filter(o => o.status === 'delivered');
+        // Simple "retard" = assigned > 2h ago and still processing
+        const now = Date.now();
+        const retards  = active.filter(o => o.assignedAt && (now - new Date(o.assignedAt).getTime()) > 2*60*60*1000);
+
+        document.getElementById('kpiActive').textContent = active.length;
+        document.getElementById('kpiDone').textContent   = done.length;
+        document.getElementById('kpiReady').textContent  = ready.length;
+        document.getElementById('kpiRetard').textContent = retards.length;
+        document.getElementById('activeTitle').textContent = active.length + ' tournée(s)';
+
+        // Build card
+        function driverCard(o, color, badgeHtml) {
+            const driver = drivers.find(d => d.email === o.assignedTo);
+            const items  = (o.items || []).map(i => `<li style="font-size:.8rem;color:var(--p-text-lt);">• ${i.name} × ${i.qty||1}</li>`).join('');
+            return `
+            <div class="delivery-card" style="border-left:4px solid ${color};">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div>
+                        <span class="order-ref">#${o.orderId.slice(-6)}</span>
+                        <div class="client-name" style="margin-top:8px;">${o.userName||'—'}</div>
+                        <div style="font-size:.8rem;color:var(--p-text-lt);margin-top:3px;">
+                            <i class="fa-solid fa-phone" style="font-size:.65rem;"></i> ${o.userPhone||'—'}
+                            &nbsp;•&nbsp;
+                            <i class="fa-solid fa-location-dot" style="color:#ef4444;font-size:.65rem;"></i> Annaba
+                        </div>
+                    </div>
+                    ${badgeHtml}
+                </div>
+                <ul style="list-style:none;padding:10px 0 0;margin:0;">${items || '<li style="font-size:.8rem;color:#cbd5e1;">—</li>'}</ul>
+                ${driver ? `
+                <div class="driver-line">
+                    <div class="driver-avatar">${driver.name.charAt(0)}</div>
+                    <div>
+                        <div style="font-weight:700;font-size:.85rem;">${driver.name}</div>
+                        <div style="font-size:.72rem;color:var(--p-text-lt);">${driver.phone||'—'}</div>
+                    </div>
+                </div>` : `
+                <div class="driver-line">
+                    <div style="font-size:.82rem;color:#94a3b8;font-style:italic;">Livreur non assigné</div>
+                    <button class="btn-premium btn-p-primary" style="margin-left:auto;padding:5px 12px;font-size:.72rem;" onclick="location.href='logistics-orders.html'">Assigner</button>
+                </div>`}
+            </div>`;
+        }
+
+        // Active
+        document.getElementById('activeGrid').innerHTML = active.length
+            ? active.map(o => {
+                const late = retards.includes(o);
+                const badge = late
+                    ? '<span class="pill-modern" style="background:#fee2e2;color:#be123c;"><i class="fa-solid fa-clock"></i> Retard</span>'
+                    : '<span class="pill-modern pill-modern-preparing"><i class="fa-solid fa-truck-fast"></i> En route</span>';
+                return driverCard(o, late ? '#ef4444' : '#3b82f6', badge);
+              }).join('')
+            : '<div style="text-align:center;padding:50px;color:#cbd5e1;grid-column:1/-1;"><i class="fa-solid fa-truck" style="font-size:3rem;display:block;margin-bottom:15px;"></i>Aucune livraison en cours.</div>';
+
+        // Ready
+        document.getElementById('readyGrid').innerHTML = ready.length
+            ? ready.map(o => driverCard(o, '#7c3aed',
+                '<span class="pill-modern" style="background:#f3e8ff;color:#6d28d9;"><i class="fa-solid fa-box-open"></i> Prête</span>'
+              )).join('')
+            : '<div style="text-align:center;padding:50px;color:#cbd5e1;grid-column:1/-1;"><i class="fa-solid fa-box-open" style="font-size:3rem;display:block;margin-bottom:15px;"></i>Aucune commande prête.</div>';
+
+        // Done
+        document.getElementById('doneGrid').innerHTML = done.length
+            ? done.map(o => driverCard(o, '#22c55e',
+                '<span class="pill-modern pill-modern-delivered"><i class="fa-solid fa-circle-check"></i> Livrée</span>'
+              )).join('')
+            : '<div style="text-align:center;padding:50px;color:#cbd5e1;grid-column:1/-1;"><i class="fa-solid fa-circle-check" style="font-size:3rem;display:block;margin-bottom:15px;"></i>Aucune livraison terminée.</div>';
+    }
+
+    render();
+    setInterval(render, 5000); // Auto-refresh
+});
+</script>
+</body>
+</html>

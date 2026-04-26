@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Magasinier | NutriScope</title>
+    <meta name="description" content="Espace magasinier NutriScope – gérez les stocks, préparez les commandes et marquez-les comme prêtes.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboards.css">
+    <script>
+        const _u = JSON.parse(localStorage.getItem('currentUser'));
+        const allowed = ['warehouse', 'logistics'];
+        if (!_u || !allowed.includes(_u.type)) window.location.href = 'account.html';
+    </script>
+    <style>
+    /* ═══════════════════════════════════════════════════
+       WAREHOUSE DASHBOARD — Premium Design System
+       Color palette: earthy amber / deep teal
+    ═══════════════════════════════════════════════════ */
+    :root {
+        --wh-primary:  #1a3c34;
+        --wh-accent:   #16a34a;
+        --wh-amber:    #d97706;
+        --wh-amber-lt: #fef3c7;
+        --wh-teal:     #0d9488;
+        --wh-red:      #dc2626;
+        --wh-blue:     #2563eb;
+        --wh-bg:       #f0f5f4;
+        --wh-card:     #ffffff;
+        --wh-border:   #d1fae5;
+        --shadow-sm:   0 2px 12px rgba(0,0,0,.06);
+        --shadow-md:   0 6px 24px rgba(0,0,0,.10);
+        --shadow-lg:   0 12px 40px rgba(0,0,0,.14);
+    }
+
+    body { background: var(--wh-bg); }
+
+    /* ── Page Wrapper ── */
+    .wh-page { padding: 24px 28px 80px; max-width: 1320px; margin: 0 auto; }
+
+    /* ── Hero Header ── */
+    .wh-hero {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 16px; margin-bottom: 28px; flex-wrap: wrap;
+    }
+    .wh-hero-left { display: flex; align-items: center; gap: 16px; }
+    .wh-hero-icon {
+        width: 66px; height: 66px; border-radius: 20px;
+        background: linear-gradient(135deg, var(--wh-primary), var(--wh-teal));
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.6rem; color: #fff;
+        box-shadow: 0 10px 30px rgba(26,60,52,.35);
+        flex-shrink: 0;
+    }
+    .wh-hero-text h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.8rem; color: var(--wh-primary);
+        margin: 0 0 4px; line-height: 1.2;
+    }
+    .wh-hero-text p { color: var(--text-light); margin: 0; font-size: .9rem; }
+    .wh-role-badge {
+        display: flex; align-items: center; gap: 8px;
+        padding: 9px 20px; border-radius: 30px;
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        font-size: .85rem; font-weight: 700; color: #065f46;
+        border: 1.5px solid #6ee7b7;
+        box-shadow: 0 3px 10px rgba(6,95,70,.12);
+    }
+
+    /* ── KPI Strip ── */
+    .kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px; margin-bottom: 30px;
+    }
+    .kpi-card {
+        background: var(--wh-card); border-radius: 20px;
+        padding: 20px 22px;
+        box-shadow: var(--shadow-sm);
+        display: flex; align-items: center; gap: 15px;
+        border: 1.5px solid transparent;
+        transition: transform .22s, box-shadow .22s;
+        cursor: default;
+    }
+    .kpi-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .kpi-card.green  { border-color: rgba(22,163,74,.2);  }
+    .kpi-card.amber  { border-color: rgba(217,119,6,.2);  }
+    .kpi-card.teal   { border-color: rgba(13,148,136,.2); }
+    .kpi-card.red    { border-color: rgba(220,38,38,.2);  }
+    .kpi-icon-wrap {
+        width: 52px; height: 52px; border-radius: 15px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.25rem; flex-shrink: 0;
+    }
+    .kpi-icon-wrap.green  { background: #f0fdf4; color: var(--wh-accent);  }
+    .kpi-icon-wrap.amber  { background: #fffbeb; color: var(--wh-amber);   }
+    .kpi-icon-wrap.teal   { background: #f0fdfa; color: var(--wh-teal);    }
+    .kpi-icon-wrap.red    { background: #fef2f2; color: var(--wh-red);     }
+    .kpi-num   { font-size: 1.9rem; font-weight: 800; color: var(--wh-primary); line-height: 1; }
+    .kpi-label { font-size: .75rem; color: var(--text-light); margin-top: 3px; letter-spacing: .3px; }
+
+    /* ── Section Layout ── */
+    .wh-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        margin-bottom: 22px;
+    }
+    .wh-section-full { grid-column: 1 / -1; }
+
+    /* ── Section Card ── */
+    .wh-section {
+        background: var(--wh-card);
+        border-radius: 22px;
+        box-shadow: var(--shadow-sm);
+        border: 1.5px solid #e6f4ef;
+        overflow: hidden;
+    }
+    .wh-section-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 18px 22px;
+        background: linear-gradient(135deg, var(--wh-primary) 0%, var(--wh-teal) 100%);
+        color: #fff;
+    }
+    .wh-section-header.amber-header {
+        background: linear-gradient(135deg, #92400e, #d97706);
+    }
+    .wh-section-header.green-header {
+        background: linear-gradient(135deg, #065f46, #16a34a);
+    }
+    .wh-section-title {
+        display: flex; align-items: center; gap: 10px;
+        font-family: 'Playfair Display', serif;
+        font-size: 1.1rem; font-weight: 700;
+    }
+    .wh-section-title i { font-size: 1.1rem; opacity: .9; }
+    .wh-section-badge {
+        background: rgba(255,255,255,.2);
+        border: 1px solid rgba(255,255,255,.3);
+        border-radius: 20px; padding: 3px 12px;
+        font-size: .76rem; font-weight: 700;
+    }
+    .wh-section-body { padding: 18px 22px; }
+
+    /* ══════════════════════════════
+       SECTION 1 — STOCK TABLE
+    ══════════════════════════════ */
+    .stock-search-bar {
+        display: flex; align-items: center; gap: 10px;
+        margin-bottom: 16px;
+        background: #f8fafb; border-radius: 12px;
+        padding: 10px 14px;
+        border: 1.5px solid #e0ede6;
+    }
+    .stock-search-bar i { color: #aaa; }
+    .stock-search-bar input {
+        flex: 1; border: none; background: transparent;
+        font-family: 'Outfit', sans-serif; font-size: .9rem;
+        color: var(--dark); outline: none;
+    }
+    .stock-table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid #e6f0ec; }
+    .stock-table {
+        width: 100%; border-collapse: collapse;
+        font-size: .875rem;
+    }
+    .stock-table thead th {
+        padding: 11px 14px;
+        background: #f0fdf4;
+        color: var(--wh-primary);
+        font-weight: 700; font-size: .78rem;
+        text-transform: uppercase; letter-spacing: .4px;
+        text-align: left; white-space: nowrap;
+    }
+    .stock-table tbody tr {
+        border-top: 1px solid #f0f5f0;
+        transition: background .18s;
+    }
+    .stock-table tbody tr:hover { background: #f8fdf9; }
+    .stock-table td { padding: 10px 14px; vertical-align: middle; }
+    .product-thumb {
+        width: 40px; height: 40px; border-radius: 10px;
+        background: #e8f5e9; object-fit: cover;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.2rem; flex-shrink: 0;
+    }
+    .product-name-cell { display: flex; align-items: center; gap: 11px; }
+    .product-name-text { font-weight: 600; color: var(--wh-primary); font-size: .88rem; }
+    .product-cat-text  { font-size: .74rem; color: var(--text-light); margin-top: 2px; }
+    .qty-badge {
+        display: inline-flex; align-items: center;
+        font-size: .85rem; font-weight: 700;
+        padding: 3px 10px; border-radius: 20px;
+        min-width: 48px; justify-content: center;
+    }
+    .qty-badge.ok    { background: #dcfce7; color: #166534; }
+    .qty-badge.low   { background: #fef3c7; color: #92400e; }
+    .qty-badge.empty { background: #fee2e2; color: #991b1b; }
+
+    /* +/- Controls */
+    .qty-controls {
+        display: flex; align-items: center; gap: 7px;
+        flex-wrap: nowrap;
+    }
+    .qty-btn {
+        width: 30px; height: 30px; border-radius: 50%;
+        border: none; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        font-size: .85rem; font-weight: 700;
+        transition: all .18s; flex-shrink: 0;
+    }
+    .qty-btn.plus  { background: #dcfce7; color: #166534; }
+    .qty-btn.plus:hover  { background: #16a34a; color: #fff; transform: scale(1.1); }
+    .qty-btn.minus { background: #fee2e2; color: #991b1b; }
+    .qty-btn.minus:hover { background: #dc2626; color: #fff; transform: scale(1.1); }
+    .qty-input {
+        width: 52px; text-align: center;
+        border: 1.5px solid #d1fae5; border-radius: 9px;
+        font-family: 'Outfit', sans-serif; font-size: .88rem;
+        font-weight: 700; color: var(--wh-primary);
+        padding: 5px 6px; background: #f8fafb;
+        outline: none; transition: border-color .18s;
+    }
+    .qty-input:focus { border-color: var(--wh-accent); }
+
+    /* ══════════════════════════════
+       SECTION 2 — COMMANDES À PRÉPARER
+    ══════════════════════════════ */
+    .prep-list { display: flex; flex-direction: column; gap: 14px; }
+    .prep-card {
+        border-radius: 16px;
+        border: 1.5px solid #fde68a;
+        background: #fffbeb;
+        overflow: hidden;
+        animation: fadeUp .35s ease-out;
+        transition: box-shadow .2s, transform .2s;
+    }
+    .prep-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(217,119,6,.15);
+    }
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(14px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    .prep-card-top {
+        display: flex; align-items: flex-start;
+        justify-content: space-between; gap: 12px;
+        padding: 14px 16px 10px;
+    }
+    .prep-client { display: flex; align-items: center; gap: 10px; }
+    .prep-avatar {
+        width: 40px; height: 40px; border-radius: 50%;
+        background: linear-gradient(135deg, #92400e, #d97706);
+        color: #fff; display: flex; align-items: center;
+        justify-content: center; font-weight: 800;
+        font-size: 1rem; flex-shrink: 0;
+    }
+    .prep-client-name { font-weight: 700; color: var(--wh-primary); font-size: .9rem; }
+    .prep-order-ref   { font-size: .74rem; color: var(--text-light); font-family: monospace; }
+    .prep-status-pill {
+        font-size: .7rem; font-weight: 700;
+        padding: 4px 11px; border-radius: 20px;
+        background: #fef3c7; color: #92400e;
+        border: 1px solid #fde68a;
+        text-transform: uppercase; letter-spacing: .4px;
+        white-space: nowrap; flex-shrink: 0;
+    }
+    .prep-items {
+        padding: 6px 16px 8px;
+        border-top: 1px solid rgba(253,230,138,.5);
+    }
+    .prep-item-row {
+        display: flex; align-items: center; gap: 7px;
+        font-size: .83rem; padding: 3px 0;
+        color: #78350f;
+    }
+    .prep-item-row i { color: var(--wh-amber); font-size: .75rem; }
+    .prep-stock-warn {
+        font-size: .74rem; color: #dc2626;
+        background: #fef2f2; border-radius: 6px;
+        padding: 2px 8px; margin-left: auto;
+        border: 1px solid #fecaca; white-space: nowrap;
+    }
+    .prep-actions {
+        padding: 10px 16px;
+        background: rgba(255,255,255,.6);
+        border-top: 1px solid rgba(253,230,138,.5);
+        display: flex; align-items: center; gap: 8px;
+        flex-wrap: wrap;
+    }
+    .btn-prepare {
+        flex: 1; min-width: 130px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        padding: 9px 16px;
+        background: linear-gradient(135deg, #92400e, #d97706);
+        color: #fff; border: none; border-radius: 10px;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700; font-size: .85rem;
+        cursor: pointer; transition: all .22s;
+        white-space: nowrap;
+    }
+    .btn-prepare:hover { transform: translateY(-1px); box-shadow: 0 5px 16px rgba(217,119,6,.35); }
+    .btn-prepare:disabled {
+        background: #d1d5db; color: #9ca3af;
+        cursor: not-allowed; transform: none; box-shadow: none;
+    }
+    .prep-timer {
+        font-size: .76rem; color: var(--text-light);
+        display: flex; align-items: center; gap: 4px;
+    }
+    .prep-timer i { font-size: .8rem; color: var(--wh-amber); }
+
+    /* ══════════════════════════════
+       SECTION 3 — COMMANDES PRÊTES
+    ══════════════════════════════ */
+    .ready-list { display: flex; flex-direction: column; gap: 12px; }
+    .ready-card {
+        border-radius: 14px;
+        border: 1.5px solid #bbf7d0;
+        background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        padding: 14px 16px;
+        display: flex; align-items: center; gap: 14px;
+        animation: fadeUp .35s ease-out;
+        transition: box-shadow .2s, transform .2s;
+    }
+    .ready-card:hover { transform: translateY(-2px); box-shadow: 0 5px 18px rgba(22,163,74,.15); }
+    .ready-check {
+        width: 44px; height: 44px; border-radius: 50%;
+        background: linear-gradient(135deg, #065f46, #16a34a);
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-size: 1.1rem; flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(22,163,74,.3);
+    }
+    .ready-info { flex: 1; min-width: 0; }
+    .ready-name { font-weight: 700; color: var(--wh-primary); font-size: .9rem; }
+    .ready-ref  { font-size: .74rem; color: var(--text-light); font-family: monospace; }
+    .ready-products {
+        font-size: .78rem; color: #166534;
+        margin-top: 4px; font-style: italic;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ready-badge {
+        display: flex; align-items: center; gap: 5px;
+        padding: 5px 12px; border-radius: 20px;
+        background: #dcfce7; color: #166534;
+        border: 1px solid #86efac;
+        font-size: .75rem; font-weight: 700;
+        white-space: nowrap; flex-shrink: 0;
+        text-transform: uppercase; letter-spacing: .4px;
+    }
+    .ready-badge i { font-size: .85rem; color: var(--wh-accent); }
+    .ready-time {
+        font-size: .73rem; color: var(--text-light);
+        white-space: nowrap; flex-shrink: 0;
+        text-align: right;
+    }
+
+    /* ── Empty State ── */
+    .wh-empty {
+        text-align: center; padding: 48px 20px;
+        color: var(--text-light); font-size: .88rem;
+    }
+    .wh-empty i { font-size: 2.2rem; opacity: .25; display: block; margin-bottom: 10px; }
+    .wh-empty p { margin: 0; }
+
+    /* ── Add Stock Modal ── */
+    .wh-modal-overlay {
+        position: fixed; inset: 0;
+        background: rgba(0,0,0,.55);
+        backdrop-filter: blur(6px);
+        z-index: 9000;
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0; pointer-events: none;
+        transition: opacity .3s;
+    }
+    .wh-modal-overlay.open { opacity: 1; pointer-events: all; }
+    .wh-modal-box {
+        background: #fff; border-radius: 22px;
+        padding: 30px 28px; width: 90%; max-width: 440px;
+        box-shadow: var(--shadow-lg);
+        transform: scale(.9) translateY(20px);
+        transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+        position: relative;
+    }
+    .wh-modal-overlay.open .wh-modal-box { transform: scale(1) translateY(0); }
+    .wh-modal-box h3 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.2rem; color: var(--wh-primary);
+        margin: 0 0 4px;
+    }
+    .wh-modal-box p { font-size: .85rem; color: var(--text-light); margin: 0 0 20px; }
+    .wh-modal-close {
+        position: absolute; top: 14px; right: 18px;
+        background: none; border: none; cursor: pointer;
+        font-size: 1.1rem; color: #bbb; transition: color .2s;
+    }
+    .wh-modal-close:hover { color: #555; }
+    .wh-form-group { margin-bottom: 14px; }
+    .wh-form-group label {
+        display: block; font-size: .82rem; font-weight: 600;
+        color: var(--wh-primary); margin-bottom: 6px;
+    }
+    .wh-form-group input, .wh-form-group select {
+        width: 100%; padding: 10px 13px;
+        border: 1.5px solid #d1fae5; border-radius: 11px;
+        font-family: 'Outfit', sans-serif; font-size: .88rem;
+        color: var(--dark); background: #f8fafb;
+        outline: none; transition: border-color .2s;
+        box-sizing: border-box;
+    }
+    .wh-form-group input:focus, .wh-form-group select:focus {
+        border-color: var(--wh-accent);
+    }
+    .wh-modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .btn-modal-confirm {
+        flex: 1; padding: 12px;
+        background: linear-gradient(135deg, var(--wh-primary), var(--wh-teal));
+        color: #fff; border: none; border-radius: 12px;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700; font-size: .9rem;
+        cursor: pointer; transition: all .2s;
+    }
+    .btn-modal-confirm:hover { transform: translateY(-1px); box-shadow: 0 5px 16px rgba(26,60,52,.3); }
+    .btn-modal-cancel {
+        flex: 1; padding: 12px;
+        background: #f5f5f5; color: #666;
+        border: none; border-radius: 12px;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700; font-size: .9rem;
+        cursor: pointer; transition: background .2s;
+    }
+    .btn-modal-cancel:hover { background: #ebebeb; }
+
+    /* ── Floating Toast ── */
+    .wh-toast {
+        position: fixed; bottom: 28px; left: 50%;
+        transform: translateX(-50%) translateY(80px);
+        background: linear-gradient(135deg, var(--wh-primary), var(--wh-teal));
+        color: #fff; border-radius: 16px; padding: 13px 24px;
+        font-weight: 700; font-size: .88rem;
+        box-shadow: 0 10px 30px rgba(26,60,52,.3);
+        z-index: 9999;
+        display: flex; align-items: center; gap: 10px;
+        transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+        pointer-events: none;
+    }
+    .wh-toast.show { transform: translateX(-50%) translateY(0); }
+    .wh-toast.success { background: linear-gradient(135deg, #065f46, #16a34a); }
+    .wh-toast.warning { background: linear-gradient(135deg, #92400e, #d97706); }
+    .wh-toast.info    { background: linear-gradient(135deg, var(--wh-primary), var(--wh-teal)); }
+
+    /* ── Responsive ── */
+    @media (max-width: 1024px) {
+        .wh-grid { grid-template-columns: 1fr; }
+        .wh-section-full { grid-column: 1; }
+        .kpi-strip { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 600px) {
+        .wh-page { padding: 14px 12px 60px; }
+        .kpi-strip { grid-template-columns: 1fr 1fr; }
+        .wh-hero-text h2 { font-size: 1.4rem; }
+    }
+    </style>
+</head>
+<body>
+<div class="app-container">
+
+    <!-- ░░ SIDEBAR ░░ -->
+    <aside class="sidebar">
+        <div class="brand">
+            <svg class="custom-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="gradGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%"   stop-color="#a3b18a"/>
+                        <stop offset="30%"  stop-color="#526315"/>
+                        <stop offset="70%"  stop-color="#3a4710"/>
+                        <stop offset="100%" stop-color="#1a240f"/>
+                    </linearGradient>
+                </defs>
+                <path d="M 160 170 C 150 150 140 140 120 130 C 80 110 50 140 40 100 C 30 60 60 30 100 25 C 140 20 175 55 170 100 C 165 145 130 175 100 175 C 70 175 40 155 35 120"
+                      fill="none" stroke="url(#gradGreen)" stroke-width="8" stroke-linecap="round"/>
+                <path d="M 158 168 C 148 148 138 138 118 128 C 78 108 48 138 38 98 C 28 58 58 28 98 23 C 138 18 173 53 168 98 C 163 143 128 173 98 173 C 68 173 38 153 33 118"
+                      fill="none" stroke="#713f12" stroke-width="1.5" opacity="0.4"/>
+                <g transform="translate(100, 115)">
+                    <text x="-25" y="0" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle">N</text>
+                    <text x="25"  y="10" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle">S</text>
+                    <g transform="translate(-62, 10) rotate(-160) scale(1.5)">
+                        <path d="M 0 0 C -10 -5 -15 -20 0 -35 C 15 -20 10 -5 0 0 Z" fill="url(#gradGreen)" stroke="#1a240f" stroke-width="0.8"/>
+                        <path d="M 0 0 L 0 -25 M 0 -15 L 8 -22 M 0 -15 L -8 -22" fill="none" stroke="#713f12" stroke-width="0.5"/>
+                    </g>
+                </g>
+            </svg>
+            <div class="brand-text">
+                <h1><span class="nutri-text">Nutri</span><span class="scope-text">Scope</span></h1>
+                <div class="tagline">
+                    <span class="line"></span>
+                    <span class="text" data-i18n="tagline-text">NATURE &amp; NUTRITION IN FOCUS</span>
+                    <span class="line"></span>
+                </div>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <ul id="main-nav-menu"></ul>
+            <div class="nav-separator"></div>
+            <ul id="secondary-nav-menu"></ul>
+        </nav>
+    </aside>
+
+    <!-- ░░ MAIN ░░ -->
+    <main class="main-content">
+        <header class="top-header">
+            <nav class="top-nav">
+                <ul>
+                    <li><a href="index.html"><i class="fa-solid fa-house"></i> <span data-i18n="nav-home">Accueil</span></a></li>
+                    <li><a href="contact.html"><i class="fa-solid fa-address-book"></i> <span data-i18n="nav-contact">Contact</span></a></li>
+                    <li><a href="faq.html"><i class="fa-solid fa-circle-question"></i> <span data-i18n="nav-faq">FAQ</span></a></li>
+                    <li class="nav-lang-dropdown">
+                        <a href="#"><i class="fa-solid fa-globe"></i> <span data-i18n="nav-lang">Langue</span> <i class="fa-solid fa-chevron-down" style="font-size:.7rem;"></i></a>
+                        <div class="lang-dropdown-content">
+                            <button class="lang-btn" data-lang="fr">Français</button>
+                            <button class="lang-btn" data-lang="en">English</button>
+
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
+        <div class="wh-page">
+            <!-- ── Hero ── -->
+            <div class="wh-hero">
+                <div class="wh-hero-left">
+                    <div class="wh-hero-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    <div class="wh-hero-text">
+                        <h2 class="animated-title">Gestion des Stocks NutriScope</h2>
+                        <p>Suivi en temps réel, alertes automatiques et coordination avec les commandes clients.</p>
+                    </div>
+                </div>
+                <div class="wh-role-badge">
+                    <i class="fa-solid fa-warehouse"></i>
+                    <span id="whNameBadge">Magasinier Officiel</span>
+                </div>
+            </div>
+
+            <!-- ── 🔹 1. CARTES STATISTIQUES (Dashboard rapide) ── -->
+            <div class="kpi-strip" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 25px;">
+                <div class="kpi-card teal">
+                    <div class="kpi-icon-wrap teal"><i class="fa-solid fa-box"></i></div>
+                    <div>
+                        <div class="kpi-num" id="statTotalProds">0</div>
+                        <div class="kpi-label">Total produits</div>
+                    </div>
+                </div>
+                <div class="kpi-card amber">
+                    <div class="kpi-icon-wrap amber"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div>
+                        <div class="kpi-num" id="statLowStock">0</div>
+                        <div class="kpi-label">Stock faible</div>
+                    </div>
+                </div>
+                <div class="kpi-card red">
+                    <div class="kpi-icon-wrap red"><i class="fa-solid fa-circle-xmark"></i></div>
+                    <div>
+                        <div class="kpi-num" id="statRupture">0</div>
+                        <div class="kpi-label">En rupture</div>
+                    </div>
+                </div>
+                <div class="kpi-card blue">
+                    <div class="kpi-icon-wrap blue"><i class="fa-solid fa-rotate"></i></div>
+                    <div>
+                        <div class="kpi-num" id="statUpdatedToday">0</div>
+                        <div class="kpi-label">Mises à jour (Auj.)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── 🔹 2. BARRE DE RECHERCHE + FILTRES ── -->
+            <div class="stats-card" style="margin-bottom: 25px; padding: 20px;">
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+                    <div style="flex: 1; min-width: 250px;">
+                        <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: #666;">🔍 RECHERCHE</label>
+                        <div class="stock-search-bar" style="margin-bottom: 0;">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="whSearchInput" placeholder="Nom du produit..." oninput="applyFilters()">
+                        </div>
+                    </div>
+                    <div style="width: 180px;">
+                        <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: #666;">🎛 STATUT</label>
+                        <select id="filterStatus" class="qty-input" style="width: 100%; height: 42px;" onchange="applyFilters()">
+                            <option value="all">Tous</option>
+                            <option value="instock">En stock</option>
+                            <option value="low">Stock faible</option>
+                            <option value="rupture">Rupture</option>
+                        </select>
+                    </div>
+                    <div style="width: 180px;">
+                        <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: #666;">📂 CATÉGORIE</label>
+                        <select id="filterCategory" class="qty-input" style="width: 100%; height: 42px;" onchange="applyFilters()">
+                            <option value="all">Toutes</option>
+                            <option value="primaire">Primaire</option>
+                            <option value="artisanal">Artisanal</option>
+                            <option value="biologique">Biologique</option>
+                            <option value="transforme">Transformé</option>
+                        </select>
+                    </div>
+                    <button class="btn-assign" onclick="openAddProductModal()" style="height: 42px; padding: 0 20px;">
+                        <i class="fa-solid fa-plus"></i> Nouveau Produit
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── 🔹 4. TABLEAU PRINCIPAL DES PRODUITS ── -->
+            <div class="wh-section wh-section-full" style="margin-bottom: 25px;">
+                <div class="wh-section-header">
+                    <div class="wh-section-title"><i class="fa-solid fa-table-list"></i> Inventaire Central</div>
+                </div>
+                <div class="wh-section-body" style="padding: 0;">
+                    <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8fafb; border-bottom: 2px solid #eee; text-align: left;">
+                                <th style="padding: 15px;">Produit</th>
+                                <th style="padding: 15px;">Catégorie</th>
+                                <th style="padding: 15px;">Stock</th>
+                                <th style="padding: 15px;">Statut</th>
+                                <th style="padding: 15px;">Dernière M-À-J</th>
+                                <th style="padding: 15px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="whProductTableBody">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ── 🔹 7. SECTION ALERTES STOCK ── -->
+            <div class="wh-grid">
+                <div class="wh-section">
+                    <div class="wh-section-header red-header">
+                        <div class="wh-section-title"><i class="fa-solid fa-bell"></i> Alertes & Mises à jour</div>
+                    </div>
+                    <div class="wh-section-body" id="whAlertList">
+                        <!-- Alert items injected here -->
+                    </div>
+                </div>
+                <div class="wh-section">
+                    <div class="wh-section-header amber-header">
+                        <div class="wh-section-title"><i class="fa-solid fa-clock-rotate-left"></i> Flux Commandes (Auto)</div>
+                    </div>
+                    <div class="wh-section-body" id="whOrderSyncList">
+                        <!-- Order sync info injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</div><!-- /app-container -->
+
+<!-- ══ MODAL: Ajouter / Modifier Produit ══ -->
+<div class="wh-modal-overlay" id="addProductModal">
+    <div class="wh-modal-box">
+        <button class="wh-modal-close" onclick="closeAddProductModal()" id="addProductModalClose"><i class="fa-solid fa-xmark"></i></button>
+        <h3 id="modalTitle">Ajouter un produit au stock</h3>
+        <p id="modalSubtitle">Renseignez les informations du produit.</p>
+        <div class="wh-form-group">
+            <label>Nom du produit *</label>
+            <input type="text" id="modalProductName" placeholder="Ex: Miel de Thym">
+        </div>
+        <div class="wh-form-group">
+            <label>Catégorie</label>
+            <select id="modalProductCat">
+                <option value="nutrition">Nutrition naturelle</option>
+                <option value="artisanal">Artisanal</option>
+                <option value="huile">Huiles</option>
+                <option value="dattes">Dattes & Fruits secs</option>
+                <option value="cosmetique">Cosmétique</option>
+                <option value="epices">Épices & Herbes</option>
+                <option value="autre">Autre</option>
+            </select>
+        </div>
+        <div class="wh-form-group">
+            <label>Quantité initiale *</label>
+            <input type="number" id="modalProductQty" placeholder="Ex: 50" min="0">
+        </div>
+        <div class="wh-form-group">
+            <label>Seuil d'alerte stock faible</label>
+            <input type="number" id="modalProductThreshold" placeholder="Ex: 10 (défaut: 5)" min="0">
+        </div>
+        <div class="wh-form-group">
+            <label>Icône (emoji)</label>
+            <input type="text" id="modalProductEmoji" placeholder="🍯" maxlength="4">
+        </div>
+        <div class="wh-modal-actions">
+            <button class="btn-modal-confirm" onclick="saveProduct()" id="modalConfirmBtn">
+                <i class="fa-solid fa-floppy-disk"></i> Enregistrer
+            </button>
+            <button class="btn-modal-cancel" onclick="closeAddProductModal()">Annuler</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ Toast Notification ══ -->
+<div class="wh-toast" id="whToast">
+    <i class="fa-solid fa-circle-check" id="whToastIcon"></i>
+    <span id="whToastMsg">Opération réussie</span>
+</div>
+
+<!-- Scripts -->
+<script src="js/script.js"></script>
+<script src="js/warehouse.js"></script>
+</body>
+</html>

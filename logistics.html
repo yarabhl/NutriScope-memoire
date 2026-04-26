@@ -598,7 +598,7 @@
                         <div class="lang-dropdown-content">
                             <button class="lang-btn" data-lang="fr">Français</button>
                             <button class="lang-btn" data-lang="en">English</button>
-                            <button class="lang-btn" data-lang="ar">العربية</button>
+
                         </div>
                     </li>
                 </ul>
@@ -612,8 +612,8 @@
                 <div class="logi-hero-left">
                     <div class="logi-hero-icon"><i class="fa-solid fa-network-wired"></i></div>
                     <div class="logi-hero-text">
-                        <h2>Centre Logistique</h2>
-                        <p>Contrôlez toutes les livraisons, assignez les livreurs et suivez les KPIs en temps réel.</p>
+                        <h2 class="animated-title" data-i18n="logi-dash-title">Centre de Commandement Logistique</h2>
+                        <p data-i18n="logi-dash-desc">Suivi global, statistiques et coordination des flux en temps réel sur Annaba.</p>
                     </div>
                 </div>
                 <div class="logi-role-badge">
@@ -628,89 +628,57 @@
                     <div class="kpi-icon blue"><i class="fa-solid fa-boxes-stacked"></i></div>
                     <div>
                         <div class="kpi-num" id="kpiTotal">0</div>
-                        <div class="kpi-label">Total commandes</div>
+                        <div class="kpi-label" data-i18n="logi-total-orders">Total commandes</div>
                     </div>
                 </div>
                 <div class="kpi-card amber">
                     <div class="kpi-icon amber"><i class="fa-solid fa-clock"></i></div>
                     <div>
                         <div class="kpi-num" id="kpiPending">0</div>
-                        <div class="kpi-label">En attente</div>
+                        <div class="kpi-label" data-i18n="logi-pending">En attente</div>
                     </div>
                 </div>
                 <div class="kpi-card purple">
                     <div class="kpi-icon purple"><i class="fa-solid fa-route"></i></div>
                     <div>
                         <div class="kpi-num" id="kpiActive">0</div>
-                        <div class="kpi-label">En cours</div>
+                        <div class="kpi-label" data-i18n="logi-active">En cours</div>
                     </div>
                 </div>
                 <div class="kpi-card green">
                     <div class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></div>
                     <div>
                         <div class="kpi-num" id="kpiDelivered">0</div>
-                        <div class="kpi-label">Livrées</div>
+                        <div class="kpi-label" data-i18n="logi-delivered">Livrées</div>
                     </div>
                 </div>
             </div>
 
             <!-- ── View Tabs ── -->
             <div class="view-tabs">
-                <button class="view-tab active" data-view="kanban" id="tabKanban">
-                    <i class="fa-solid fa-table-columns"></i> Vue Kanban
+                <button class="view-tab active" data-view="dashboard" id="tabDashboard">
+                    <i class="fa-solid fa-gauge-high"></i> <span data-i18n="logi-tab-dash">Résumé Global</span>
                 </button>
                 <button class="view-tab" data-view="map" id="tabMap">
-                    <i class="fa-solid fa-map-location-dot"></i> Carte globale
-                </button>
-                <button class="view-tab" data-view="stats" id="tabStats">
-                    <i class="fa-solid fa-chart-line"></i> Statistiques
+                    <i class="fa-solid fa-map-location-dot"></i> <span data-i18n="logi-tab-map">Carte Rapide</span>
                 </button>
             </div>
 
-            <!-- ══ KANBAN PANEL ══ -->
-            <div class="view-panel active" id="panel-kanban">
-                <div class="kanban-board">
-                    <!-- Column: En attente -->
-                    <div class="kanban-col">
-                        <div class="kanban-col-header">
-                            <div class="kanban-col-title">
-                                <span class="col-dot amber"></span>
-                                <span>En attente</span>
-                            </div>
-                            <span class="kanban-col-count" id="colCountPending">0</span>
-                        </div>
-                        <div class="kanban-cards" id="colPending">
-                            <div class="kanban-empty"><i class="fa-solid fa-inbox"></i><p>Aucune commande en attente</p></div>
-                        </div>
-                    </div>
-                    <!-- Column: En cours -->
-                    <div class="kanban-col" style="background:#e8f0f8;">
-                        <div class="kanban-col-header">
-                            <div class="kanban-col-title">
-                                <span class="col-dot blue"></span>
-                                <span>En cours</span>
-                            </div>
-                            <span class="kanban-col-count" id="colCountActive">0</span>
-                        </div>
-                        <div class="kanban-cards" id="colActive">
-                            <div class="kanban-empty"><i class="fa-solid fa-truck"></i><p>Aucune livraison en cours</p></div>
-                        </div>
-                    </div>
-                    <!-- Column: Livrées -->
-                    <div class="kanban-col" style="background:#e8f5ec;">
-                        <div class="kanban-col-header">
-                            <div class="kanban-col-title">
-                                <span class="col-dot green"></span>
-                                <span>Livrées</span>
-                            </div>
-                            <span class="kanban-col-count" id="colCountDelivered">0</span>
-                        </div>
-                        <div class="kanban-cards" id="colDelivered">
-                            <div class="kanban-empty"><i class="fa-solid fa-box-check"></i><p>Aucune livraison terminée</p></div>
-                        </div>
+            <!-- ══ DASHBOARD PANEL (STATS + RECENT) ══ -->
+            <div class="view-panel active" id="panel-dashboard">
+                <div class="stats-layout" style="margin-bottom:30px;">
+                    <!-- Donut & Bar charts will be injected here -->
+                    <div class="stats-card" id="donutCardPlaceholder"></div>
+                    <div class="stats-card" id="barCardPlaceholder"></div>
+                </div>
+
+                <div class="stats-card">
+                    <h4 data-i18n="logi-recent-orders"><i class="fa-solid fa-list-ul"></i> Commandes Récentes</h4>
+                    <div id="recentOrdersTable">
+                        <!-- Table injected by logistics.js -->
                     </div>
                 </div>
-            </div><!-- /kanban panel -->
+            </div>
 
             <!-- ══ MAP PANEL ══ -->
             <div class="view-panel" id="panel-map">
@@ -747,7 +715,7 @@
 
                     <!-- Card 1: Taux de réussite (Donut) -->
                     <div class="stats-card">
-                        <h4><i class="fa-solid fa-chart-pie"></i> Taux de réussite</h4>
+                        <h4 data-i18n="logi-success-rate"><i class="fa-solid fa-chart-pie"></i> Taux de réussite</h4>
                         <div class="donut-wrap">
                             <svg class="donut-svg" width="110" height="110" viewBox="0 0 110 110">
                                 <circle cx="55" cy="55" r="40" fill="none" stroke="#e0e7ef" stroke-width="14"/>
@@ -771,49 +739,42 @@
                             <div class="donut-legend" id="donutLegend">
                                 <div class="legend-item">
                                     <span class="legend-dot" style="background:#22c55e;"></span>
-                                    <span class="legend-label">Livrées</span>
+                                    <span class="legend-label" data-i18n="logi-delivered">Livrées</span>
                                     <span class="legend-val" id="lgDelivered">0</span>
                                 </div>
                                 <div class="legend-item">
                                     <span class="legend-dot" style="background:#3b82f6;"></span>
-                                    <span class="legend-label">En cours</span>
+                                    <span class="legend-label" data-i18n="logi-active">En cours</span>
                                     <span class="legend-val" id="lgActive">0</span>
                                 </div>
                                 <div class="legend-item">
                                     <span class="legend-dot" style="background:#f59e0b;"></span>
-                                    <span class="legend-label">En attente</span>
+                                    <span class="legend-label" data-i18n="logi-pending">En attente</span>
                                     <span class="legend-val" id="lgPending">0</span>
                                 </div>
                                 <div class="legend-item">
                                     <span class="legend-dot" style="background:#ef4444;"></span>
-                                    <span class="legend-label">Problèmes</span>
+                                    <span class="legend-label" data-i18n="logi-issues">Problèmes</span>
                                     <span class="legend-val" id="lgIssues">0</span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Card 2: Commandes par wilaya (Bar chart) -->
-                    <div class="stats-card">
-                        <h4><i class="fa-solid fa-chart-bar"></i> Commandes par Wilaya</h4>
-                        <div class="bar-chart" id="wilayaBarChart">
-                            <p style="color:var(--text-light);font-size:.85rem;">Chargement...</p>
-                        </div>
-                    </div>
 
                     <!-- Card 3: Charge des livreurs -->
                     <div class="stats-card">
-                        <h4><i class="fa-solid fa-people-carry-box"></i> Charge des Livreurs</h4>
+                        <h4 data-i18n="logi-driver-load"><i class="fa-solid fa-people-carry-box"></i> Charge des Livreurs</h4>
                         <div class="driver-workload-list" id="driverWorkload">
-                            <p style="color:var(--text-light);font-size:.85rem;">Chargement...</p>
+                            <p style="color:var(--text-light);font-size:.85rem;" data-i18n="logi-loading">Chargement...</p>
                         </div>
                     </div>
 
                     <!-- Card 4: Activité du jour -->
                     <div class="stats-card">
-                        <h4><i class="fa-solid fa-timeline"></i> Activité Récente</h4>
+                        <h4 data-i18n="logi-recent-activity"><i class="fa-solid fa-timeline"></i> Activité Récente</h4>
                         <div class="timeline" id="activityTimeline">
-                            <p style="color:var(--text-light);font-size:.85rem;">Aucune activité aujourd'hui.</p>
+                            <p style="color:var(--text-light);font-size:.85rem;" data-i18n="logi-no-activity">Aucune activité aujourd'hui.</p>
                         </div>
                     </div>
 
@@ -847,6 +808,9 @@
         <textarea class="issue-note-input" id="issueNote" placeholder="Note optionnelle..."></textarea>
         <div class="modal-actions">
             <button class="btn-modal-cancel" id="issueModalCancel">Annuler</button>
+            <button class="btn-modal-confirm" style="background:#3b82f6;" onclick="reassignFromIssue()">
+                <i class="fa-solid fa-arrows-rotate"></i> Réassigner
+            </button>
             <button class="btn-modal-confirm" id="issueModalConfirm">
                 <i class="fa-solid fa-paper-plane"></i> Signaler
             </button>

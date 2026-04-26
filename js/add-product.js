@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (catSelect) {
         catSelect.value = 'artisanal';
     }
-    submitBtn.disabled = false; // Enable by default since complex verification is removed
+    submitBtn.disabled = true; // MUST be disabled until certificate is valid (OCR check)
 
 
     // --- Image Preview Handler ---
@@ -109,6 +109,10 @@ document.addEventListener('DOMContentLoaded', function() {
         addProductForm.addEventListener('submit', function(e) {
             e.preventDefault();
             
+            if (!isOcrVerified) {
+                alert("Vous devez d'abord importer et valider un certificat d'analyse (Année 2026 + Laboratoire).");
+                return;
+            }
             const name = document.getElementById('productName').value;
             const price = document.getElementById('productPrice').value;
             const category = document.getElementById('productCategory').value;

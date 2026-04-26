@@ -211,10 +211,14 @@ document.addEventListener('DOMContentLoaded', () => {
         return html;
     }
 
+    const ANNABA_ZONES = [
+        'Annaba Centre', 'El Bouni', 'Sidi Amar', 'Berrahal', 
+        'El Hadjar', 'Chetaïbi', 'Seraïdi', 'Annaba Ouest'
+    ];
+
     function renderColumn(colId, countId, orders, delay = 0) {
         const col   = document.getElementById(colId);
         const cntEl = document.getElementById(countId);
-        // Safety: skip silently if DOM elements not found
         if (!col || !cntEl) return;
 
         cntEl.textContent = orders.length;
@@ -231,10 +235,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const initial  = (o.userName || 'C').charAt(0).toUpperCase();
             const pillClass  = `pill-${o.issue ? 'issue' : o.status}`;
             const pillLabel  = o.issue ? '⚠ Problème' :
-                               o.status === 'pending'    ? 'En attente' :
-                               o.status === 'processing' ? 'En cours'   :
-                               o.status === 'shipped'    ? 'Expédiée'   :
-                               o.status === 'delivered'  ? 'Livrée'     : o.status;
+                               o.status === 'pending'    ? 'Validée' :
+                               o.status === 'preparing'  ? 'Préparation' :
+                               o.status === 'ready'      ? 'Prête' :
+                               o.status === 'processing' ? 'En livraison' :
+                               o.status === 'shipped'    ? 'En route' :
+                               o.status === 'delivered'  ? 'Livrée' : o.status;
 
             const driver = getDrivers().find(d => d.email === o.assignedTo);
 
@@ -249,37 +255,52 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${o.issue.note ? `— ${escHtml(o.issue.note)}` : ''}
                 </div>` : '';
 
-            const assignSection = o.status === 'delivered' ? `
-                <div class="ok-assign">
-                    <div class="assigned-driver-tag">
-                        <i class="fa-solid fa-circle-check"></i>
-                        ${driver ? escHtml(driver.name) : 'Livreur inconnu'}
-                    </div>
-                </div>` :
-                o.status === 'pending' ? `
-                <div class="ok-assign">
-                    <select class="driver-select" id="sel-${o.orderId}">
-                        ${buildDriverOptions(allOrders, o.assignedTo)}
-                    </select>
-                    <button class="btn-assign" onclick="assignDriver('${o.orderId}')">
-                        <i class="fa-solid fa-paper-plane"></i> Assigner
-                    </button>
-                    <button class="btn-auto" onclick="autoAssign('${o.orderId}')">
-                        <i class="fa-solid fa-bolt"></i> Auto
-                    </button>
-                    <button class="btn-issue" onclick="openIssueModal('${o.orderId}')">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
-                    </button>
-                </div>` : `
-                <div class="ok-assign">
-                    <div class="assigned-driver-tag">
-                        <i class="fa-solid fa-truck-fast"></i>
-                        ${driver ? escHtml(driver.name) : 'Non assigné'}
-                    </div>
-                    <button class="btn-issue" onclick="openIssueModal('${o.orderId}')">
-                        <i class="fa-solid fa-triangle-exclamation"></i> Problème
-                    </button>
-                </div>`;
+            let assignSection = '';
+            
+            if (o.status === 'pending') {
+                assignSection = `
+                    <div class="ok-assign">
+                        <button class="btn-assign" onclick="sendToWarehouse('${o.orderId}')" style="background:var(--logi-purple);">
+                            <i class="fa-solid fa-warehouse"></i> Envoyer au Stock
+                        </button>
+                    </div>`;
+            } else if (o.status === 'preparing') {
+                assignSection = `
+                    <div class="ok-assign">
+                        <button class="btn-assign" onclick="markReady('${o.orderId}')" style="background:var(--logi-green);">
+                            <i class="fa-solid fa-check-double"></i> Marquer comme Prête
+                        </button>
+                    </div>`;
+            } else if (o.status === 'ready') {
+                assignSection = `
+                    <div class="ok-assign">
+                        <select class="driver-select" id="sel-${o.orderId}">
+                            ${buildDriverOptions(allOrders, o.assignedTo)}
+                        </select>
+                        <button class="btn-assign" onclick="assignDriver('${o.orderId}')">
+                            <i class="fa-solid fa-paper-plane"></i> Assigner Livreur
+                        </button>
+                    </div>`;
+            } else if (o.status === 'processing' || o.status === 'shipped') {
+                assignSection = `
+                    <div class="ok-assign">
+                        <div class="assigned-driver-tag">
+                            <i class="fa-solid fa-truck-fast"></i>
+                            ${driver ? escHtml(driver.name) : 'Livreur'}
+                        </div>
+                        <button class="btn-issue" onclick="openIssueModal('${o.orderId}')">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Problème
+                        </button>
+                    </div>`;
+            } else if (o.status === 'delivered') {
+                assignSection = `
+                    <div class="ok-assign">
+                        <div class="assigned-driver-tag">
+                            <i class="fa-solid fa-circle-check"></i>
+                            ${driver ? escHtml(driver.name) : 'Livrée'}
+                        </div>
+                    </div>`;
+            }
 
             return `
             <div class="order-kanban-card" style="animation-delay:${(i * 60 + delay)}ms">
@@ -295,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div class="ok-location">
                     <i class="fa-solid fa-location-dot"></i>
-                    <span>${escHtml(o.wilaya || 'Wilaya?')} — ${escHtml(o.address || '')}</span>
+                    <span>${escHtml(o.wilaya || 'Annaba')} — ${escHtml(o.address || '')}</span>
                 </div>
                 <div class="ok-products">${itemsHtml}</div>
                 ${issueSection}
@@ -308,13 +329,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const orders = getOrders();
         updateKPIs(orders);
 
-        const pending   = orders.filter(o => o.status === 'pending');
-        const active    = orders.filter(o => o.status === 'processing' || o.status === 'shipped');
-        const delivered = orders.filter(o => o.status === 'delivered' || o.status === 'cancelled');
+        const pending    = orders.filter(o => o.status === 'pending');
+        const preparing  = orders.filter(o => o.status === 'preparing');
+        const inDelivery = orders.filter(o => o.status === 'ready' || o.status === 'processing' || o.status === 'shipped');
+        const delivered  = orders.filter(o => o.status === 'delivered' || o.status === 'cancelled');
 
-        renderColumn('colPending',   'colCountPending',   pending,   0);
-        renderColumn('colActive',    'colCountActive',    active,    100);
-        renderColumn('colDelivered', 'colCountDelivered', delivered, 200);
+        renderColumn('colPending',    'colCountPending',    pending,    0);
+        renderColumn('colPreparing',  'colCountPreparing',  preparing,  50);
+        renderColumn('colActive',     'colCountActive',     inDelivery, 100);
+        renderColumn('colDelivered',  'colCountDelivered',  delivered,  150);
     }
 
     /* ════════════════════════════════════════════════════════
@@ -435,8 +458,52 @@ document.addEventListener('DOMContentLoaded', () => {
         renderKanban();
     });
 
+    window.reassignFromIssue = function() {
+        if (!currentIssueOrderId) return;
+        const orders = getOrders();
+        const idx    = orders.findIndex(o => o.orderId === currentIssueOrderId);
+        if (idx === -1) return;
+
+        orders[idx].assignedTo = null;
+        orders[idx].status     = 'ready';
+        delete orders[idx].issue;
+        saveOrders(orders);
+        closeIssueModal();
+        notify(`🔄 Commande #${currentIssueOrderId.slice(-6)} remise en attente de livraison.`, 'info');
+        renderKanban();
+    };
+
     /* ════════════════════════════════════════════════════════
-       10. MAP VIEW
+       10. WAREHOUSE COORDINATION
+    ════════════════════════════════════════════════════════ */
+    window.sendToWarehouse = function(orderId) {
+        const orders = getOrders();
+        const idx = orders.findIndex(o => o.orderId === orderId);
+        if (idx === -1) return;
+
+        orders[idx].status = 'preparing';
+        orders[idx].sentToWarehouseAt = new Date().toISOString();
+        saveOrders(orders);
+        
+        notify(`📦 Commande #${orderId.slice(-6)} envoyée au magasinier pour préparation.`, 'info');
+        renderKanban();
+    };
+
+    window.markReady = function(orderId) {
+        const orders = getOrders();
+        const idx = orders.findIndex(o => o.orderId === orderId);
+        if (idx === -1) return;
+
+        orders[idx].status = 'ready';
+        orders[idx].markedReadyAt = new Date().toISOString();
+        saveOrders(orders);
+
+        notify(`✨ Commande #${orderId.slice(-6)} marquée comme prête à livrer !`, 'success');
+        renderKanban();
+    };
+
+    /* ════════════════════════════════════════════════════════
+       11. MAP VIEW
     ════════════════════════════════════════════════════════ */
     function renderMapView() {
         const orders  = getOrders();
@@ -600,9 +667,63 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* ════════════════════════════════════════════════════════
-       14. INIT — render all visible panels immediately
+       14. DASHBOARD RENDERING (SUMMARY)
+    ════════════════════════════════════════════════════════ */
+    function renderDashboard() {
+        const orders = getOrders();
+        const drivers = getDrivers();
+        
+        // 1. KPI cards already handled by renderKanban (which calls updateKPIs)
+        
+        // 2. Recent Orders Table
+        const recentTable = document.getElementById('recentOrdersTable');
+        if (recentTable) {
+            const recent = orders.slice(-6).reverse(); // Last 6 orders
+            if (recent.length === 0) {
+                recentTable.innerHTML = `<p style="text-align:center;padding:20px;color:#aaa;" data-i18n="logi-no-recent">Aucune commande récente.</p>`;
+            } else {
+                recentTable.innerHTML = `
+                <table class="data-table" style="width:100%; border-collapse:collapse; margin-top:10px;">
+                    <thead>
+                        <tr style="text-align:left; border-bottom:2px solid #eee; font-size:0.85rem; color:#666;">
+                            <th style="padding:12px;">ID</th>
+                            <th style="padding:12px;" data-i18n="logi-th-client">Client</th>
+                            <th style="padding:12px;" data-i18n="logi-th-status">Statut</th>
+                            <th style="padding:12px;" data-i18n="logi-th-date">Date</th>
+                            <th style="padding:12px;" data-i18n="logi-th-action">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${recent.map(o => `
+                        <tr style="border-bottom:1px solid #f5f5f5; font-size:0.9rem;">
+                            <td style="padding:12px; font-weight:700;">#${o.orderId.slice(-6)}</td>
+                            <td style="padding:12px;">${escHtml(o.userName)}</td>
+                            <td style="padding:12px;"><span class="status-pill pill-${o.status}">${o.status}</span></td>
+                            <td style="padding:12px;">${timeAgo(o.createdAt)}</td>
+                            <td style="padding:12px;"><button class="btn-auto" style="padding:5px 10px;" onclick="location.href='logistics-orders.html?id=${o.orderId}'" data-i18n="logi-btn-detail">Détail</button></td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>`;
+            }
+        }
+
+        // 3. Move Donut & Bar charts to their placeholders
+        const donutOrig = document.querySelector('#panel-stats .stats-card:nth-child(1)');
+        const barOrig   = document.querySelector('#panel-stats .stats-card:nth-child(2)');
+        const donutDest = document.getElementById('donutCardPlaceholder');
+        const barDest   = document.getElementById('barCardPlaceholder');
+
+        if (donutOrig && donutDest) donutDest.appendChild(donutOrig);
+        if (barOrig && barDest) barDest.appendChild(barOrig);
+        
+        if (typeof updateLanguage === 'function') updateLanguage();
+    }
+
+    /* ════════════════════════════════════════════════════════
+       15. INIT
     ════════════════════════════════════════════════════════ */
     renderKanban();
-    renderStats();    // Pre-render stats so the tab isn't blank on first click
+    renderStats();
+    renderDashboard();
 
 });

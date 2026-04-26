@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | NutriScope</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboards.css">
+    <script>
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        const role = (user?.type || localStorage.getItem('role') || 'guest').toLowerCase();
+        if (!user || (role !== 'client' && role !== 'producer')) {
+            window.location.href = 'account.html';
+        }
+    </script>
+    <style>
+        .notif-section {
+            margin-bottom: 40px;
+        }
+        .notif-group-title {
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 10px;
+        }
+        .notif-card {
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+        .notif-card:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-light);
+        }
+        .notif-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .notif-icon.order { background: #e0f2fe; color: #0ea5e9; }
+        .notif-icon.cert { background: #fef3c7; color: #d97706; }
+        .notif-body {
+            flex: 1;
+        }
+        .notif-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .notif-title {
+            font-weight: 700;
+            color: var(--dark);
+        }
+        .notif-time {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        .notif-text {
+            color: var(--text);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .notif-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+        .badge-new { background: var(--primary); color: white; }
+        .empty-notif {
+            text-align: center;
+            padding: 60px 20px;
+            background: #f8fafc;
+            border-radius: var(--radius-md);
+            color: var(--text-light);
+        }
+        .empty-notif i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+        .btn-download-cert {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            padding: 6px 12px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-download-cert:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(82, 99, 21, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <svg class="custom-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="gradGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#a3b18a" />
+                            <stop offset="30%" stop-color="#526315" />
+                            <stop offset="70%" stop-color="#3a4710" />
+                            <stop offset="100%" stop-color="#1a240f" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M 160 170 C 150 150 140 140 120 130 C 80 110 50 140 40 100 C 30 60 60 30 100 25 C 140 20 175 55 170 100 C 165 145 130 175 100 175 C 70 175 40 155 35 120" fill="none" stroke="url(#gradGreen)" stroke-width="8" stroke-linecap="round" />
+                    <g transform="translate(100, 115)">
+                        <text x="-25" y="0" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle">N</text>
+                        <text x="25" y="10" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle" style="text-shadow: -2px 0px 5px rgba(0,0,0,0.3);">S</text>
+                    </g>
+                </svg>
+                <div class="brand-text">
+                    <h1><span class="nutri-text">Nutri</span><span class="scope-text">Scope</span></h1>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <ul id="main-nav-menu"></ul>
+                <div class="nav-separator"></div>
+                <ul id="secondary-nav-menu"></ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <nav class="top-nav">
+                    <ul>
+                        <li><a href="index.html"><i class="fa-solid fa-house"></i> <span data-i18n="nav-home">Accueil</span></a></li>
+                        <li><a href="contact.html"><i class="fa-solid fa-address-book"></i> <span data-i18n="nav-contact">Contact</span></a></li>
+                        <li><a href="faq.html"><i class="fa-solid fa-circle-question"></i> <span data-i18n="nav-faq">FAQ</span></a></li>
+                        <li><a href="cart.html" class="cart-btn"><i class="fa-solid fa-basket-shopping"></i> <span data-i18n="cart-text">Panier</span> <span class="cart-count">0</span></a></li>
+                        <li class="nav-lang-dropdown">
+                            <a href="#"><i class="fa-solid fa-globe"></i> <span data-i18n="nav-lang">Langue</span></a>
+                            <div class="lang-dropdown-content">
+                                <button class="lang-btn" data-lang="fr">Français</button>
+                                <button class="lang-btn" data-lang="en">English</button>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+            </header>
+
+            <section class="notifications-container" style="padding: 40px;">
+                <div class="section-header">
+                    <h2 data-i18n="sidebar-notifications">Notifications</h2>
+                    <p>Restez informé de l'avancement de vos commandes et de vos demandes.</p>
+                </div>
+
+                <div class="notif-section">
+                    <h3 class="notif-group-title"><i class="fa-solid fa-truck-fast"></i> Suivi de livraison à Annaba</h3>
+                    <div id="orders-notif-list">
+                        <!-- Injected by notifications.js -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script src="js/notifications.js"></script>
+</body>
+</html>

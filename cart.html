@@ -109,7 +109,7 @@
                             <div class="lang-dropdown-content">
                                 <button class="lang-btn" data-lang="fr">Français</button>
                                 <button class="lang-btn" data-lang="en">English</button>
-                                <button class="lang-btn" data-lang="ar">العربية</button>
+
                             </div>
                         </li>
                     </ul>
@@ -168,7 +168,11 @@
                         </div>
                         <div class="checkout-form-group">
                             <label data-i18n="label-phone">Numéro de téléphone</label>
-                            <input type="tel" id="orderPhone" placeholder="05XX XX XX XX" required>
+                            <input type="tel" id="orderPhone" placeholder="05XX XX XX XX" 
+                                maxlength="10" 
+                                pattern="^(05|06|07)[0-9]{8}$"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '');" 
+                                required title="Le numéro doit commencer par 05, 06 ou 07 et avoir 10 chiffres">
                         </div>
                     </div>
 
@@ -179,9 +183,8 @@
 
                     <div class="checkout-form-group">
                         <label data-i18n="label-wilaya">Wilaya</label>
-                        <select id="orderWilaya" required>
-                            <option value="" data-i18n="label-wilaya-select">Sélectionnez la wilaya</option>
-                            <!-- Dynamic wilayas will be injected here -->
+                        <select id="orderWilaya" required disabled>
+                            <option value="23 - Annaba">23 - Annaba</option>
                         </select>
                         <div id="wilayaShippingInfo" style="margin-top: 8px; font-size: 0.9rem; color: #526315; font-weight: 600; display: none;">
                             <i class="fa-solid fa-truck-fast"></i> <span data-i18n="shipping-price-info">Frais de livraison pour cette wilaya :</span> <span id="formShippingPrice">0</span> DZD
@@ -191,25 +194,11 @@
                     <h4 style="margin-top: 30px; margin-bottom: 10px; font-size: 1.2rem; color: var(--dark);"
                         data-i18n="checkout-payment-method">Méthode de paiement</h4>
                     <div class="payment-methods">
-                        <div class="payment-method-card selected" onclick="selectPaymentMethod('cod', this)">
+                        <div class="payment-method-card selected" style="cursor: default;">
                             <i class="fa-solid fa-truck-fast"></i>
                             <h5 data-i18n="pay-cod-title">Paiement à la livraison</h5>
-                            <p data-i18n="pay-cod-desc">Payez en espèces à réception</p>
+                            <p data-i18n="pay-cod-desc">Payez en espèces à réception de votre colis à Annaba.</p>
                         </div>
-                        <div class="payment-method-card" onclick="selectPaymentMethod('ccp', this)">
-                            <i class="fa-solid fa-money-check"></i>
-                            <h5 data-i18n="pay-ccp-title">Virement CCP / BaridiMob</h5>
-                            <p data-i18n="pay-ccp-desc">Virement postal sécurisé</p>
-                        </div>
-                    </div>
-
-                    <div class="ccp-details" id="ccpDetails">
-                        <p><strong>CCP:</strong> 12345678 Clé 99</p>
-                        <p><strong>Nom:</strong> NutriScope SARL</p>
-                        <p><strong>RIP:</strong> 00799999000012345678</p>
-                        <p style="margin-top:10px; font-size: 0.9em; color: var(--text-light);"
-                            data-i18n="ccp-instructions">Veuillez effectuer le virement puis envoyer le reçu via
-                            WhatsApp à notre numéro de contact.</p>
                     </div>
 
                     <button class="confirm-order-btn" onclick="confirmOrder()" data-i18n="btn-confirm-order">Confirmer

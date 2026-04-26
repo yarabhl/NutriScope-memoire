@@ -101,7 +101,7 @@
                             <div class="lang-dropdown-content">
                                 <button class="lang-btn" data-lang="fr">Français</button>
                                 <button class="lang-btn" data-lang="en">English</button>
-                                <button class="lang-btn" data-lang="ar">العربية</button>
+
                             </div>
                         </li>
                     </ul>
@@ -150,6 +150,12 @@
                                 <p data-i18n="role-warehouse-desc">Pour gérer les stocks et l'entreposage des produits.</p>
                                 <span class="role-btn" data-i18n="role-btn-common">Accéder</span>
                             </div>
+                            <div class="role-card" onclick="selectRole('agent')">
+                                <i class="fa-solid fa-cash-register role-icon"></i>
+                                <h3 data-i18n="role-agent-title">Agent de Paiement</h3>
+                                <p data-i18n="role-agent-desc">Pour gérer les encaissements et la redistribution des gains.</p>
+                                <span class="role-btn" data-i18n="role-btn-common">Accéder</span>
+                            </div>
                         </div>
                     </div>
 
@@ -186,7 +192,7 @@
                                 </div>
                                 
                                 <div class="autocomplete-container">
-                                    <input type="text" id="clientWilayaInput" placeholder="Localisation (Wilaya)" data-i18n="location-placeholder" required autocomplete="off">
+                                    <input type="text" id="clientWilayaInput" value="23 - Annaba" placeholder="Localisation (Wilaya)" data-i18n="location-placeholder" required autocomplete="off" readonly>
                                     <div id="clientWilayaList" class="autocomplete-items"></div>
                                     <div class="field-error" id="clientWilayaInput-error"></div>
                                 </div>
@@ -256,7 +262,7 @@
                                 </div>
                                 <div class="form-group">
                                     <div class="autocomplete-container">
-                                        <input type="text" id="producerWilayaInput" placeholder="Localisation" data-i18n="location-placeholder" required autocomplete="off">
+                                        <input type="text" id="producerWilayaInput" value="23 - Annaba" placeholder="Localisation" data-i18n="location-placeholder" required autocomplete="off" readonly>
                                         <div id="producerWilayaList" class="autocomplete-items"></div>
                                         <div class="field-error" id="producerWilayaInput-error"></div>
                                     </div>
@@ -314,7 +320,7 @@
                                     <input type="password" id="regDeliveryConfirmPass" placeholder="Confirmer" data-i18n="confirm-password-placeholder" required>
                                 </div>
                                 <div class="autocomplete-container">
-                                    <input type="text" id="deliveryWilayaInput" placeholder="Zone d'activité (Wilaya)" data-i18n="location-placeholder" required autocomplete="off">
+                                    <input type="text" id="deliveryWilayaInput" value="23 - Annaba" placeholder="Zone d'activité (Wilaya)" data-i18n="location-placeholder" required autocomplete="off" readonly>
                                     <div id="deliveryWilayaList" class="autocomplete-items"></div>
                                 </div>
                                 <div id="deliveryPassError" class="error-msg" style="display: none;" data-i18n="password-error">Les mots de passe ne correspondent pas !</div>
@@ -414,6 +420,42 @@
                         </div>
                     </div>
 
+                    <!-- Agent Section -->
+                    <div id="agentSection" style="display:none">
+                        <div id="agentRegisterForm" style="display:none">
+                            <form class="account-form" id="regAgentForm">
+                                <input type="text" id="regAgentName" placeholder="Nom complet" data-i18n="name-placeholder" required minlength="3">
+                                <div class="field-error" id="regAgentName-error"></div>
+                                <input type="email" id="regAgentEmail" placeholder="Email" data-i18n="email-placeholder" required>
+                                <div class="field-error" id="regAgentEmail-error"></div>
+                                <div class="password-wrapper">
+                                    <input type="password" id="regAgentPass" placeholder="Mot de passe" data-i18n="password-placeholder" required>
+                                    <i class="fa-regular fa-eye-slash toggle-pass" onclick="togglePassword('regAgentPass', this)"></i>
+                                </div>
+                                <div class="field-error" id="regAgentPass-error"></div>
+                                <div class="password-wrapper">
+                                    <input type="password" id="regAgentConfirmPass" placeholder="Confirmer" data-i18n="confirm-password-placeholder" required>
+                                    <i class="fa-regular fa-eye-slash toggle-pass" onclick="togglePassword('regAgentConfirmPass', this)"></i>
+                                </div>
+                                <div class="field-error" id="regAgentConfirmPass-error"></div>
+                                <input type="text" id="agentWilayaInput" value="23 - Annaba" readonly hidden>
+                                <button type="submit" data-i18n="btn-register">Créer un compte</button>
+                            </form>
+                            <p class="switch-form" onclick="toggleForm('agentLogin')" data-i18n="switch-login">Déjà un compte ? Se connecter</p>
+                        </div>
+                        <div id="agentLoginForm">
+                            <form class="account-form" onsubmit="handleLogin(event, 'agent')">
+                                <input type="email" placeholder="Email" data-i18n="email-placeholder" required>
+                                <div class="password-wrapper">
+                                    <input type="password" id="agentLogPass" placeholder="Mot de passe" data-i18n="password-placeholder" required>
+                                    <i class="fa-regular fa-eye-slash toggle-pass" onclick="togglePassword('agentLogPass', this)"></i>
+                                </div>
+                                <button type="submit" data-i18n="btn-login">Se connecter</button>
+                            </form>
+                            <p class="switch-form" onclick="toggleForm('agentRegister')" data-i18n="switch-register-agent">Compte Agent</p>
+                        </div>
+                    </div>
+
                     <!-- Dashboards (Initially Hidden) -->
                     <div id="clientDashboard" style="display: none;">
                         <!-- Client Dashboard UI -->
@@ -471,7 +513,7 @@
                                 <div class="form-group">
                                     <label>Localisation</label>
                                     <div class="autocomplete-container">
-                                        <input type="text" id="settWilayaInput" placeholder="Wilaya" autocomplete="off">
+                                        <input type="text" id="settWilayaInput" value="23 - Annaba" placeholder="Wilaya" autocomplete="off" readonly>
                                         <div id="settWilayaList" class="autocomplete-items"></div>
                                         <div class="field-error" id="settWilayaInput-error"></div>
                                     </div>

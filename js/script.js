@@ -28,6 +28,7 @@ const translations = {
         "sidebar-tracking": " Suivi de livraison",
         "sidebar-products": " Mes produits",
         "sidebar-sales": " Mes ventes",
+        "sidebar-notifications": "Notifications",
         "sidebar-deliveries": " Livraisons",
         "sidebar-add": " Mettre en vente",
         "hero-title": "Les Trésors de la Nature & du Terroir",
@@ -111,8 +112,82 @@ const translations = {
         "role-logistics-title": "Logistique",
         "role-logistics-desc": "Pour gérer les flux et coordonner les expéditions.",
         "role-warehouse-title": "Magasinier",
-        "role-warehouse-desc": "Pour gérer les stocks et l'entreposage des produits.",
+        "role-warehouse-desc": "Pour gérer le stock et le stockage des produits.",
+        "role-agent-title": "Agent de Paiement",
+        "role-agent-desc": "Pour gérer les encaissements et la redistribution des gains.",
         "role-btn-common": "Accéder",
+        "sidebar-wh-orders": "Préparer Commandes",
+        "wh-orders-title": "Préparer les Commandes",
+        "wh-orders-desc": "Commandes envoyées par la logistique — Annaba",
+        "wh-todo": "À préparer",
+        "wh-doing": "En préparation",
+        "wh-done": "Prêtes",
+        "sidebar-logistics-dash": "Dashboard",
+        "sidebar-logistics-ord": "Commandes",
+        "sidebar-logistics-del": "Livraisons",
+        "sidebar-logistics-dri": "Livreurs",
+        "logi-dash-title": "Centre de Commandement Logistique",
+        "logi-dash-desc": "Suivi global, statistiques et coordination des flux en temps réel sur Annaba.",
+        "logi-ord-title": "Gestion des Commandes",
+        "logi-ord-desc": "Validation des paniers, vérification des stocks et suivi des préparations.",
+        "logi-del-title": "Suivi des Livraisons",
+        "logi-del-desc": "Annaba — Suivi en temps réel des tournées et des livreurs actifs.",
+        "logi-dri-title": "Gestion des Livreurs",
+        "logi-dri-desc": "Affectation des livreurs, disponibilité et suivi sur le terrain.",
+        "logi-total-orders": "Total commandes",
+        "logi-pending": "En attente",
+        "logi-active": "En cours",
+        "logi-delivered": "Livrées",
+        "logi-tab-dash": "Résumé Global",
+        "logi-tab-map": "Carte Rapide",
+        "logi-recent-orders": "Commandes Récentes",
+        "logi-success-rate": "Taux de réussite",
+        "logi-issues": "Problèmes",
+        "logi-driver-load": "Charge des Livreurs",
+        "logi-th-client": "Client",
+        "logi-th-status": "Statut",
+        "logi-th-date": "Date",
+        "logi-th-action": "Action",
+        "logi-btn-detail": "Détail",
+        "logi-no-recent": "Aucune commande récente.",
+        "logi-no-active": "Aucune livraison active",
+        "logi-active-deliveries": "livraison(s) active(s)",
+        "logi-recent-activity": "Activité Récente",
+        "logi-no-activity": "Aucune activité aujourd'hui.",
+        "logi-loading": "Chargement...",
+        "pipe-confirmed": "Confirmée",
+        "pipe-stock": "Vérif. Stock",
+        "pipe-prep": "Préparation",
+        "pipe-ready": "Prête",
+        "pipe-delivery": "En livraison",
+        "pipe-delivered": "Livrée",
+        "filter-status": "Statut",
+        "filter-all-steps": "Toutes les étapes",
+        "opt-pending": "🟡 Confirmées",
+        "opt-preparing": "🏭 En préparation",
+        "opt-ready": "📦 Prêtes",
+        "opt-processing": "🚚 En livraison",
+        "opt-delivered": "✅ Livrées",
+        "filter-search": "Recherche",
+        "search-client-id": "Client ou ID...",
+        "active-orders": "Commandes actives",
+        "btn-refresh": "Actualiser",
+        "th-ref": "Réf.",
+        "th-articles": "Articles",
+        "th-stock": "Stock",
+        "th-stock": "Stock",
+        "th-actions": "Actions",
+        "logi-stat-preparing": "→ Magasinier",
+        "logi-stat-packing": "Chez Magasinier",
+        "logi-stat-ready": "Prête ✓",
+        "logi-btn-send": "Envoyer au Magasinier",
+        "logi-wait-mag": "En attente du magasinier…",
+        "logi-prep-prog": "Préparation en cours…",
+        "logi-btn-assign": "Assigner Livreur",
+        "logi-stock-empty": "Stock vide",
+        "logi-stock-low": "Alerte : stock faible sur certains articles",
+        "logi-items": "article(s)",
+        "logi-no-orders": "Aucune commande trouvée.",
         "name-placeholder": "Nom complet",
         "email-placeholder": "Email",
         "password-placeholder": "Mot de passe",
@@ -127,12 +202,38 @@ const translations = {
         "switch-register-delivery": "Devenir livreur",
         "switch-register-logistics": "Compte Logistique",
         "switch-register-warehouse": "Compte Magasinier",
+        "switch-register-agent": "Compte Agent de Paiement",
+        "sidebar-agent-dash": "Tableau de Bord Agent",
+        "sidebar-agent-pay": "Collecte",
+        "sidebar-agent-dist": "Répartition",
+        "sidebar-agent-hist": "Historique",
+        "agent-dash-title": "Tableau de Bord Agent",
+        "agent-dash-desc": "Suivi des collectes et coordination des paiements.",
+        "agent-stat-received": "Reçu aujourd'hui",
+        "agent-stat-paid": "Commandes payées",
+        "agent-stat-pending": "Paiements en attente",
+        "agent-th-amount": "Montant",
+        "agent-btn-confirm": "Confirmer Réception",
+        "agent-btn-validate": "Valider Répartition",
+        "agent-actor": "Acteur",
+        "agent-producer": "Producteur",
+        "agent-driver": "Chauffeur",
+        "agent-logistics": "Logistique",
+        "agent-no-payments": "Aucun paiement à collecter.",
+        "agent-no-history": "Aucune transaction enregistrée.",
+        "agent-success-confirm": "Paiement confirmé !",
+        "agent-success-dist": "Répartition validée !",
+        "agent-collect-title": "Paiements à Collecter",
+        "agent-collect-desc": "Enregistrez les paiements reçus par les chauffeurs.",
+        "agent-dist-title": "Répartition des Gains",
+        "agent-dist-desc": "Validez la distribution de l'argent à tous les acteurs.",
+        "agent-hist-title": "Historique des Transactions",
+        "agent-hist-desc": "Toutes les opérations financières passées.",
         "email-pro-placeholder": "Email professionnel",
         "photo-label": "Ajouter une photo",
         "producer-name-placeholder": "Nom de l'exploitation",
         "phone-placeholder": "Téléphone",
         "password-error": "Les mots de passe ne correspondent pas !",
-        "sidebar-orders": "Mes commandes",
         "sales-subtitle": "Suivez vos performances et gérez vos ventes.",
         "placeholder-product-name": "Ex: Nom de votre produit local",
         "placeholder-qty": "Ex: 50Kg ou litre",
@@ -165,6 +266,7 @@ const translations = {
         "sidebar-tracking": " Tracking",
         "sidebar-products": " My Products",
         "sidebar-sales": " My Sales",
+        "sidebar-notifications": "Notifications",
         "sidebar-deliveries": " Deliveries",
         "sidebar-add": " Sell a Product",
         "hero-title": "Nature's Finest Treasures",
@@ -247,8 +349,10 @@ const translations = {
         "role-delivery-desc": "To ensure transport and delivery of products.",
         "role-logistics-title": "Logistics",
         "role-logistics-desc": "To manage flows and coordinate shipments.",
-        "role-warehouse-title": "Warehouse",
-        "role-warehouse-desc": "To manage stock and product storage.",
+        "role-warehouse-title": "Warehouse Manager",
+        "role-warehouse-desc": "To manage stocks and product storage.",
+        "role-agent-title": "Payment Agent",
+        "role-agent-desc": "To manage collections and earnings redistribution.",
         "role-btn-common": "Access",
         "name-placeholder": "Full name",
         "email-placeholder": "Email",
@@ -277,143 +381,106 @@ const translations = {
         "placeholder-desc": "Tell us how this product is made, its origin and benefits...",
         "btn-preview": "Preview",
         "btn-cancel": "Cancel",
-        "btn-publish": "Add Product"
-    },
-    ar: {
-        "search-placeholder": "ابحث عن منتجات صحية، عسل، زيتون...",
-        "cart-text": " السلة ",
-        "login-text": " فضاء الزبائن",
-        "nav-home": "الرئيسية",
-        "nav-contact": "اتصل بنا",
-        "nav-faq": "الأسئلة الشائعة",
-        "nav-blog": "المدونة",
-        "nav-lang": "اللغة",
-        "shop-title": "متجر نوتري سكوب الأصلي",
-        "shop-subtitle": "مصدر مباشر من المنتجين المحليين، تقاليد وجودة مضمونة.",
-        "filter-all": "كل المنتجات",
-        "currency": "دج",
-        "add-to-cart": "أضف إلى السلة",
-        "return": "رجوع",
-        "nav-account": "حسابي",
-        "sidebar-store": " المتجر",
-        "sidebar-cart": " السلة",
-        "sidebar-orders": " طلباتي",
-        "sidebar-tracking": " تتبع الشحنة",
-        "sidebar-products": " منتجاتي",
-        "sidebar-sales": " مبيعاتي",
-        "sidebar-deliveries": " التوصيلات",
-        "sidebar-add": " عرض للبيع",
-        "hero-title": "كنوز الطبيعة والأرض",
-        "hero-p": "استكشف مجموعتنا الكاملة من المنتجات الأصيلة: عسل نقي، زيت زيتون استثنائي، تمور لذيذة وغير ذلك الكثير، مباشرة من منتجينا.",
-        "btn-shop": "ابدأ التسوق ",
-        "section-recommended": "منتجات مختارة",
-        "view-all": "عرض الكل",
-        "cat-nutrition": "تغذية طبيعية",
-        "cat-agri": "منتجات تقليدية",
-        "tagline-text": "الطبيعة والتغذية في التركيز",
-        "in-stock": "متوفر",
-        "faq-title": "الأسئلة الشائعة",
-        "faq-subtitle": "كل ما تحتاج معرفته عن منتجاتنا وخدماتنا.",
-        "q1": "كيف تضمنون جودة المنتجات؟",
-        "a1": "يتم اختيار جميع منتجينا بدقة. نقوم بزيارات ميدانية منتظمة ونتحقق من شهادات المنشأ لكل حصة من الزيت والعسل.",
-        "q2": "ما هي مواعيد التوصيل؟",
-        "a2": "بشكل عام، يستغرق التوصيل ما بين 2 إلى 5 أيام عمل حسب موقعك في الجزائر. يمكنك تتبع طردك في الوقت الفعلي عبر تبويب \"التتبع\".",
-        "q3": "هل يمكنني إرجاع منتج مفتوح؟",
-        "a3": "لأسباب تتعلق بالنظافة والسلامة الغذائية، لا يمكننا قبول إرجاع المنتجات الغذائية التي تم كسر ختم الأمان الخاص بها، إلا في حالة وجود عيب مثبت في المنتج.",
-        "logout-text": "تسجيل الخروج",
-        "q4": "كيف أصبح منتجاً على نوتري سكوب؟",
-        "a4": "يكفي التسجيل باختيار حساب \"منتج\". سيقوم فريقنا بمراجعة ملفك ومنتجاتك خلال 48 ساعة لتفعيل متجرك.",
-        "p-total-products": "إجمالي المنتجات",
-        "search-myproducts": "ابحث عن منتج...",
-        "th-product": "المنتج",
-        "th-category": "الفئة",
-        "th-price": "السعر",
-        "th-stock": "المخزون",
-        "th-date": "تاريخ الإضافة",
-        "th-actions": "الإجراءات",
-        "add-product-title": "عرض منتج للبيع",
-        "add-product-desc": "يرجى ملء المعلومات أدناه.",
-        "sales-total": "إجمالي المبيعات",
-        "sales-products": "المنتجات المباعة",
-        "sales-pending": "طلبات قيد الانتظار",
-        "sales-recent": "المبيعات الأخيرة",
-        "loading-stats": "جاري تحميل إحصائياتك...",
-        "sidebar-dashboard": "لوحة القيادة",
-        "track-page-title": "تتبع شحنتك",
-        "track-page-desc": "أدخل رقم طلبك لمعرفة حالة التسليم.",
-        "track-input-placeholder": "مثال: NS-12345678",
-        "btn-track": "تتبع",
-        "track-error-msg": "رقم الطلب غير موجود. يرجى التحقق والمحاولة مجدداً.",
-        "track-order-label": "الطلب",
-        "track-status-transit": "جاري الشحن",
-        "step-confirmed-title": "مؤكد",
-        "step-confirmed-desc": "تم قبول الطلب",
-        "step-prep-title": "التحضير",
-        "step-prep-desc": "جاري التغليف",
-        "step-transit-title": "مشحون",
-        "step-transit-desc": "في طريقه إليك",
-        "step-delivered-title": "تم التسليم",
-        "step-delivered-desc": "تم استلام الطرد",
-        "track-updates-title": "آخر التحديثات:",
-        "track-update-1": "غادر الطرد مركز التوزيع في الجزائر.",
-        "track-update-2": "تم تحضير الطلب وتغليفه بعناية.",
-        "track-update-3": "تم تسجيل الطلب وتأكيده.",
-        "orders-subtitle": "اعثر هنا على حالة مشترياتك وسجلك.",
-        "loading-orders": "جاري تحميل طلباتك...",
-        "add-product-form-title": "عرض منتج للبيع",
-        "add-product-form-desc": "شارك جودة منتجاتك مع عملائنا.",
-        "form-section-general": "معلومات عامة",
-        "label-product-name": "اسم المنتج",
-        "label-price": "السعر (دج)",
-        "label-category": "الفئة",
-        "label-qty": "الكمية المتاحة",
-        "label-essential": "معلومة أساسية",
-        "form-section-story": "قصة المنتج",
-        "label-desc": "الوصف والتقليد",
-        "form-section-cert": "الشهادة والتحليل",
-        "label-cert": "شهادة الأصالة (اختياري)",
-        "form-section-photos": "صور المنتج",
-        "account-title": "حسابي",
-        "select-role-text": "اختر نوع حسابك للمتابعة:",
-        "role-client-title": "زبون",
-        "role-client-desc": "لشراء المنتجات الطبيعية وتتبع طلباتك.",
-        "role-producer-title": "منتج",
-        "role-producer-desc": "لزراعة وتحويل وعرض منتجاتك المحلية.",
-        "role-delivery-title": "موصّل",
-        "role-delivery-desc": "لضمان نقل وتسليم المنتجات.",
-        "role-logistics-title": "لوجستيك",
-        "role-logistics-desc": "لإدارة التدفقات وتنسيق الشحنات.",
-        "role-warehouse-title": "مخزني",
-        "role-warehouse-desc": "لإدارة المخزون وتخزين المنتجات.",
-        "role-btn-common": "الدخول",
-        "name-placeholder": "الاسم الكامل",
-        "email-placeholder": "البريد الإلكتروني",
-        "password-placeholder": "كلمة المرور",
-        "confirm-password-placeholder": "تأكيد",
-        "location-placeholder": "الولاية",
-        "btn-register": "إنشاء حساب",
-        "switch-login": "لديك حساب بالفعل؟ تسجيل الدخول",
-        "switch-register": "إنشاء حساب جديد",
-        "btn-login": "تسجيل الدخول",
-        "forgot-password": "نسيت كلمة المرور؟",
-        "switch-register-producer": "كن منتجًا",
-        "switch-register-delivery": "كن سائق توصيل",
-        "switch-register-logistics": "حساب لوجستيك",
-        "switch-register-warehouse": "حساب مخزني",
-        "email-pro-placeholder": "بريد إلكتروني مهني",
-        "photo-label": "إضافة صورة",
-        "producer-name-placeholder": "اسم المزرعة",
-        "phone-placeholder": "الهاتف",
-        "password-error": "كلمتا المرور غير متطابقتين!",
-        "sidebar-orders": "طلباتي",
-        "sales-subtitle": "تتبع أداءك وأدر مبيعاتك.",
-        "placeholder-product-name": "مثال: اسم منتجك المحلي",
-        "placeholder-qty": "مثال: 50كغ أو لتر",
-        "placeholder-essential": "مثال: خاصية تقنية (النقاء، المصدر...)",
-        "placeholder-desc": "احك كيف يُصنع هذا المنتج، أصله وفوائده...",
-        "btn-preview": "معاينة",
-        "btn-cancel": "إلغاء",
-        "btn-publish": "إضافة المنتج"
+        "btn-publish": "Add Product",
+        "sidebar-wh-orders": "Prepare Orders",
+        "wh-orders-title": "Prepare Orders",
+        "wh-orders-desc": "Orders sent by logistics — Annaba",
+        "wh-todo": "To Prepare",
+        "wh-doing": "Preparing",
+        "wh-done": "Ready",
+        "sidebar-logistics-dash": "Dashboard",
+        "sidebar-logistics-ord": "Orders",
+        "sidebar-logistics-del": "Deliveries",
+        "sidebar-logistics-dri": "Drivers",
+        "logi-dash-title": "Logistics Command Center",
+        "logi-dash-desc": "Global tracking, statistics, and real-time flow coordination in Annaba.",
+        "logi-ord-title": "Order Management",
+        "logi-ord-desc": "Cart validation, stock verification, and preparation tracking.",
+        "logi-del-title": "Delivery Tracking",
+        "logi-del-desc": "Annaba — Real-time tracking of routes and active drivers.",
+        "logi-dri-title": "Driver Management",
+        "logi-dri-desc": "Driver assignment, availability, and field tracking.",
+        "logi-total-orders": "Total Orders",
+        "logi-pending": "Pending",
+        "logi-active": "Active",
+        "logi-delivered": "Delivered",
+        "logi-tab-dash": "Global Summary",
+        "logi-tab-map": "Quick Map",
+        "logi-recent-orders": "Recent Orders",
+        "logi-success-rate": "Success Rate",
+        "logi-issues": "Issues",
+        "logi-driver-load": "Driver Load",
+        "logi-th-client": "Customer",
+        "logi-th-status": "Status",
+        "logi-th-date": "Date",
+        "logi-th-action": "Action",
+        "logi-btn-detail": "Details",
+        "logi-no-recent": "No recent orders.",
+        "logi-no-active": "No active deliveries",
+        "logi-active-deliveries": "active delivery(ies)",
+        "logi-recent-activity": "Recent Activity",
+        "logi-no-activity": "No activity today.",
+        "logi-loading": "Loading...",
+        "pipe-confirmed": "Confirmed",
+        "pipe-stock": "Stock Check",
+        "pipe-prep": "Preparation",
+        "pipe-ready": "Ready",
+        "pipe-delivery": "In Delivery",
+        "pipe-delivered": "Delivered",
+        "filter-status": "Status",
+        "filter-all-steps": "All steps",
+        "opt-pending": "🟡 Confirmed",
+        "opt-preparing": "🏭 Preparing",
+        "opt-ready": "📦 Ready",
+        "opt-processing": "🚚 In Delivery",
+        "opt-delivered": "✅ Delivered",
+        "filter-search": "Search",
+        "search-client-id": "Client or ID...",
+        "active-orders": "Active orders",
+        "btn-refresh": "Refresh",
+        "th-ref": "Ref.",
+        "th-articles": "Items",
+        "th-stock": "Stock",
+        "th-stock": "Stock",
+        "th-actions": "Actions",
+        "logi-stat-preparing": "→ Warehouse",
+        "logi-stat-packing": "At Warehouse",
+        "logi-stat-ready": "Ready ✓",
+        "logi-btn-send": "Send to Warehouse",
+        "logi-wait-mag": "Waiting for warehouse…",
+        "logi-prep-prog": "Preparation in progress…",
+        "logi-btn-assign": "Assign Driver",
+        "logi-stock-empty": "Out of stock",
+        "logi-stock-low": "Warning: low stock on some items",
+        "logi-items": "item(s)",
+        "logi-no-orders": "No orders found.",
+        "switch-register-agent": "Payment Agent Account",
+        "sidebar-agent-dash": "Agent Dashboard",
+        "sidebar-agent-pay": "Collection",
+        "sidebar-agent-dist": "Distribution",
+        "sidebar-agent-hist": "History",
+        "agent-dash-title": "Agent Dashboard",
+        "agent-dash-desc": "Track collections and payment coordination.",
+        "agent-stat-received": "Received today",
+        "agent-stat-paid": "Paid orders",
+        "agent-stat-pending": "Pending payments",
+        "agent-th-amount": "Amount",
+        "agent-btn-confirm": "Confirm Receipt",
+        "agent-btn-validate": "Validate Distribution",
+        "agent-actor": "Actor",
+        "agent-producer": "Producer",
+        "agent-driver": "Driver",
+        "agent-logistics": "Logistics",
+        "agent-no-payments": "No payments to collect.",
+        "agent-no-history": "No transactions recorded.",
+        "agent-success-confirm": "Payment confirmed!",
+        "agent-success-dist": "Distribution validated!",
+        "agent-collect-title": "Payments to Collect",
+        "agent-collect-desc": "Record payments received by drivers.",
+        "agent-dist-title": "Gain Distribution",
+        "agent-dist-desc": "Validate money distribution to all actors.",
+        "agent-hist-title": "Transaction History",
+        "agent-hist-desc": "All past financial operations."
     }
 };
 
@@ -425,13 +492,8 @@ function updateLanguage(lang) {
     if (!lang) lang = localStorage.getItem('preferred-lang') || 'fr';
     if (!translations[lang]) lang = 'fr';
 
-    if (lang === 'ar') {
-        document.documentElement.setAttribute('dir', 'rtl');
-        document.documentElement.lang = 'ar';
-    } else {
-        document.documentElement.setAttribute('dir', 'ltr');
-        document.documentElement.lang = lang;
-    }
+    document.documentElement.setAttribute('dir', 'ltr');
+    document.documentElement.lang = lang;
 
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
@@ -466,114 +528,136 @@ function updateLanguage(lang) {
 }
 
 /**
- * Render dynamic sidebar based on user role
- * Ensures consistency across all pages.
+ * Render dynamic sidebar - Now fixed and identical across all pages/roles.
+ * Ensures 'Mon Compte' and 'Notifications' never disappear.
  */
 function renderRoleBasedNavigation() {
-    console.log("NutriScope: Rendering sidebar...");
+    console.log("NutriScope: Rendering global sidebar...");
     const sidebarUl = document.getElementById('main-nav-menu');
+    const secondaryUl = document.getElementById('secondary-nav-menu');
+    const separatorDiv = document.querySelector('.nav-separator');
+
     if (!sidebarUl) {
-        console.warn("NutriScope: Sidebar container 'main-nav-menu' not found.");
+        console.warn("NutriScope: Main sidebar container not found.");
         return; 
     }
 
-    // Force clear for reliable re-rendering
-    sidebarUl.innerHTML = '';
-
-    const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
-    // Check multiple fallback sources for role detection
-    const externalRole = localStorage.getItem('role');
-    const userRoleKey = localStorage.getItem('userRole');
-    const userTypeKey = localStorage.getItem('userType');
-    
-    const role = (user?.type || userRoleKey || userTypeKey || externalRole || 'guest').toLowerCase();
-    
-    console.log("NutriScope: Detected Role ->", role);
-
-    const lang = localStorage.getItem('preferred-lang') || 'fr';
     const currentPath = window.location.pathname.split('/').pop() || 'index.html';
 
-    // Block 1: Main Dynamic Navigation
-    let primaryItems = [
+    const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+    const role = (user?.type || localStorage.getItem('role') || 'guest').toLowerCase();
+
+    // Fixed order - Base items for everyone
+    const menuStructure = [
         { href: 'index.html', icon: 'fa-house', label: 'nav-home', fallback: 'Accueil' },
         { href: 'shop.html', icon: 'fa-store', label: 'sidebar-store', fallback: 'Boutique' }
     ];
 
-    if (role && role !== 'guest') {
-        if (role === 'client') {
-            primaryItems.push(
-                { href: 'cart.html', icon: 'fa-basket-shopping', label: 'sidebar-cart', fallback: 'Panier' },
-                { href: 'orders.html', icon: 'fa-box-archive', label: 'sidebar-orders', fallback: 'Mes commandes' },
-                { href: 'tracking.html', icon: 'fa-truck-fast', label: 'sidebar-tracking', fallback: 'Suivi' }
-            );
-        } else if (role === 'producer') {
-            primaryItems.push(
-                { href: 'add-product.html', icon: 'fa-circle-plus', label: 'sidebar-add', fallback: 'Ajouter Produit' },
-                { href: 'my-products.html', icon: 'fa-boxes-stacked', label: 'sidebar-products', fallback: 'Mes produits' },
-                { href: 'sales.html', icon: 'fa-money-bill-trend-up', label: 'sidebar-sales', fallback: 'Mes ventes' }
-            );
-        } else if (role === 'delivery') {
-            primaryItems.push(
-                { href: 'deliveries.html', icon: 'fa-dolly', label: 'sidebar-deliveries', fallback: 'Livraisons' }
-            );
-        } else if (role === 'logistics') {
-            primaryItems.push(
-                { href: 'logistics.html', icon: 'fa-network-wired', label: 'sidebar-logistics', fallback: 'Centre Logistique' }
-            );
-        }
+    // Driver Items - MOVE TO TOP
+    if (role === 'delivery') {
+        menuStructure.push(
+            { href: 'deliveries.html?tab=available', icon: 'fa-inbox', label: 'sidebar-deliveries-available', fallback: 'Livraisons dispo' },
+            { href: 'deliveries.html?tab=active', icon: 'fa-truck-fast', label: 'sidebar-deliveries-active', fallback: 'Livraisons en cours' }
+        );
     }
 
-    // Block 2: Account (Fixed)
-    const secondaryItems = [
-        { href: 'account.html', icon: 'fa-user-circle', label: 'nav-account', fallback: 'Mon Compte', class: 'login-btn' }
-    ];
+    // Add tracking and orders only for logged-in clients
+    if (role === 'client') {
+        menuStructure.push(
+            { href: 'orders.html', icon: 'fa-box-archive', label: 'sidebar-orders', fallback: 'Mes commandes' },
+            { href: 'tracking.html', icon: 'fa-truck-fast', label: 'sidebar-tracking', fallback: 'Suivi livraison' }
+        );
+    }
 
-    // Build Block 1
-    if (sidebarUl) {
-        sidebarUl.innerHTML = '';
-        primaryItems.forEach(item => {
-            const isActive = currentPath === item.href;
+    // Producer Items
+    if (role === 'producer') {
+        menuStructure.push(
+            { href: 'my-products.html', icon: 'fa-boxes-stacked', label: 'sidebar-products', fallback: 'Mes Produits' },
+            { href: 'add-product.html', icon: 'fa-plus-circle', label: 'sidebar-add-product', fallback: 'Mettre en vente' },
+            { href: 'sales.html', icon: 'fa-chart-line', label: 'sidebar-sales', fallback: 'Mes Ventes' }
+        );
+    }
+
+    // Logistics Items
+    if (role === 'logistics') {
+        menuStructure.push(
+            { href: 'logistics.html',          icon: 'fa-chart-line',         label: 'sidebar-logistics-dash',  fallback: 'Dashboard' },
+            { href: 'logistics-orders.html',   icon: 'fa-clipboard-list',      label: 'sidebar-logistics-ord',   fallback: 'Commandes' },
+            { href: 'logistics-delivery.html', icon: 'fa-map-location-dot',   label: 'sidebar-logistics-del',   fallback: 'Livraisons' },
+            { href: 'logistics-drivers.html',  icon: 'fa-users-gear',         label: 'sidebar-logistics-dri',   fallback: 'Livreurs' },
+            { href: 'warehouse.html',          icon: 'fa-warehouse',          label: 'sidebar-warehouse',       fallback: 'Gestion Stock' }
+        );
+    }
+
+    // Warehouse Items
+    if (role === 'warehouse') {
+        menuStructure.push(
+            { href: 'warehouse-orders.html', icon: 'fa-boxes-stacked', label: 'sidebar-wh-orders', fallback: 'Préparer Commandes' }
+        );
+    }
+
+    // Agent Items
+    if (role === 'agent') {
+        menuStructure.push(
+            { href: 'agent-dashboard.html', icon: 'fa-chart-pie', label: 'sidebar-agent-dash', fallback: 'Dashboard Agent' },
+            { href: 'agent-payments.html', icon: 'fa-cash-register', label: 'sidebar-agent-pay', fallback: 'Collecte' },
+            { href: 'agent-distribution.html', icon: 'fa-hand-holding-dollar', label: 'sidebar-agent-dist', fallback: 'Répartition' },
+            { href: 'agent-history.html', icon: 'fa-clock-rotate-left', label: 'sidebar-agent-hist', fallback: 'Historique' }
+        );
+    }
+
+    menuStructure.push({ type: 'separator' });
+
+    // Add notifications for clients and producers
+    if (role === 'client' || role === 'producer') {
+        menuStructure.push(
+            { href: 'notifications.html', icon: 'fa-bell', label: 'sidebar-notifications', fallback: 'Notifications' }
+        );
+    }
+
+    // Account link for everyone
+    menuStructure.push(
+        { href: 'account.html', icon: 'fa-user-circle', label: 'nav-account', fallback: 'Mon Compte' }
+    );
+
+    sidebarUl.innerHTML = '';
+
+    menuStructure.forEach(item => {
+        if (item.type === 'separator') {
             const li = document.createElement('li');
-            if (isActive) li.className = 'active';
-            const a = document.createElement('a');
-            a.href = item.href;
-            if (item.class) a.className = item.class;
-            a.innerHTML = `<i class="fa-solid ${item.icon}"></i> <span data-i18n="${item.label}">${item.fallback}</span>`;
-            li.appendChild(a);
+            li.innerHTML = '<div class="nav-separator" style="margin: 15px 0;"></div>';
             sidebarUl.appendChild(li);
-        });
-    }
+            return;
+        }
 
-    // Build Block 2
-    const secondaryUl = document.getElementById('secondary-nav-menu');
-    if (secondaryUl) {
-        secondaryUl.innerHTML = '';
-        secondaryItems.forEach(item => {
-            const isActive = currentPath === item.href;
-            const li = document.createElement('li');
-            if (isActive) li.className = 'active';
-            const a = document.createElement('a');
-            a.href = item.href;
-            if (item.class) a.className = item.class;
-            a.innerHTML = `<i class="fa-solid ${item.icon}"></i> <span data-i18n="${item.label}">${item.fallback}</span>`;
-            li.appendChild(a);
-            secondaryUl.appendChild(li);
-        });
-    }
+        const isActive = currentPath === item.href;
+        const li = document.createElement('li');
+        if (isActive) li.classList.add('active');
+        
+        const a = document.createElement('a');
+        a.href = item.href;
+        a.setAttribute('data-i18n', item.label);
+        a.innerHTML = `<i class="fa-solid ${item.icon}"></i> ${item.fallback}`;
+        
+        li.appendChild(a);
+        sidebarUl.appendChild(li);
+    });
 
-    // --- Header Synchronization ---
+    // Clean up original/redundant elements to avoid duplication and layout issues
+    if (secondaryUl) secondaryUl.style.display = 'none';
+    if (separatorDiv) separatorDiv.style.display = 'none';
+
+    // Sync Header (Cart visibility still role-based as it's functional)
     const topCartBtn = document.querySelector('.top-nav .cart-btn');
     if (topCartBtn) {
-        // Only clients can see the cart in the top nav
-        if (role === 'client') {
-            topCartBtn.parentElement.style.display = 'block';
-        } else {
-            topCartBtn.parentElement.style.display = 'none';
-        }
+        topCartBtn.parentElement.style.display = (role === 'client') ? 'block' : 'none';
     }
     
-    updateLanguage(lang);
+    updateLanguage();
 }
+// Make it globally available
+window.renderRoleBasedNavigation = renderRoleBasedNavigation;
+
 
 /**
  * Initialize all page features

@@ -625,4 +625,13 @@ document.addEventListener('DOMContentLoaded', () => {
     renderAvailable();
     renderActive();
 
+    // Check URL parameters for initial tab
+    const urlParams = new URLSearchParams(window.location.search);
+    const tabParam = urlParams.get('tab');
+    if (tabParam === 'available') {
+        switchTab('panel-available');
+    } else if (tabParam === 'active') {
+        switchTab('panel-active');
+    }
+
 });

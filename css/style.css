@@ -59,10 +59,11 @@ body {
 .sidebar {
     width: 320px;
     background: rgba(255, 255, 255, 0.6);
-    padding: 30px;
+    padding: 25px 20px; /* Reduced padding */
     display: flex;
     flex-direction: column;
     border-right: 1px solid rgba(0, 0, 0, 0.04);
+    overflow-y: auto; /* Allow scrolling if items don't fit */
 }
 
 .brand {
@@ -192,17 +193,23 @@ body {
 }
 
 /* Navigation Menu */
+.nav-menu {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
 .nav-menu ul {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px; /* Reduced from 10px */
 }
 
 .nav-separator {
     height: 1px;
     background: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.05), transparent);
-    margin: 20px 10px;
+    margin: 15px 10px; /* Reduced margin */
 }
 
 #secondary-nav-menu {
@@ -228,8 +235,12 @@ body {
     font-size: 1.1rem;
     width: 20px;
     text-align: center;
-    color: var(--text-light);
+    color: var(--text); /* Solid color instead of text-light */
     transition: color 0.3s;
+}
+
+.nav-menu a:hover i {
+    color: var(--primary);
 }
 
 .nav-menu a:hover {
@@ -1219,66 +1230,4 @@ body {
         grid-template-columns: 1fr;
     }
 }
-
-/* --- RTL Support (Arabic) --- */
-[dir="rtl"] {
-    text-align: right;
-}
-
-[dir="rtl"] .nav-menu a:hover {
-    transform: translateX(-8px) scale(1.02);
-}
-
-[dir="rtl"] .top-header .top-nav ul {
-    flex-direction: row;
-}
-
-[dir="rtl"] .top-header .top-nav ul li {
-    margin-left: initial;
-    margin-right: initial;
-}
-
-[dir="rtl"] .top-nav .cart-btn .cart-count {
-    right: auto;
-    left: -8px;
-}
-
-[dir="rtl"] .user-welcome {
-    margin-right: initial;
-    margin-left: 10px;
-}
-
-[dir="rtl"] .user-dropdown {
-    left: 0;
-    right: auto;
-}
-
-[dir="rtl"] .lang-dropdown-content {
-    right: auto;
-    left: 0;
-}
-
-[dir="rtl"] .user-badge-container {
-    margin-right: 15px;
-    margin-left: 0;
-}
-
-/* Ensure sidebar stays logical */
-[dir="rtl"] .app-container {
-    flex-direction: row; /* Flex auto-swaps children in RTL */
-}
-
-/* Fonts for Arabic */
-[dir="rtl"] body, 
-[dir="rtl"] h1, 
-[dir="rtl"] h2, 
-[dir="rtl"] h3, 
-[dir="rtl"] h4, 
-[dir="rtl"] h5, 
-[dir="rtl"] h6, 
-[dir="rtl"] button, 
-[dir="rtl"] input, 
-[dir="rtl"] select, 
-[dir="rtl"] textarea {
-    font-family: 'Outfit', sans-serif;
-}
+

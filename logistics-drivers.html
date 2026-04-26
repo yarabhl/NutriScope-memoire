@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Livreurs | NutriScope</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboards.css">
+    <script>
+        const _u = JSON.parse(localStorage.getItem('currentUser'));
+        if (!_u || _u.type !== 'logistics') window.location.href = 'account.html';
+    </script>
+    <style>
+        /* ── Status dot ── */
+        .dot { width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px; }
+        .dot-avail { background:#22c55e; box-shadow:0 0 6px #22c55e; }
+        .dot-busy  { background:#f59e0b; box-shadow:0 0 6px #f59e0b; }
+        .dot-off   { background:#ef4444; box-shadow:0 0 6px #ef4444; }
+
+        /* ── Modal ── */
+        .modal-backdrop { display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);
+            backdrop-filter:blur(4px);z-index:9000;align-items:center;justify-content:center; }
+        .modal-backdrop.open { display:flex; }
+        .modal-box-driver { background:white;border-radius:24px;padding:32px;width:460px;
+            max-width:95vw;box-shadow:0 30px 60px rgba(0,0,0,.2);animation:slideUp .3s ease; }
+        @keyframes slideUp { from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)} }
+        .form-group { display:flex;flex-direction:column;gap:5px;margin-bottom:18px; }
+        .form-group label { font-size:.75rem;font-weight:700;color:var(--p-text-lt);text-transform:uppercase; }
+        .form-group input { height:44px;border-radius:10px;border:1px solid #e2e8f0;padding:0 14px;
+            font-family:'Outfit',sans-serif;font-size:.95rem; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <!-- Logo -->
+        <div class="brand">
+            <svg class="custom-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="gradGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%"   stop-color="#a3b18a"/>
+                        <stop offset="30%"  stop-color="#526315"/>
+                        <stop offset="70%"  stop-color="#3a4710"/>
+                        <stop offset="100%" stop-color="#1a240f"/>
+                    </linearGradient>
+                </defs>
+                <path d="M 160 170 C 150 150 140 140 120 130 C 80 110 50 140 40 100 C 30 60 60 30 100 25 C 140 20 175 55 170 100 C 165 145 130 175 100 175 C 70 175 40 155 35 120" fill="none" stroke="url(#gradGreen)" stroke-width="8" stroke-linecap="round"/>
+                <path d="M 158 168 C 148 148 138 138 118 128 C 78 108 48 138 38 98 C 28 58 58 28 98 23 C 138 18 173 53 168 98 C 163 143 128 173 98 173 C 68 173 38 153 33 118" fill="none" stroke="#713f12" stroke-width="1.5" opacity="0.4"/>
+                <g transform="translate(100, 115)">
+                    <text x="-25" y="0" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle">N</text>
+                    <text x="25" y="10" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle">S</text>
+                    <g transform="translate(-62, 10) rotate(-160) scale(1.5)">
+                        <path d="M 0 0 C -10 -5 -15 -20 0 -35 C 15 -20 10 -5 0 0 Z" fill="url(#gradGreen)" stroke="#1a240f" stroke-width="0.8"/>
+                        <path d="M 0 0 L 0 -25 M 0 -15 L 8 -22 M 0 -15 L -8 -22" fill="none" stroke="#713f12" stroke-width="0.5"/>
+                    </g>
+                </g>
+            </svg>
+            <div class="brand-text">
+                <h1><span class="nutri-text">Nutri</span><span class="scope-text">Scope</span></h1>
+                <div class="tagline">
+                    <span class="line"></span>
+                    <span class="text" data-i18n="tagline-text">NATURE &amp; NUTRITION IN FOCUS</span>
+                    <span class="line"></span>
+                </div>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <ul id="main-nav-menu"></ul>
+            <div class="nav-separator"></div>
+            <ul id="secondary-nav-menu"></ul>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header">
+            <nav class="top-nav">
+                <ul>
+                    <li><a href="index.html"><i class="fa-solid fa-house"></i> <span data-i18n="nav-home">Accueil</span></a></li>
+                    <li><a href="contact.html"><i class="fa-solid fa-address-book"></i> <span data-i18n="nav-contact">Contact</span></a></li>
+                    <li><a href="faq.html"><i class="fa-solid fa-circle-question"></i> <span data-i18n="nav-faq">FAQ</span></a></li>
+                    <li><a href="cart.html" class="cart-btn"><i class="fa-solid fa-basket-shopping"></i> <span data-i18n="cart-text">Panier</span> <span class="cart-count">0</span></a></li>
+                    <li class="nav-lang-dropdown">
+                        <a href="#"><i class="fa-solid fa-globe"></i> <span data-i18n="nav-lang">Langue</span> <i class="fa-solid fa-chevron-down" style="font-size:.7rem;"></i></a>
+                        <div class="lang-dropdown-content">
+                            <button class="lang-btn" data-lang="fr">Français</button>
+                            <button class="lang-btn" data-lang="en">English</button>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
+        <div style="padding:24px 30px 100px;max-width:1400px;margin:0 auto;background:var(--p-bg);min-height:100vh;">
+
+            <!-- Hero -->
+            <div style="margin-bottom:30px;display:flex;align-items:center;gap:24px;">
+                <div style="width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--p-success),#059669);color:white;display:flex;align-items:center;justify-content:center;font-size:1.6rem;box-shadow:0 10px 20px rgba(16,185,129,.2);">
+                    <i class="fa-solid fa-users-gear"></i>
+                </div>
+                <div>
+                    <h2 class="animated-title" data-i18n="logi-dri-title" style="margin:0;font-size:2rem;color:var(--p-text);">Gestion des Livreurs</h2>
+                    <p style="margin:0;color:var(--p-text-lt);" data-i18n="logi-dri-desc">Affectation des livreurs, disponibilité et suivi sur le terrain.</p>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:30px;" id="kpiGrid">
+                <div class="premium-card" style="display:flex;align-items:center;gap:16px;">
+                    <div style="width:48px;height:48px;border-radius:14px;background:#f0fdf4;color:#16a34a;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:1.7rem;font-weight:800;color:var(--p-text);" id="kpiTotal">0</div>
+                        <div style="font-size:.78rem;font-weight:700;color:var(--p-text-lt);text-transform:uppercase;">Total Livreurs</div>
+                    </div>
+                </div>
+                <div class="premium-card" style="display:flex;align-items:center;gap:16px;">
+                    <div style="width:48px;height:48px;border-radius:14px;background:#f0fdf4;color:#22c55e;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:1.7rem;font-weight:800;color:var(--p-text);" id="kpiAvail">0</div>
+                        <div style="font-size:.78rem;font-weight:700;color:var(--p-text-lt);text-transform:uppercase;">Disponibles 🟢</div>
+                    </div>
+                </div>
+                <div class="premium-card" style="display:flex;align-items:center;gap:16px;">
+                    <div style="width:48px;height:48px;border-radius:14px;background:#fffbeb;color:#f59e0b;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:1.7rem;font-weight:800;color:var(--p-text);" id="kpiBusy">0</div>
+                        <div style="font-size:.78rem;font-weight:700;color:var(--p-text-lt);text-transform:uppercase;">En mission 🟡</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="premium-card" style="padding:0;overflow:hidden;">
+                <div style="padding:18px 24px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;">
+                    <h4 style="margin:0;color:var(--p-text);display:flex;align-items:center;gap:8px;">
+                        <i class="fa-solid fa-id-card" style="color:var(--p-success);"></i> Équipe de livraison
+                    </h4>
+                    <button class="btn-premium btn-p-success" onclick="openAddModal()">
+                        <i class="fa-solid fa-plus"></i> Nouveau Livreur
+                    </button>
+                </div>
+                <div style="padding:8px 16px 20px;">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Livreur</th>
+                                <th>Téléphone</th>
+                                <th>Statut</th>
+                                <th>Commande en cours</th>
+                                <th>Client / Adresse</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="driversBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modal Ajouter livreur -->
+<div class="modal-backdrop" id="addDriverModal">
+    <div class="modal-box-driver">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+            <h3 style="margin:0;font-size:1.3rem;color:var(--p-text);">➕ Nouveau Livreur</h3>
+            <button onclick="closeAddModal()" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:#94a3b8;">✕</button>
+        </div>
+        <div class="form-group">
+            <label>Nom complet</label>
+            <input type="text" id="driverName" placeholder="Ex : Ahmed Benali">
+        </div>
+        <div class="form-group">
+            <label>Email (identifiant)</label>
+            <input type="email" id="driverEmail" placeholder="Ex : ahmed@nutri.dz">
+        </div>
+        <div class="form-group">
+            <label>Téléphone</label>
+            <input type="tel" id="driverPhone" placeholder="Ex : 0550 00 00 00">
+        </div>
+        <div style="display:flex;gap:12px;">
+            <button onclick="closeAddModal()" class="btn-premium btn-p-outline" style="flex:1;">Annuler</button>
+            <button onclick="saveDriver()" class="btn-premium btn-p-success" style="flex:2;">
+                <i class="fa-solid fa-floppy-disk"></i> Enregistrer
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="js/script.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // ── Seed demo drivers if empty ──────────────────────────────────
+    if (!localStorage.getItem('deliveryDrivers')) {
+        const demo = [
+            { name:'Karim Beloufa',  email:'karim@nutri.dz',  phone:'0550 11 22 33', driverStatus:'available' },
+            { name:'Youcef Hamdani', email:'youcef@nutri.dz', phone:'0660 44 55 66', driverStatus:'available' },
+            { name:'Lamine Rouai',   email:'lamine@nutri.dz', phone:'0770 77 88 99', driverStatus:'available' },
+        ];
+        localStorage.setItem('deliveryDrivers', JSON.stringify(demo));
+    }
+
+    window.renderDrivers = function() {
+        const drivers = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
+        const orders  = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const tbody   = document.getElementById('driversBody');
+
+        let avail = 0, busy = 0, off = 0;
+
+        tbody.innerHTML = drivers.map((d, i) => {
+            const activeOrder = orders.find(o => o.assignedTo === d.email && o.status === 'processing');
+            
+            // Derive effective status from active order
+            let effStatus = d.driverStatus || 'available';
+            if (activeOrder) effStatus = 'busy';
+
+            if (effStatus === 'available') avail++;
+            else if (effStatus === 'busy') busy++;
+            else off++;
+
+            const dotClass = effStatus === 'available' ? 'dot-avail' : effStatus === 'busy' ? 'dot-busy' : 'dot-off';
+            const statusLabel = effStatus === 'available'
+                ? '<span class="dot dot-avail"></span><b style="color:#16a34a;">Disponible</b>'
+                : effStatus === 'busy'
+                ? '<span class="dot dot-busy"></span><b style="color:#d97706;">En mission</b>'
+                : '<span class="dot dot-off"></span><b style="color:#dc2626;">Indisponible</b>';
+
+            const clientInfo = activeOrder
+                ? `<div style="font-size:.82rem;"><b>${activeOrder.userName||'—'}</b><br><span style="color:var(--p-text-lt);">📍 Annaba • ${activeOrder.userPhone||'—'}</span></div>`
+                : '<span style="color:#cbd5e1;font-size:.82rem;">Aucune</span>';
+
+            const freeBtnStyle = effStatus === 'busy' ? '' : 'display:none;';
+            const busyBtnStyle = effStatus !== 'busy' ? '' : 'display:none;';
+
+            return `<tr>
+                <td>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--p-success),#059669);color:white;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;">${d.name.charAt(0)}</div>
+                        <div style="font-weight:700;">${d.name}</div>
+                    </div>
+                </td>
+                <td style="color:var(--p-text-lt);font-size:.85rem;"><i class="fa-solid fa-phone" style="font-size:.7rem;margin-right:4px;"></i>${d.phone||'—'}</td>
+                <td>${statusLabel}</td>
+                <td style="font-weight:700;color:var(--p-primary);">${activeOrder ? '#'+activeOrder.orderId.slice(-6) : '—'}</td>
+                <td>${clientInfo}</td>
+                <td>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button class="btn-premium btn-p-outline" style="padding:5px 10px;font-size:.72rem;${freeBtnStyle}" onclick="freeDriver(${i})" title="Libérer le livreur">
+                            <i class="fa-solid fa-unlock"></i> Libérer
+                        </button>
+                        <button class="btn-premium" style="padding:5px 10px;font-size:.72rem;background:#fff1f2;color:#e11d48;${off > 0 && effStatus === 'off' ? '' : ''}${effStatus === 'unavailable' ? '' : ''}" onclick="toggleStatus(${i})">
+                            ${effStatus === 'unavailable' ? '<i class="fa-solid fa-rotate"></i> Activer' : '<i class="fa-solid fa-power-off"></i> Désactiver'}
+                        </button>
+                        <button class="btn-premium" style="padding:5px 10px;font-size:.72rem;background:#fee2e2;color:#ef4444;" onclick="deleteDriver(${i})" title="Supprimer">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+
+        document.getElementById('kpiTotal').textContent = drivers.length;
+        document.getElementById('kpiAvail').textContent = avail;
+        document.getElementById('kpiBusy').textContent  = busy;
+    };
+
+    // ── Actions ────────────────────────────────────────────────────
+    window.freeDriver = function(i) {
+        const drivers = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
+        drivers[i].driverStatus = 'available';
+        localStorage.setItem('deliveryDrivers', JSON.stringify(drivers));
+        if (window.showNotification) window.showNotification('🟢 Livreur libéré', 'success');
+        renderDrivers();
+    };
+
+    window.toggleStatus = function(i) {
+        const drivers = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
+        const d = drivers[i];
+        d.driverStatus = (d.driverStatus === 'unavailable') ? 'available' : 'unavailable';
+        localStorage.setItem('deliveryDrivers', JSON.stringify(drivers));
+        renderDrivers();
+    };
+
+    window.deleteDriver = function(i) {
+        if (!confirm('Supprimer ce livreur ?')) return;
+        const drivers = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
+        drivers.splice(i, 1);
+        localStorage.setItem('deliveryDrivers', JSON.stringify(drivers));
+        renderDrivers();
+    };
+
+    // ── Add modal ──────────────────────────────────────────────────
+    window.openAddModal  = () => document.getElementById('addDriverModal').classList.add('open');
+    window.closeAddModal = () => document.getElementById('addDriverModal').classList.remove('open');
+
+    window.saveDriver = function() {
+        const name  = document.getElementById('driverName').value.trim();
+        const email = document.getElementById('driverEmail').value.trim();
+        const phone = document.getElementById('driverPhone').value.trim();
+        if (!name || !email) { alert('Nom et email obligatoires.'); return; }
+
+        const drivers = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
+        drivers.push({ name, email, phone, driverStatus: 'available' });
+        localStorage.setItem('deliveryDrivers', JSON.stringify(drivers));
+
+        document.getElementById('driverName').value = '';
+        document.getElementById('driverEmail').value = '';
+        document.getElementById('driverPhone').value = '';
+        closeAddModal();
+        if (window.showNotification) window.showNotification('🟢 Nouveau livreur ajouté', 'success');
+        renderDrivers();
+    };
+
+    renderDrivers();
+    setInterval(renderDrivers, 5000); // Auto-refresh every 5s
+});
+</script>
+</body>
+</html>

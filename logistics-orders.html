@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Commandes | NutriScope</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboards.css">
+    <script>
+        const _u = JSON.parse(localStorage.getItem('currentUser'));
+        if (!_u || _u.type !== 'logistics') window.location.href = 'account.html';
+    </script>
+    <style>
+        /* ── Modal ── */
+        .modal-backdrop {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15,23,42,0.55); backdrop-filter: blur(4px);
+            z-index: 9000; align-items: center; justify-content: center;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box-assign {
+            background: white; border-radius: 24px; padding: 32px;
+            width: 480px; max-width: 95vw; box-shadow: 0 30px 60px rgba(0,0,0,.2);
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+
+        /* ── Stock alert bar ── */
+        .stock-alert { display: flex; align-items: center; gap: 12px; padding: 14px 20px;
+            border-radius: 14px; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; }
+        .stock-ok      { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+        .stock-low     { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+        .stock-empty   { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+
+        /* ── Status pipeline ── */
+        .pipeline { display: flex; gap: 0; align-items: center; flex-wrap: wrap; margin-bottom: 35px; }
+        .pipe-step { display: flex; align-items: center; gap: 10px; padding: 10px 18px;
+            border-radius: 12px; font-size: 0.85rem; font-weight: 700;
+            background: #f1f5f9; color: #94a3b8; }
+        .pipe-step.active { background: var(--p-primary); color: white; }
+        .pipe-step.done   { background: #dcfce7; color: #166534; }
+        .pipe-arrow { color: #cbd5e1; font-size: 1rem; margin: 0 4px; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <!-- Logo -->
+        <div class="brand">
+            <svg class="custom-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="gradGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%"   stop-color="#a3b18a"/>
+                        <stop offset="30%"  stop-color="#526315"/>
+                        <stop offset="70%"  stop-color="#3a4710"/>
+                        <stop offset="100%" stop-color="#1a240f"/>
+                    </linearGradient>
+                </defs>
+                <path d="M 160 170 C 150 150 140 140 120 130 C 80 110 50 140 40 100 C 30 60 60 30 100 25 C 140 20 175 55 170 100 C 165 145 130 175 100 175 C 70 175 40 155 35 120" fill="none" stroke="url(#gradGreen)" stroke-width="8" stroke-linecap="round"/>
+                <path d="M 158 168 C 148 148 138 138 118 128 C 78 108 48 138 38 98 C 28 58 58 28 98 23 C 138 18 173 53 168 98 C 163 143 128 173 98 173 C 68 173 38 153 33 118" fill="none" stroke="#713f12" stroke-width="1.5" opacity="0.4"/>
+                <g transform="translate(100, 115)">
+                    <text x="-25" y="0" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle">N</text>
+                    <text x="25" y="10" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle">S</text>
+                    <g transform="translate(-62, 10) rotate(-160) scale(1.5)">
+                        <path d="M 0 0 C -10 -5 -15 -20 0 -35 C 15 -20 10 -5 0 0 Z" fill="url(#gradGreen)" stroke="#1a240f" stroke-width="0.8"/>
+                        <path d="M 0 0 L 0 -25 M 0 -15 L 8 -22 M 0 -15 L -8 -22" fill="none" stroke="#713f12" stroke-width="0.5"/>
+                    </g>
+                </g>
+            </svg>
+            <div class="brand-text">
+                <h1><span class="nutri-text">Nutri</span><span class="scope-text">Scope</span></h1>
+                <div class="tagline">
+                    <span class="line"></span>
+                    <span class="text" data-i18n="tagline-text">NATURE &amp; NUTRITION IN FOCUS</span>
+                    <span class="line"></span>
+                </div>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <ul id="main-nav-menu"></ul>
+            <div class="nav-separator"></div>
+            <ul id="secondary-nav-menu"></ul>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header">
+            <nav class="top-nav">
+                <ul>
+                    <li><a href="index.html"><i class="fa-solid fa-house"></i> <span data-i18n="nav-home">Accueil</span></a></li>
+                    <li><a href="contact.html"><i class="fa-solid fa-address-book"></i> <span data-i18n="nav-contact">Contact</span></a></li>
+                    <li><a href="faq.html"><i class="fa-solid fa-circle-question"></i> <span data-i18n="nav-faq">FAQ</span></a></li>
+                    <li><a href="cart.html" class="cart-btn"><i class="fa-solid fa-basket-shopping"></i> <span data-i18n="cart-text">Panier</span> <span class="cart-count">0</span></a></li>
+                    <li class="nav-lang-dropdown">
+                        <a href="#"><i class="fa-solid fa-globe"></i> <span data-i18n="nav-lang">Langue</span> <i class="fa-solid fa-chevron-down" style="font-size:.7rem;"></i></a>
+                        <div class="lang-dropdown-content">
+                            <button class="lang-btn" data-lang="fr">Français</button>
+                            <button class="lang-btn" data-lang="en">English</button>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
+        <div style="padding: 24px 30px 100px; max-width: 1400px; margin: 0 auto; background: var(--p-bg); min-height: 100vh;">
+
+            <!-- Hero -->
+            <div style="margin-bottom: 30px; display: flex; align-items: center; gap: 24px;">
+                <div style="width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--p-primary),#4338ca);color:white;display:flex;align-items:center;justify-content:center;font-size:1.6rem;box-shadow:0 10px 20px rgba(99,102,241,0.2);">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+                <div>
+                    <h2 class="animated-title" data-i18n="logi-ord-title" style="margin:0;font-size:2rem;color:var(--p-text);">Gestion des Commandes</h2>
+                    <p style="margin:0;color:var(--p-text-lt);" data-i18n="logi-ord-desc">Vérifiez le stock, validez et assignez chaque commande.</p>
+                </div>
+            </div>
+
+            <!-- Pipeline visuel -->
+            <div class="pipeline">
+                <div class="pipe-step"><i class="fa-solid fa-cart-shopping"></i> <span data-i18n="pipe-confirmed">Confirmée</span></div>
+                <span class="pipe-arrow">›</span>
+                <div class="pipe-step"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="pipe-stock">Vérif. Stock</span></div>
+                <span class="pipe-arrow">›</span>
+                <div class="pipe-step"><i class="fa-solid fa-industry"></i> <span data-i18n="pipe-prep">Préparation</span></div>
+                <span class="pipe-arrow">›</span>
+                <div class="pipe-step"><i class="fa-solid fa-check-double"></i> <span data-i18n="pipe-ready">Prête</span></div>
+                <span class="pipe-arrow">›</span>
+                <div class="pipe-step"><i class="fa-solid fa-truck-fast"></i> <span data-i18n="pipe-delivery">En livraison</span></div>
+                <span class="pipe-arrow">›</span>
+                <div class="pipe-step"><i class="fa-solid fa-circle-check"></i> <span data-i18n="pipe-delivered">Livrée</span></div>
+            </div>
+
+            <!-- Filtres -->
+            <div class="premium-card" style="margin-bottom:28px;">
+                <div style="display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap;">
+                    <div style="display:flex;flex-direction:column;gap:4px;">
+                        <label style="font-size:0.72rem;font-weight:700;color:var(--p-text-lt);text-transform:uppercase;" data-i18n="filter-status">Statut</label>
+                        <select id="statusFilter" style="height:42px;border-radius:10px;border:1px solid #e2e8f0;padding:0 14px;font-weight:600;font-family:'Outfit',sans-serif;min-width:200px;">
+                            <option value="all" data-i18n="filter-all-steps">Toutes les étapes</option>
+                            <option value="pending" data-i18n="opt-pending">🟡 Confirmées</option>
+                            <option value="preparing" data-i18n="opt-preparing">🏭 En préparation</option>
+                            <option value="ready" data-i18n="opt-ready">📦 Prêtes</option>
+                            <option value="processing" data-i18n="opt-processing">🚚 En livraison</option>
+                            <option value="delivered" data-i18n="opt-delivered">✅ Livrées</option>
+                        </select>
+                    </div>
+                    <div style="flex:1;display:flex;flex-direction:column;gap:4px;max-width:380px;">
+                        <label style="font-size:0.72rem;font-weight:700;color:var(--p-text-lt);text-transform:uppercase;" data-i18n="filter-search">Recherche</label>
+                        <div style="position:relative;">
+                            <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
+                            <input type="text" id="searchOrder" placeholder="Client ou ID..." data-i18n="search-client-id" style="width:100%;height:42px;border-radius:10px;border:1px solid #e2e8f0;padding:0 14px 0 42px;font-family:'Outfit',sans-serif;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="premium-card" style="padding:0;overflow:hidden;">
+                <div style="padding:18px 24px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;">
+                    <h4 style="margin:0;color:var(--p-text);display:flex;align-items:center;gap:8px;">
+                        <i class="fa-solid fa-layer-group" style="color:var(--p-primary);"></i> <span data-i18n="active-orders">Commandes actives</span>
+                        <span id="orderCount" style="font-size:0.75rem;background:#f1f5f9;padding:3px 10px;border-radius:20px;color:var(--p-text-lt);font-weight:600;">0</span>
+                    </h4>
+                    <button class="btn-premium btn-p-outline" onclick="renderOrders()" style="font-size:0.8rem;padding:7px 15px;">
+                        <i class="fa-solid fa-rotate"></i> <span data-i18n="btn-refresh">Actualiser</span>
+                    </button>
+                </div>
+                <div style="padding:8px 16px 20px;">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="th-ref">Réf.</th>
+                                <th data-i18n="logi-th-client">Client</th>
+                                <th data-i18n="th-articles">Articles</th>
+                                <th data-i18n="logi-th-status">Statut</th>
+                                <th data-i18n="th-stock">Stock</th>
+                                <th data-i18n="th-actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modal Assigner Livreur -->
+<div class="modal-backdrop" id="assignModal">
+    <div class="modal-box-assign">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+            <h3 style="margin:0;font-size:1.3rem;color:var(--p-text);">🚚 Assigner un Livreur</h3>
+            <button onclick="closeAssignModal()" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:#94a3b8;">✕</button>
+        </div>
+        <p style="color:var(--p-text-lt);margin-bottom:20px;font-size:0.9rem;">Commande : <strong id="assignOrderRef"></strong></p>
+        <div style="margin-bottom:20px;">
+            <label style="font-size:0.75rem;font-weight:700;color:var(--p-text-lt);text-transform:uppercase;display:block;margin-bottom:8px;">Livreur disponible</label>
+            <select id="driverSelect" style="width:100%;height:46px;border-radius:12px;border:1px solid #e2e8f0;padding:0 16px;font-family:'Outfit',sans-serif;font-size:0.95rem;font-weight:600;">
+                <option value="">-- Choisir un livreur --</option>
+            </select>
+        </div>
+        <div id="driverDetail" style="display:none;padding:14px;background:#f8fafc;border-radius:12px;margin-bottom:20px;font-size:0.85rem;"></div>
+        <div style="display:flex;gap:12px;">
+            <button onclick="closeAssignModal()" class="btn-premium btn-p-outline" style="flex:1;">Annuler</button>
+            <button onclick="confirmAssign()" class="btn-premium btn-p-primary" style="flex:2;" id="confirmAssignBtn">
+                <i class="fa-solid fa-paper-plane"></i> Confirmer l'assignation
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="js/script.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const tbody = document.getElementById('ordersBody');
+    const statusFilter = document.getElementById('statusFilter');
+    const searchInput  = document.getElementById('searchOrder');
+    let currentOrderId = null;
+
+    // ── Check stock for an order ──────────────────────────────────
+    function checkOrderStock(order) {
+        const stock = JSON.parse(localStorage.getItem('whStock') || '[]');
+        let result = { status: 'ok', details: [] };
+
+        (order.items || []).forEach(item => {
+            const prod = stock.find(p => p.name === item.name || p.id === item.id);
+            if (!prod) {
+                result.details.push({ name: item.name, needed: item.qty || 1, available: 0, status: 'empty' });
+                result.status = 'empty';
+            } else if (prod.qty === 0) {
+                result.details.push({ name: item.name, needed: item.qty || 1, available: 0, status: 'empty' });
+                if (result.status !== 'empty') result.status = 'empty';
+            } else if (prod.qty < (item.qty || 1)) {
+                result.details.push({ name: item.name, needed: item.qty || 1, available: prod.qty, status: 'low' });
+                if (result.status === 'ok') result.status = 'low';
+            } else {
+                result.details.push({ name: item.name, needed: item.qty || 1, available: prod.qty, status: 'ok' });
+            }
+        });
+
+        return result;
+    }
+
+    // ── Deduct stock when order goes to "preparing" ───────────────
+    function deductStock(order) {
+        if (order.stockDeducted) return;
+        const stock = JSON.parse(localStorage.getItem('whStock') || '[]');
+        (order.items || []).forEach(item => {
+            const idx = stock.findIndex(p => p.name === item.name || p.id === item.id);
+            if (idx !== -1) {
+                stock[idx].qty = Math.max(0, stock[idx].qty - (item.qty || 1));
+                stock[idx].lastUpdated = new Date().toISOString();
+                if (stock[idx].qty === 0) stock[idx].status = 'empty';
+                else if (stock[idx].qty <= (stock[idx].threshold || 5)) stock[idx].status = 'low';
+                else stock[idx].status = 'ok';
+            }
+        });
+        localStorage.setItem('whStock', JSON.stringify(stock));
+    }
+    // ── Build stock badge ─────────────────────────────────────────
+    function stockBadge(stockResult) {
+        if (stockResult.status === 'ok')    return '<span class="pill-modern" style="background:#dcfce7;color:#166534;"><i class="fa-solid fa-circle-check"></i> OK</span>';
+        if (stockResult.status === 'low')   return '<span class="pill-modern" style="background:#fef3c7;color:#92400e;"><i class="fa-solid fa-triangle-exclamation"></i> Faible</span>';
+        if (stockResult.status === 'empty') return '<span class="pill-modern" style="background:#fee2e2;color:#be123c;"><i class="fa-solid fa-ban"></i> Rupture</span>';
+        return '—';
+    }
+
+    // ── Render ────────────────────────────────────────────────────
+    window.renderOrders = function() {
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const filter = statusFilter.value;
+        const search = searchInput.value.toLowerCase();
+
+        const filtered = orders.filter(o => {
+            const ms = filter === 'all' || o.status === filter;
+            const mq = (o.orderId||'').toLowerCase().includes(search) || (o.userName||'').toLowerCase().includes(search);
+            return ms && mq;
+        });
+
+        document.getElementById('orderCount').textContent = filtered.length;
+
+        if (!filtered.length) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:60px;color:#cbd5e1;"><i class="fa-solid fa-box-open" style="font-size:3rem;display:block;margin-bottom:15px;"></i><span data-i18n="logi-no-orders">Aucune commande trouvée.</span></td></tr>`;
+            if (typeof updateLanguage === 'function') updateLanguage();
+            return;
+        }
+
+        const statusLabels = {
+            pending:'<span data-i18n="pipe-confirmed">Confirmée</span>', preparing:'<span data-i18n="logi-stat-preparing">→ Magasinier</span>', packing:'<span data-i18n="logi-stat-packing">Chez Magasinier</span>',
+            ready:'<span data-i18n="logi-stat-ready">Prête ✓</span>', processing:'<span data-i18n="pipe-delivery">En livraison</span>', delivered:'<span data-i18n="pipe-delivered">Livrée</span>'
+        };
+        const pillMap = {
+            pending:'pill-modern-pending', preparing:'pill-modern-preparing',
+            packing:'pill-modern-preparing', ready:'pill-modern-ready',
+            processing:'pill-modern-shipping', delivered:'pill-modern-delivered'
+        };
+
+        tbody.innerHTML = filtered.map(o => {
+            const stockRes = checkOrderStock(o);
+            const items    = (o.items || []);
+            const isBlocked = o.status === 'pending' && stockRes.status === 'empty';
+
+            let actions = '';
+            if (o.status === 'pending') {
+                if (isBlocked) {
+                    actions = `<span style="color:#be123c;font-size:.8rem;font-weight:700;"><i class="fa-solid fa-ban"></i> <span data-i18n="logi-stock-empty">Stock vide</span></span>`;
+                } else {
+                    actions = `<button class="btn-premium btn-p-primary" style="font-size:.8rem;" onclick="validateOrder('${o.orderId}')">
+                        <i class="fa-solid fa-paper-plane"></i> <span data-i18n="logi-btn-send">Envoyer au Magasinier</span>
+                    </button>`;
+                }
+            } else if (o.status === 'preparing') {
+                actions = `<span style="color:#64748b;font-size:.8rem;font-weight:600;"><i class="fa-solid fa-hourglass-half" style="color:#f59e0b;"></i> <span data-i18n="logi-wait-mag">En attente du magasinier…</span></span>`;
+            } else if (o.status === 'packing') {
+                actions = `<span style="color:#2563eb;font-size:.8rem;font-weight:700;"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="logi-prep-prog">Préparation en cours…</span></span>`;
+            } else if (o.status === 'ready') {
+                actions = `<button class="btn-premium btn-p-primary" style="font-size:.8rem;" onclick="openAssignModal('${o.orderId}')">
+                    <i class="fa-solid fa-truck-ramp-box"></i> <span data-i18n="logi-btn-assign">Assigner Livreur</span>
+                </button>`;
+            } else {
+                actions = `<button class="btn-premium btn-p-outline" style="font-size:.75rem;padding:6px 12px;" onclick="showDetail('${o.orderId}')">
+                    <i class="fa-solid fa-eye"></i>
+                </button>`;
+            }
+
+            const stockHtml = (o.status === 'pending' || o.status === 'preparing')
+                ? stockBadge(stockRes)
+                : '<span style="color:#cbd5e1;font-size:0.8rem;">—</span>';
+
+            const lowAlert = (o.status === 'pending' && stockRes.status === 'low')
+                ? `<div style="font-size:0.72rem;color:#92400e;margin-top:4px;"><i class="fa-solid fa-triangle-exclamation"></i> <span data-i18n="logi-stock-low">Alerte : stock faible sur certains articles</span></div>`
+                : '';
+
+            return `<tr>
+                <td style="font-weight:800;color:var(--p-primary);">#${o.orderId.slice(-6)}</td>
+                <td>
+                    <div style="font-weight:700;">${o.userName||'—'}</div>
+                    <div style="font-size:0.75rem;color:var(--p-text-lt);">${o.userPhone||'Annaba'}</div>
+                </td>
+                <td style="color:var(--p-text-lt);font-size:0.85rem;">${items.length} <span data-i18n="logi-items">article(s)</span>${lowAlert}</td>
+                <td><span class="pill-modern ${pillMap[o.status]||''}">${statusLabels[o.status]||o.status}</span></td>
+                <td>${stockHtml}</td>
+                <td>${actions}</td>
+            </tr>`;
+        }).join('');
+        
+        if (typeof updateLanguage === 'function') updateLanguage();
+    };
+
+    // ── Validate & deduct stock ───────────────────────────────────
+    window.validateOrder = function(id) {
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const idx = orders.findIndex(o => o.orderId === id);
+        if (idx === -1) return;
+        deductStock(orders[idx]);
+        orders[idx].stockDeducted = true;
+        orders[idx].status = 'preparing';
+        localStorage.setItem('userOrders', JSON.stringify(orders));
+        if (window.showNotification) window.showNotification('✅ Stock déduit — commande en préparation', 'success');
+        renderOrders();
+    };
+
+    window.markReady = function(id) {
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const idx = orders.findIndex(o => o.orderId === id);
+        if (idx !== -1) {
+            orders[idx].status = 'ready';
+            localStorage.setItem('userOrders', JSON.stringify(orders));
+            if (window.showNotification) window.showNotification('📦 Commande prête à être expédiée', 'success');
+            renderOrders();
+        }
+    };
+
+    // ── Assign modal ──────────────────────────────────────────────
+    window.openAssignModal = function(id) {
+        currentOrderId = id;
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const o = orders.find(x => x.orderId === id);
+        document.getElementById('assignOrderRef').textContent = `#${id.slice(-6)} — ${o?.userName || ''}`;
+
+        const drivers  = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
+        const activeOrders = orders.filter(x => x.status === 'processing');
+        const sel = document.getElementById('driverSelect');
+        sel.innerHTML = '<option value="">-- Choisir un livreur --</option>';
+
+        drivers.forEach(d => {
+            const isBusy = d.driverStatus === 'busy' || d.driverStatus === 'unavailable' ||
+                           activeOrders.some(x => x.assignedTo === d.email);
+            if (!isBusy || d.driverStatus === 'available') {
+                const status = isBusy ? '🟡 En mission' : '🟢 Disponible';
+                const opt = document.createElement('option');
+                opt.value = d.email;
+                opt.textContent = `${d.name} — ${status}`;
+                if (isBusy) opt.disabled = true;
+                sel.appendChild(opt);
+            }
+        });
+
+        document.getElementById('assignModal').classList.add('open');
+    };
+
+    window.closeAssignModal = function() {
+        document.getElementById('assignModal').classList.remove('open');
+        currentOrderId = null;
+    };
+
+    window.confirmAssign = function() {
+        const sel = document.getElementById('driverSelect');
+        if (!sel.value) { alert('Veuillez choisir un livreur.'); return; }
+        const orders  = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const drivers = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
+        const idx = orders.findIndex(o => o.orderId === currentOrderId);
+        const dIdx = drivers.findIndex(d => d.email === sel.value);
+
+        if (idx !== -1) {
+            orders[idx].status = 'processing';
+            orders[idx].assignedTo = sel.value;
+            orders[idx].assignedAt = new Date().toISOString();
+            localStorage.setItem('userOrders', JSON.stringify(orders));
+        }
+        if (dIdx !== -1) {
+            drivers[dIdx].driverStatus = 'busy';
+            localStorage.setItem('deliveryDrivers', JSON.stringify(drivers));
+        }
+        closeAssignModal();
+        if (window.showNotification) window.showNotification('🚚 Livreur assigné — commande en livraison !', 'success');
+        renderOrders();
+    };
+
+    window.showDetail = function(id) {
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const o = orders.find(x => x.orderId === id);
+        if (!o) return;
+        const items = (o.items || []).map(i => `• ${i.name} × ${i.qty||1}`).join('\n');
+        alert(`📦 Commande #${id.slice(-6)}\nClient : ${o.userName}\nTél : ${o.userPhone||'—'}\nAdresse : Annaba\n\nArticles :\n${items}`);
+    };
+
+    statusFilter.addEventListener('change', renderOrders);
+    searchInput.addEventListener('input', renderOrders);
+    renderOrders();
+});
+</script>
+</body>
+</html>

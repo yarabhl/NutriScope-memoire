@@ -5,62 +5,48 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- New Standardized Categories ---
     const categories = [
         { id: 'all', name_fr: 'Tout', name_en: 'All', img: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=200' },
-        { id: 'primary', name_fr: 'Primaire', name_en: 'Primary', img: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&q=80&w=200' },
-        { id: 'industrial', name_fr: 'Industriel', name_en: 'Industrial', img: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=200' },
-        { id: 'artisanal', name_fr: 'Artisanal', name_en: 'Artisanal', img: 'https://images.unsplash.com/photo-1541529086526-db283c563270?auto=format&fit=crop&q=80&w=200' },
-        { id: 'bio', name_fr: 'Biologique', name_en: 'Biological', img: 'https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&q=80&w=200' },
-        { id: 'integrated', name_fr: 'Intégré', name_en: 'Integrated', img: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&q=80&w=200' }
+        { id: 'primary', name_fr: 'Produits primaires', name_en: 'Primary Products', img: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&q=80&w=200' },
+        { id: 'transformed', name_fr: 'Produits transformés', name_en: 'Processed Products', img: 'https://images.unsplash.com/photo-1550989460-0adf9ea622e2?auto=format&fit=crop&q=80&w=200' },
+        { id: 'artisanal', name_fr: 'Produits artisanaux', name_en: 'Artisanal Products', img: 'https://images.unsplash.com/photo-1541529086526-db283c563270?auto=format&fit=crop&q=80&w=200' },
+        { id: 'bio', name_fr: 'Produits bio', name_en: 'Organic Products', img: 'https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&q=80&w=200' },
+        { id: 'industrial', name_fr: 'Produits industriels', name_en: 'Industrial Products', img: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=200' },
+        { id: 'integrated', name_fr: 'Produits intégrés', name_en: 'Integrated Products', img: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&q=80&w=200' }
     ];
 
-    // --- Standardized Default Products (Sync with product-details.js) ---
+    // --- Standardized Default Products ---
     const defaultProducts = [
-        {
-            id: 1, cat: 'artisanal',
-            name_fr: 'Miel de Harmel – عسل الحرمل',
-            name_en: 'Harmel Honey - Pure',
-            price: 1300,
-            img: 'assets/images/miel_harmel.png',
-            seller_name: 'La Miellée',
-            seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100',
-            producer_email: 'miellee@example.com'
-        },
-        {
-            id: 2, cat: 'artisanal',
-            name_fr: 'Miel de Thym - عسل الزعتر',
-            name_en: 'Thyme Honey',
-            price: 1800,
-            img: 'assets/images/miel_thym.png',
-            seller_name: 'La Miellée',
-            seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100',
-            producer_email: 'miellee@example.com'
-        },
-        { 
-            id: 11, cat: 'artisanal', 
-            name_fr: 'Huile d\'Olive de Kabylie', 
-            name_en: 'Kabyle Olive Oil', 
-            price: 1400, 
-            img: 'assets/images/huile_olive_kabylie.png', 
-            seller_name: 'Massinissa Tizi', 
-            seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100' 
-        },
-        { 
-            id: 30, cat: 'primary', 
-            name_fr: 'Dattes Deglet Nour de Tolga', 
-            name_en: 'Deglet Nour Dates - Tolga', 
-            price: 850, 
-            img: 'assets/images/dattes_deglet_nour.png', 
-            seller_name: 'Palmeraie Biskra', 
-            seller_img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100' 
-        },
-        { 
-            id: 40, cat: 'artisanal', 
-            name_fr: 'Couscous Artisanal (Blé Dur)', 
-            name_en: 'Artisanal Couscous (Hard Wheat)', 
-            price: 450, 
-            img: 'assets/images/couscous_artisanal.png', 
-            seller_name: 'Maison Tradition', 
-            seller_img: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100' 
-        }
+        // ARTISANAL
+        { id: 1, cat: 'artisanal', name_fr: 'Miel de Harmel', name_en: 'Harmel Honey', price: 1300, img: 'assets/images/miel_harmel.png', seller_name: 'La Miellée', seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100' },
+        { id: 2, cat: 'artisanal', name_fr: 'Miel de Thym', name_en: 'Thyme Honey', price: 1800, img: 'assets/images/miel_thym.png', seller_name: 'La Miellée', seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100' },
+        { id: 40, cat: 'artisanal', name_fr: 'Couscous Traditionnel', name_en: 'Traditional Couscous', price: 450, img: 'assets/images/couscous_artisanal.png', seller_name: 'Maison Tradition', seller_img: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100' },
+        { id: 301, cat: 'artisanal', name_fr: 'Poterie de Kabylie', name_en: 'Kabyle Pottery', price: 2500, img: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&q=80&w=400', seller_name: 'Artisanat Local', seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100' },
+
+        // PRIMARY
+        { id: 11, cat: 'primary', name_fr: 'Huile d\'Olive Vierge', name_en: 'Virgin Olive Oil', price: 1400, img: 'assets/images/huile_olive_kabylie.png', seller_name: 'Massinissa Tizi', seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100' },
+        { id: 30, cat: 'primary', name_fr: 'Dattes Deglet Nour', name_en: 'Deglet Nour Dates', price: 850, img: 'assets/images/dattes_deglet_nour.png', seller_name: 'Palmeraie Biskra', seller_img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100' },
+        { id: 101, cat: 'primary', name_fr: 'Amandes de Médéa', name_en: 'Medea Almonds', price: 2200, img: 'https://images.unsplash.com/photo-1508817628294-5a453fa0b8fb?auto=format&fit=crop&q=80&w=400', seller_name: 'Ferme des Monts', seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100' },
+
+        // TRANSFORMED
+        { id: 201, cat: 'transformed', name_fr: 'Confiture d\'Abricot', name_en: 'Apricot Jam', price: 650, img: 'https://images.unsplash.com/photo-1590779033100-9f60705a2f3b?auto=format&fit=crop&q=80&w=400', seller_name: 'Saveurs du Terroir', seller_img: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100' },
+        { id: 202, cat: 'transformed', name_fr: 'Harissa Traditionnelle', name_en: 'Traditional Harissa', price: 350, img: 'https://images.unsplash.com/photo-1588612196147-3a13725791c3?auto=format&fit=crop&q=80&w=400', seller_name: 'Maison Tradition', seller_img: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100' },
+
+        // BIO
+        { id: 401, cat: 'bio', name_fr: 'Figues Sèches Bio', name_en: 'Organic Dried Figs', price: 1200, img: 'https://images.unsplash.com/photo-1601379327928-390494883188?auto=format&fit=crop&q=80&w=400', seller_name: 'Bio Jardin', seller_img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100' },
+        { id: 402, cat: 'bio', name_fr: 'Huile d\'Olive Bio', name_en: 'Organic Olive Oil', price: 1700, img: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&q=80&w=400', seller_name: 'Bio Jardin', seller_img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100' },
+
+        // INDUSTRIAL
+        { id: 501, cat: 'industrial', name_fr: 'Eau Minérale 1.5L', name_en: 'Mineral Water 1.5L', price: 40, img: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&q=80&w=400', seller_name: 'Distributeur National', seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100' },
+        { id: 502, cat: 'industrial', name_fr: 'Pâtes Alimentaires', name_en: 'Pasta - Standard', price: 95, img: 'https://images.unsplash.com/photo-1551462147-37885acc3c41?auto=format&fit=crop&q=80&w=400', seller_name: 'Distributeur National', seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100' },
+
+        // INTEGRATED
+        { id: 601, cat: 'integrated', name_fr: 'Pommes Rouges', name_en: 'Red Apples', price: 300, img: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&q=80&w=400', seller_name: 'Verger Intégré', seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100' },
+        { id: 602, cat: 'integrated', name_fr: 'Poires Victoria', name_en: 'Victoria Pears', price: 450, img: 'https://images.unsplash.com/photo-1514756331096-242f390ef2a5?auto=format&fit=crop&q=80&w=400', seller_name: 'Verger Intégré', seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100' },
+
+        // PINTEREST INSPIRED
+        { id: 701, cat: 'primary', name_fr: 'Tomates Grappe Fraîches', name_en: 'Fresh Vine Tomatoes', price: 180, img: 'https://images.unsplash.com/photo-1518977676601-b53f02ac6d31?auto=format&fit=crop&q=80&w=400', seller_name: 'Potager d\'Annaba', seller_img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100' },
+        { id: 702, cat: 'primary', name_fr: 'Petits Pois Tendres', name_en: 'Fresh Green Peas', price: 350, img: 'https://images.unsplash.com/photo-1589332200236-47a61d153284?auto=format&fit=crop&q=80&w=400', seller_name: 'Potager d\'Annaba', seller_img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100' },
+        { id: 703, cat: 'artisanal', name_fr: 'Fromage Emmental Affiné', name_en: 'Aged Emmental Cheese', price: 2100, img: 'https://images.unsplash.com/photo-1486299267070-83823f5448dd?auto=format&fit=crop&q=80&w=400', seller_name: 'Fromagerie Artisanale', seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100' },
+        { id: 704, cat: 'industrial', name_fr: 'Concentré de Tomate (Conserve)', name_en: 'Canned Tomato Paste', price: 150, img: 'https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&q=80&w=400', seller_name: 'Distributeur National', seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100' }
     ];
 
     function renderCategories() {

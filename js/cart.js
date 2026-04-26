@@ -197,7 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
             showCheckoutBtn.style.display = 'none';
             // Populate Wilayas
             const wSelect = document.getElementById('orderWilaya');
-            const wilayas = ["01 - Adrar", "02 - Chlef", "03 - Laghouat", "04 - Oum El Bouaghi", "05 - Batna", "06 - Béjaïa", "07 - Biskra", "08 - Béchar", "09 - Blida", "10 - Bouira", "11 - Tamanrasset", "12 - Tébessa", "13 - Tlemcen", "14 - Tiaret", "15 - Tizi Ouzou", "16 - Alger", "17 - Djelfa", "18 - Jijel", "19 - Sétif", "20 - Saïda", "21 - Skikda", "22 - Sidi Bel Abbès", "23 - Annaba", "24 - Guelma", "25 - Constantine", "26 - Médéa", "27 - Mostaganem", "28 - M'Sila", "29 - Mascara", "30 - Ouargla", "31 - Oran", "32 - El Bayadh", "33 - Illizi", "34 - Bordj Bou Arreridj", "35 - Boumerdès", "36 - El Tarf", "37 - Tindouf", "38 - Tissemsilt", "39 - El Oued", "40 - Khenchela", "41 - Souk Ahras", "42 - Tipaza", "43 - Mila", "44 - Aïn Defla", "45 - Naâma", "46 - Aïn Témouchent", "47 - Ghardaïa", "48 - Relizane", "49 - Timimoun", "50 - Bordj Badji Mokhtar", "51 - Ouled Djellal", "52 - Béni Abbès", "53 - In Salah", "54 - In Guezzam", "55 - Touggourt", "56 - Djanet", "57 - El M'Ghair", "58 - El Meniaa"];
+            const wilayas = ["23 - Annaba"];
             if (wSelect && wSelect.options.length <= 1) {
                 wilayas.forEach(w => {
                     const opt = document.createElement('option');
@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('confirmModal').classList.remove('show');
     };
 
-    window.confirmOrder = function () {
+    window.confirmOrder = async function () {
         const lang = localStorage.getItem('preferred-lang') || 'fr';
         const name = document.getElementById('orderFullname').value;
         const phone = document.getElementById('orderPhone').value;
@@ -232,7 +232,65 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // --- Use Custom Modal instead of confirm() ---
+        // --- Phone Validation (Algerian Format) ---
+        const phoneRegex = /^(05|06|07)\d{8}$/;
+        if (!phoneRegex.test(phone)) {
+            alert(lang === 'ar' ? "رقم الهاتف غير صالح. يجب أن يبدأ بـ 05 أو 06 أو 07 ويتكون من 10 أرقام." : "Numéro de téléphone invalide. Il doit commencer par 05, 06 ou 07 et contenir exactement 10 chiffres.");
+            return;
+        }
+
+        // --- PRO Address Validation (OpenStreetMap API) ---
+        const confirmBtn = document.querySelector('.confirm-order-btn');
+        const originalBtnText = confirmBtn.innerHTML;
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Vérification de l'adresse...`;
+
+        try {
+            // Search for the address in Algeria
+            const query = encodeURIComponent(`${address}, Algeria`);
+            const response = await fetch(`https://nominatim.openstreetmap.org/search?q=${query}&format=json&addressdetails=1&limit=1`);
+            const data = await response.json();
+
+            console.log("NutriScope Geocoding Result:", data);
+
+            let isAnnaba = false;
+            if (data && data.length > 0) {
+                const result = data[0].address;
+                const city = result.city || result.town || result.village || result.suburb || result.county || "";
+                const state = result.state || "";
+                const country = result.country || "";
+
+                // Check if the result is actually in Annaba (state or city/county field)
+                const inAnnaba = (city.toLowerCase().includes('annaba') || state.toLowerCase().includes('annaba'));
+                const inAlgeria = (country.toLowerCase() === 'algeria' || result.country_code === 'dz');
+
+                if (inAnnaba && inAlgeria) {
+                    isAnnaba = true;
+                }
+            }
+
+            if (!isAnnaba) {
+                alert(lang === 'fr' ? 
+                    "Erreur : Nous livrons uniquement dans la Wilaya d'Annaba. Votre adresse semble être en dehors de cette zone." : 
+                    "خطأ: نحن نقوم بالتوصيل في ولاية عنابة فقط. يبدو أن عنوانك خارج هذه المنطقة.");
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = originalBtnText;
+                return;
+            }
+
+        } catch (error) {
+            console.error("Geocoding error:", error);
+            // Fallback: If API fails, we block by default for safety
+            alert(lang === 'fr' ? "Erreur de connexion lors de la vérification de l'adresse. Veuillez réessayer." : "خطأ في الاتصال أثناء التحقق من العنوان. يرجى المحاولة مرة أخرى.");
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = originalBtnText;
+            return;
+        }
+
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = originalBtnText;
+
+        // --- Show Confirmation Modal ---
         const modal = document.getElementById('confirmModal');
         const modalBody = document.getElementById('confirmModalBody');
         const productsPrice = parseInt(document.getElementById('summarySubtotalHT').textContent.replace(/\D/g,'')) || 0;

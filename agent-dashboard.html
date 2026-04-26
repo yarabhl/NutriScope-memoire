@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Agent | NutriScope</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboards.css">
+    <script>
+        const _u = JSON.parse(localStorage.getItem('currentUser'));
+        if (!_u || _u.type !== 'agent') window.location.href = 'account.html';
+    </script>
+    <style>
+        :root {
+            --agent-primary: #1e3a5f;
+            --agent-accent: #3b82f6;
+            --agent-bg: #f0f4f8;
+        }
+        body { background: var(--agent-bg); }
+        .agent-page { padding: 24px 28px 80px; max-width: 1280px; margin: 0 auto; }
+        .agent-hero { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+        .agent-hero-icon {
+            width: 62px; height: 62px; border-radius: 18px;
+            background: linear-gradient(135deg, var(--agent-primary), var(--agent-accent));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.55rem; color: #fff; box-shadow: 0 10px 28px rgba(30,58,95,.3);
+        }
+        .agent-hero-text h2 { font-family: 'Playfair Display', serif; font-size: 1.75rem; color: var(--agent-primary); margin: 0; }
+        .agent-hero-text p { color: var(--text-light); margin: 0; font-size: .9rem; }
+        
+        .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+        .kpi-card {
+            background: #fff; padding: 24px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,.05);
+            display: flex; align-items: center; gap: 20px; border: 1.5px solid transparent;
+        }
+        .kpi-icon { width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+        .kpi-icon.blue { background: #eff6ff; color: #3b82f6; }
+        .kpi-icon.green { background: #f0fdf4; color: #22c55e; }
+        .kpi-icon.amber { background: #fffbeb; color: #f59e0b; }
+        .kpi-num { font-size: 1.8rem; font-weight: 800; color: var(--agent-primary); }
+        .kpi-label { font-size: .85rem; color: var(--text-light); }
+
+        .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+        .data-card { background: #fff; border-radius: 20px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,.05); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .card-header h3 { font-size: 1.15rem; color: var(--agent-primary); margin: 0; }
+        
+        .txt-green { color: #16a34a; font-weight: 700; }
+        .txt-red { color: #dc2626; font-weight: 700; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="brand">
+            <svg class="custom-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="gradGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#a3b18a" />
+                        <stop offset="30%" stop-color="#526315" />
+                        <stop offset="70%" stop-color="#3a4710" />
+                        <stop offset="100%" stop-color="#1a240f" />
+                    </linearGradient>
+                </defs>
+                <path d="M 160 170 C 150 150 140 140 120 130 C 80 110 50 140 40 100 C 30 60 60 30 100 25 C 140 20 175 55 170 100 C 165 145 130 175 100 175 C 70 175 40 155 35 120" fill="none" stroke="url(#gradGreen)" stroke-width="8" stroke-linecap="round" />
+                <path d="M 158 168 C 148 148 138 138 118 128 C 78 108 48 138 38 98 C 28 58 58 28 98 23 C 138 18 173 53 168 98 C 163 143 128 173 98 173 C 68 173 38 153 33 118" fill="none" stroke="#713f12" stroke-width="1.5" opacity="0.4" />
+                <g transform="translate(100, 115)">
+                    <text x="-25" y="0" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle">N</text>
+                    <text x="25" y="10" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle" style="text-shadow: -2px 0px 5px rgba(0,0,0,0.3);">S</text>
+                    <g transform="translate(-62, 10) rotate(-160) scale(1.5)">
+                        <path d="M 0 0 C -10 -5 -15 -20 0 -35 C 15 -20 10 -5 0 0 Z" fill="url(#gradGreen)" stroke="#1a240f" stroke-width="0.8" />
+                        <path d="M 0 0 L 0 -25 M 0 -15 L 8 -22 M 0 -15 L -8 -22" fill="none" stroke="#713f12" stroke-width="0.5" />
+                    </g>
+                </g>
+            </svg>
+            <div class="brand-text">
+                <h1><span class="nutri-text">Nutri</span><span class="scope-text">Scope</span></h1>
+                <div class="tagline">
+                    <span class="line"></span>
+                    <span class="text" data-i18n="tagline-text">NATURE & NUTRITION IN FOCUS</span>
+                    <span class="line"></span>
+                </div>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <ul id="main-nav-menu"></ul>
+            <div class="nav-separator"></div>
+            <ul id="secondary-nav-menu"></ul>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header">
+            <nav class="top-nav">
+                <ul>
+                    <li><a href="index.html"><i class="fa-solid fa-house"></i> <span data-i18n="nav-home">Accueil</span></a></li>
+                    <li><a href="contact.html"><i class="fa-solid fa-address-book"></i> <span data-i18n="nav-contact">Contact</span></a></li>
+                    <li><a href="faq.html"><i class="fa-solid fa-circle-question"></i> <span data-i18n="nav-faq">FAQ</span></a></li>
+                    <li class="nav-lang-dropdown">
+                        <a href="#"><i class="fa-solid fa-globe"></i> <span data-i18n="nav-lang">Langue</span> <i class="fa-solid fa-chevron-down" style="font-size: .7rem;"></i></a>
+                        <div class="lang-dropdown-content">
+                            <button class="lang-btn" data-lang="fr">Français</button>
+                            <button class="lang-btn" data-lang="en">English</button>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
+        <div class="agent-page">
+            <div class="agent-hero">
+                <div class="agent-hero-icon"><i class="fa-solid fa-briefcase"></i></div>
+                <div class="agent-hero-text">
+                    <h2 data-i18n="agent-dash-title">Tableau de Bord Agent</h2>
+                    <p data-i18n="agent-dash-desc">Suivi des encaissements et coordination des paiements.</p>
+                </div>
+            </div>
+
+            <div class="kpi-strip">
+                <div class="kpi-card">
+                    <div class="kpi-icon green"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div>
+                        <div class="kpi-num" id="statReceived">0 DZD</div>
+                        <div class="kpi-label" data-i18n="agent-stat-received">Reçu aujourd'hui</div>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon blue"><i class="fa-solid fa-check-double"></i></div>
+                    <div>
+                        <div class="kpi-num" id="statPaid">0</div>
+                        <div class="kpi-label" data-i18n="agent-stat-paid">Commandes payées</div>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon amber"><i class="fa-solid fa-clock"></i></div>
+                    <div>
+                        <div class="kpi-num" id="statPending">0</div>
+                        <div class="kpi-label" data-i18n="agent-stat-pending">Paiements en attente</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dash-grid">
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3 data-i18n="agent-hist-title">Activités Récentes</h3>
+                        <a href="agent-history.html" class="view-all" data-i18n="view-all">Voir tout</a>
+                    </div>
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="logi-th-date">Date</th>
+                                <th data-i18n="logi-th-status">Type</th>
+                                <th data-i18n="agent-actor">Acteur</th>
+                                <th data-i18n="agent-th-amount">Montant</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listHistory"></tbody>
+                    </table>
+                </div>
+                
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3 data-i18n="agent-collect-title">À encaisser</h3>
+                    </div>
+                    <div id="quickPayments">
+                        <table class="modern-table small">
+                            <tbody id="listPayments"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="js/script.js"></script>
+<script src="js/agent.js"></script>
+</body>
+</html>
