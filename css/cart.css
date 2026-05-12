@@ -370,18 +370,49 @@ body {
     }
 }
 
-/* --- Premium Order Success --- */
+/* --- Tracking Service Modal & Success Polish --- */
+.tracking-service-modal {
+    max-width: 450px !important;
+}
+
+.price-breakdown {
+    margin: 20px 0;
+}
+
 .order-success-premium {
     background: white;
     border-radius: 12px;
     box-shadow: 0 20px 40px rgba(0,0,0,0.05);
     margin: 20px auto;
     max-width: 800px;
-    border: 1px solid #f0f0f0;
+    border: 2px solid var(--shein-border);
+    animation: fadeInUp 0.8s ease-out;
 }
 
-.success-icon-wrapper {
-    animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+.order-success-premium h3 {
+    font-family: 'Playfair Display', serif;
+    color: var(--dark);
+}
+
+.tracking-service-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--primary);
+    color: white;
+    padding: 15px 30px;
+    border-radius: 30px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(82, 99, 21, 0.2);
+}
+
+.tracking-service-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(82, 99, 21, 0.3);
 }
 
 @keyframes scaleIn {
@@ -392,13 +423,4 @@ body {
 @keyframes fadeInUp {
     from { transform: translateY(20px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
-}
-
-.order-success-premium .checkout-btn {
-    transition: all 0.3s ease;
-}
-
-.order-success-premium .checkout-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(82, 99, 21, 0.2);
 }

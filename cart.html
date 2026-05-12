@@ -225,6 +225,26 @@
         </div>
     </div>
 
+    <!-- Tracking Service Modal (Optional) -->
+    <div id="trackingServiceModal" class="modal-overlay">
+        <div class="modal-content tracking-service-modal">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-map-location-dot"></i> <span data-i18n="tracking-service-title">Service de Suivi Premium</span></h3>
+                <button class="close-modal" onclick="closeTrackingModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="trackingModalBody">
+                <p style="margin-bottom: 20px; color: var(--text-light);">Activez le suivi en temps réel pour savoir exactement où se trouve votre colis à chaque étape.</p>
+                <div class="price-breakdown" id="trackingPriceBreakdown">
+                    <!-- Price breakdown will be injected here -->
+                </div>
+            </div>
+            <div class="modal-footer" style="flex-direction: column; gap: 10px;">
+                <button class="btn-primary" style="width: 100%;" id="btnConfirmTracking" onclick="confirmTrackingService()">Activer le suivi et Confirmer</button>
+                <button class="btn-secondary" style="width: 100%; border: none;" onclick="closeTrackingModal()">Continuer sans suivi (Gratuit)</button>
+            </div>
+        </div>
+    </div>
+
     <script src="js/script.js"></script>
     <script src="js/cart.js"></script>
 </body>

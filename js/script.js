@@ -241,7 +241,34 @@ const translations = {
         "placeholder-desc": "Racontez comment ce produit est fabriqué, son origine et ses bienfaits...",
         "btn-preview": "Aperçu",
         "btn-cancel": "Annuler",
-        "btn-publish": "Ajouter le Produit"
+        "btn-publish": "Ajouter le Produit",
+        "add-product-subtitle": "Ajoutez facilement vos produits locaux et naturels.",
+        "wh-search-placeholder": "Nom du client ou #ID...",
+        "wh-filter-all": "Tout",
+        "wh-filter-waiting": "En attente",
+        "wh-filter-prep": "Préparation",
+        "wh-filter-ready": "Prêtes",
+        "wh-details-title": "Détails commande",
+        "wh-empty-title": "Sélectionnez une commande",
+        "wh-empty-desc": "Cliquez sur une carte à gauche pour afficher les détails.",
+        "wh-label-client": "Client",
+        "wh-label-phone": "Téléphone",
+        "wh-label-address": "Adresse",
+        "wh-label-payment": "Paiement",
+        "wh-label-cod": "À la livraison",
+        "wh-items-header": "Produits commandés",
+        "wh-status-change": "Changer le statut de la commande :",
+        "wh-status-waiting": "En attente",
+        "wh-status-packing": "En préparation",
+        "wh-status-ready": "Prête pour livraison",
+        "wh-status-shipped": "En livraison",
+        "wh-btn-start": "Commencer préparation",
+        "wh-btn-ready": "Commande prête",
+        "wh-btn-shipped": "Colis remis",
+        "wh-card-order": "Commande",
+        "wh-card-client": "Client",
+        "wh-card-products": "produits",
+        "sidebar-certs": "Demandes Certificats"
     },
     en: {
         "search-placeholder": "Search healthy products, honey, olives...",
@@ -382,6 +409,7 @@ const translations = {
         "btn-preview": "Preview",
         "btn-cancel": "Cancel",
         "btn-publish": "Add Product",
+        "add-product-subtitle": "Easily add your local and natural products.",
         "sidebar-wh-orders": "Prepare Orders",
         "wh-orders-title": "Prepare Orders",
         "wh-orders-desc": "Orders sent by logistics — Annaba",
@@ -480,7 +508,33 @@ const translations = {
         "agent-dist-title": "Gain Distribution",
         "agent-dist-desc": "Validate money distribution to all actors.",
         "agent-hist-title": "Transaction History",
-        "agent-hist-desc": "All past financial operations."
+        "agent-hist-desc": "All past financial operations.",
+        "wh-search-placeholder": "Customer name or #ID...",
+        "wh-filter-all": "All",
+        "wh-filter-waiting": "Waiting",
+        "wh-filter-prep": "Preparation",
+        "wh-filter-ready": "Ready",
+        "wh-details-title": "Order Details",
+        "wh-empty-title": "Select an Order",
+        "wh-empty-desc": "Click on a card on the left to display details.",
+        "wh-label-client": "Customer",
+        "wh-label-phone": "Phone",
+        "wh-label-address": "Address",
+        "wh-label-payment": "Payment",
+        "wh-label-cod": "On delivery",
+        "wh-items-header": "Ordered Products",
+        "wh-status-change": "Change order status:",
+        "wh-status-waiting": "Waiting",
+        "wh-status-packing": "Preparing",
+        "wh-status-ready": "Ready for delivery",
+        "wh-status-shipped": "In delivery",
+        "wh-btn-start": "Start preparation",
+        "wh-btn-ready": "Order ready",
+        "wh-btn-shipped": "Parcel handed over",
+        "wh-card-order": "Order",
+        "wh-card-client": "Customer",
+        "wh-card-products": "products",
+        "sidebar-certs": "Certificate Requests"
     }
 };
 
@@ -574,6 +628,7 @@ function renderRoleBasedNavigation() {
         menuStructure.push(
             { href: 'my-products.html', icon: 'fa-boxes-stacked', label: 'sidebar-products', fallback: 'Mes Produits' },
             { href: 'add-product.html', icon: 'fa-plus-circle', label: 'sidebar-add-product', fallback: 'Mettre en vente' },
+            { href: 'producer-certificates.html', icon: 'fa-certificate', label: 'sidebar-certs', fallback: 'Demandes Certificats' },
             { href: 'sales.html', icon: 'fa-chart-line', label: 'sidebar-sales', fallback: 'Mes Ventes' }
         );
     }
@@ -599,10 +654,7 @@ function renderRoleBasedNavigation() {
     // Agent Items
     if (role === 'agent') {
         menuStructure.push(
-            { href: 'agent-dashboard.html', icon: 'fa-chart-pie', label: 'sidebar-agent-dash', fallback: 'Dashboard Agent' },
-            { href: 'agent-payments.html', icon: 'fa-cash-register', label: 'sidebar-agent-pay', fallback: 'Collecte' },
-            { href: 'agent-distribution.html', icon: 'fa-hand-holding-dollar', label: 'sidebar-agent-dist', fallback: 'Répartition' },
-            { href: 'agent-history.html', icon: 'fa-clock-rotate-left', label: 'sidebar-agent-hist', fallback: 'Historique' }
+            { href: 'agent-dashboard.html', icon: 'fa-chart-pie', label: 'sidebar-agent-dash', fallback: 'Dashboard Agent' }
         );
     }
 

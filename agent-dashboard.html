@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Agent | NutriScope</title>
+    <title>Dashboard Financier | NutriScope</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
@@ -13,170 +13,356 @@
         if (!_u || _u.type !== 'agent') window.location.href = 'account.html';
     </script>
     <style>
-        :root {
-            --agent-primary: #1e3a5f;
-            --agent-accent: #3b82f6;
-            --agent-bg: #f0f4f8;
-        }
-        body { background: var(--agent-bg); }
-        .agent-page { padding: 24px 28px 80px; max-width: 1280px; margin: 0 auto; }
-        .agent-hero { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
-        .agent-hero-icon {
-            width: 62px; height: 62px; border-radius: 18px;
-            background: linear-gradient(135deg, var(--agent-primary), var(--agent-accent));
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.55rem; color: #fff; box-shadow: 0 10px 28px rgba(30,58,95,.3);
-        }
-        .agent-hero-text h2 { font-family: 'Playfair Display', serif; font-size: 1.75rem; color: var(--agent-primary); margin: 0; }
-        .agent-hero-text p { color: var(--text-light); margin: 0; font-size: .9rem; }
-        
-        .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
-        .kpi-card {
-            background: #fff; padding: 24px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,.05);
-            display: flex; align-items: center; gap: 20px; border: 1.5px solid transparent;
-        }
-        .kpi-icon { width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
-        .kpi-icon.blue { background: #eff6ff; color: #3b82f6; }
-        .kpi-icon.green { background: #f0fdf4; color: #22c55e; }
-        .kpi-icon.amber { background: #fffbeb; color: #f59e0b; }
-        .kpi-num { font-size: 1.8rem; font-weight: 800; color: var(--agent-primary); }
-        .kpi-label { font-size: .85rem; color: var(--text-light); }
+        /* ══════════════════════════════════════════════════
+           AGENT FINANCIER DASHBOARD — 3 BLOCS STRUCTURE
+           ══════════════════════════════════════════════════ */
 
-        .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
-        .data-card { background: #fff; border-radius: 20px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,.05); }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .card-header h3 { font-size: 1.15rem; color: var(--agent-primary); margin: 0; }
+        .fin-page {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            padding: 20px 30px;
+        }
+
+        /* --- BLOC 1: STATISTIQUES (KPIs) --- */
+        .fin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border: 1px solid #eef2f6;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .stat-icon.green  { background: #f0fdf4; color: #16a34a; }
+        .stat-icon.blue   { background: #eff6ff; color: #2563eb; }
+        .stat-icon.orange { background: #fff7ed; color: #ea580c; }
+        .stat-icon.purple { background: #faf5ff; color: #9333ea; }
+        .stat-icon.gray   { background: #f8fafc; color: #64748b; }
+
+        .stat-value { font-size: 1.3rem; font-weight: 800; color: #1e293b; }
+        .stat-label { font-size: 0.75rem; font-weight: 600; color: #94a3b8; text-transform: uppercase; }
+
+        /* --- MAIN AREA: SPLIT VIEW (List | Details) --- */
+        .fin-main-split {
+            display: grid;
+            grid-template-columns: 40% 60%;
+            gap: 25px;
+            height: calc(100vh - 280px);
+        }
+
+        /* --- BLOC 2: LISTE PAIEMENTS (Centre) --- */
+        .payment-list-pane {
+            background: #fff;
+            border-radius: 24px;
+            border: 1px solid #eef2f6;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+        }
+
+        .list-header {
+            padding: 20px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+        }
+
+        .list-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .payment-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 1.5px solid #eef2f6;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .payment-card:hover { transform: translateY(-2px); border-color: #cbd5e1; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .payment-card.active { border-color: #3b82f6; background: #eff6ff; }
+
+        .pay-card-top { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .pay-id { font-weight: 800; color: #1e293b; font-size: 0.9rem; }
+        .pay-amount { font-weight: 900; color: #1e293b; }
+        .pay-client { font-size: 0.85rem; color: #64748b; font-weight: 600; }
+        .pay-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .pay-delivery { font-size: 0.75rem; color: #94a3b8; }
+
+        /* --- BLOC 3: DÉTAILS PAIEMENT (Droite) --- */
+        .payment-details-pane {
+            background: #fff;
+            border-radius: 24px;
+            border: 1px solid #eef2f6;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+        }
+
+        .details-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid #f1f5f9;
+            background: #f8fafc;
+        }
+
+        .details-body { flex: 1; overflow-y: auto; padding: 30px; }
         
-        .txt-green { color: #16a34a; font-weight: 700; }
-        .txt-red { color: #dc2626; font-weight: 700; }
+        .breakdown-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        .breakdown-table td { padding: 12px 0; border-bottom: 1px dashed #e2e8f0; }
+        .breakdown-table tr:last-child td { border-bottom: none; }
+        .breakdown-label { color: #64748b; font-weight: 600; }
+        .breakdown-value { text-align: right; font-weight: 800; color: #1e293b; }
+        .breakdown-total { font-size: 1.4rem; font-weight: 900; color: #10b981; }
+
+        .details-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-fin {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-family: 'Outfit';
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-confirm { background: #10b981; color: #fff; }
+        .btn-issue   { background: #ef4444; color: #fff; }
+        .btn-driver  { background: #3b82f6; color: #fff; }
+
+        .btn-fin:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+        /* Pills */
+        .pill { padding: 4px 10px; border-radius: 8px; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; }
+        .pill-green  { background: #f0fdf4; color: #16a34a; }
+        .pill-orange { background: #fff7ed; color: #ea580c; }
+        .pill-red    { background: #fef2f2; color: #dc2626; }
+
+        .empty-state {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100%; color: #94a3b8; text-align: center;
+        }
+        .empty-state i { font-size: 3rem; opacity: 0.2; margin-bottom: 15px; }
+
+        @media (max-width: 1024px) {
+            .fin-stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .fin-main-split { grid-template-columns: 1fr; height: auto; }
+        }
     </style>
 </head>
 <body>
-<div class="app-container">
-    <aside class="sidebar">
-        <div class="brand">
-            <svg class="custom-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="gradGreen" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#a3b18a" />
-                        <stop offset="30%" stop-color="#526315" />
-                        <stop offset="70%" stop-color="#3a4710" />
-                        <stop offset="100%" stop-color="#1a240f" />
-                    </linearGradient>
-                </defs>
-                <path d="M 160 170 C 150 150 140 140 120 130 C 80 110 50 140 40 100 C 30 60 60 30 100 25 C 140 20 175 55 170 100 C 165 145 130 175 100 175 C 70 175 40 155 35 120" fill="none" stroke="url(#gradGreen)" stroke-width="8" stroke-linecap="round" />
-                <path d="M 158 168 C 148 148 138 138 118 128 C 78 108 48 138 38 98 C 28 58 58 28 98 23 C 138 18 173 53 168 98 C 163 143 128 173 98 173 C 68 173 38 153 33 118" fill="none" stroke="#713f12" stroke-width="1.5" opacity="0.4" />
-                <g transform="translate(100, 115)">
-                    <text x="-25" y="0" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle">N</text>
-                    <text x="25" y="10" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle" style="text-shadow: -2px 0px 5px rgba(0,0,0,0.3);">S</text>
-                    <g transform="translate(-62, 10) rotate(-160) scale(1.5)">
-                        <path d="M 0 0 C -10 -5 -15 -20 0 -35 C 15 -20 10 -5 0 0 Z" fill="url(#gradGreen)" stroke="#1a240f" stroke-width="0.8" />
-                        <path d="M 0 0 L 0 -25 M 0 -15 L 8 -22 M 0 -15 L -8 -22" fill="none" stroke="#713f12" stroke-width="0.5" />
+    <div class="app-container">
+        <!-- ░░ SIDEBAR ░░ -->
+        <aside class="sidebar">
+            <div class="brand">
+                <svg class="custom-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="gradGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#a3b18a" />
+                            <stop offset="30%" stop-color="#526315" />
+                            <stop offset="70%" stop-color="#3a4710" />
+                            <stop offset="100%" stop-color="#1a240f" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M 160 170 C 150 150 140 140 120 130 C 80 110 50 140 40 100 C 30 60 60 30 100 25 C 140 20 175 55 170 100 C 165 145 130 175 100 175 C 70 175 40 155 35 120" fill="none" stroke="url(#gradGreen)" stroke-width="8" stroke-linecap="round" />
+                    <g transform="translate(100, 115)">
+                        <text x="-25" y="0" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle">N</text>
+                        <text x="25" y="10" font-family="'Playfair Display', serif" font-weight="900" font-size="80" fill="url(#gradGreen)" text-anchor="middle">S</text>
                     </g>
-                </g>
-            </svg>
-            <div class="brand-text">
-                <h1><span class="nutri-text">Nutri</span><span class="scope-text">Scope</span></h1>
-                <div class="tagline">
-                    <span class="line"></span>
-                    <span class="text" data-i18n="tagline-text">NATURE & NUTRITION IN FOCUS</span>
-                    <span class="line"></span>
+                </svg>
+                <div class="brand-text">
+                    <h1><span class="nutri-text">Nutri</span><span class="scope-text">Scope</span></h1>
                 </div>
             </div>
-        </div>
-        <nav class="nav-menu">
-            <ul id="main-nav-menu"></ul>
-            <div class="nav-separator"></div>
-            <ul id="secondary-nav-menu"></ul>
-        </nav>
-    </aside>
-
-    <main class="main-content">
-        <header class="top-header">
-            <nav class="top-nav">
-                <ul>
-                    <li><a href="index.html"><i class="fa-solid fa-house"></i> <span data-i18n="nav-home">Accueil</span></a></li>
-                    <li><a href="contact.html"><i class="fa-solid fa-address-book"></i> <span data-i18n="nav-contact">Contact</span></a></li>
-                    <li><a href="faq.html"><i class="fa-solid fa-circle-question"></i> <span data-i18n="nav-faq">FAQ</span></a></li>
-                    <li class="nav-lang-dropdown">
-                        <a href="#"><i class="fa-solid fa-globe"></i> <span data-i18n="nav-lang">Langue</span> <i class="fa-solid fa-chevron-down" style="font-size: .7rem;"></i></a>
-                        <div class="lang-dropdown-content">
-                            <button class="lang-btn" data-lang="fr">Français</button>
-                            <button class="lang-btn" data-lang="en">English</button>
-                        </div>
-                    </li>
-                </ul>
+            <nav class="nav-menu">
+                <ul id="main-nav-menu"></ul>
+                <div class="nav-separator"></div>
+                <ul id="secondary-nav-menu"></ul>
             </nav>
-        </header>
+        </aside>
 
-        <div class="agent-page">
-            <div class="agent-hero">
-                <div class="agent-hero-icon"><i class="fa-solid fa-briefcase"></i></div>
-                <div class="agent-hero-text">
-                    <h2 data-i18n="agent-dash-title">Tableau de Bord Agent</h2>
-                    <p data-i18n="agent-dash-desc">Suivi des encaissements et coordination des paiements.</p>
+        <main class="main-content">
+            <!-- ░░ HEADER ░░ -->
+            <header class="top-header">
+                <nav class="top-nav">
+                    <ul>
+                        <li><a href="index.html"><i class="fa-solid fa-house"></i> <span>Accueil</span></a></li>
+                        <li><a href="contact.html"><i class="fa-solid fa-address-book"></i> <span>Contact</span></a></li>
+                        <li><a href="faq.html"><i class="fa-solid fa-circle-question"></i> <span>FAQ</span></a></li>
+                        <li class="nav-lang-dropdown">
+                            <a href="#"><i class="fa-solid fa-globe"></i> <span>Langue</span> <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+                            <div class="lang-dropdown-content">
+                                <button class="lang-btn" data-lang="fr">Français</button>
+                                <button class="lang-btn" data-lang="en">English</button>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+            </header>
+
+            <!-- ░░ CENTRAL CONTENT ░░ -->
+            <div class="fin-page">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2 style="margin:0; font-family:'Outfit'; font-weight:900; color:#1e293b; font-size:1.8rem;">
+                        <i class="fa-solid fa-wallet" style="color:#3b82f6; margin-right:10px;"></i>
+                        Gestion Financière
+                    </h2>
+                    <div style="font-size:0.85rem; color:#64748b; font-weight:600;">
+                        Agent : <span id="agentName" style="color:#1e293b;">Chargement...</span>
+                    </div>
+                </div>
+
+                <!-- BLOC 1: STATISTIQUES -->
+                <div class="fin-stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fa-solid fa-calendar-day"></i></div>
+                        <div class="stat-value" id="statDay">0 DA</div>
+                        <div class="stat-label">Total Jour</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="fa-solid fa-calendar-week"></i></div>
+                        <div class="stat-value" id="statWeek">0 DA</div>
+                        <div class="stat-label">Total Semaine</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange"><i class="fa-solid fa-percent"></i></div>
+                        <div class="stat-value" id="statComm">0 DA</div>
+                        <div class="stat-label">Commissions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple"><i class="fa-solid fa-truck"></i></div>
+                        <div class="stat-value" id="statDrivers">0 DA</div>
+                        <div class="stat-label">À Payer Livreurs</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon gray"><i class="fa-solid fa-receipt"></i></div>
+                        <div class="stat-value" id="statCount">0</div>
+                        <div class="stat-label">Transactions</div>
+                    </div>
+                </div>
+
+                <div class="fin-main-split">
+                    <!-- BLOC 2: LISTE DES PAIEMENTS -->
+                    <div class="payment-list-pane">
+                        <div class="list-header">
+                            <h3 style="margin:0; font-size:1rem; font-weight:800; color:#1e293b;">Flux de Paiements</h3>
+                            <div style="display:flex; gap:5px;">
+                                <button class="pill pill-gray" style="cursor:pointer; border:none;" onclick="setFilter('all')">Tout</button>
+                                <button class="pill pill-orange" style="cursor:pointer; border:none;" onclick="setFilter('pending')">À régler</button>
+                            </div>
+                        </div>
+                        <div class="list-scroll" id="paymentList">
+                            <!-- Cards injected here -->
+                        </div>
+                    </div>
+
+                    <!-- BLOC 3: DÉTAILS PAIEMENT -->
+                    <div class="payment-details-pane">
+                        <div class="empty-state" id="emptyState">
+                            <i class="fa-solid fa-magnifying-glass-dollar"></i>
+                            <h3>Détails du paiement</h3>
+                            <p>Sélectionnez une transaction pour voir la répartition.</p>
+                        </div>
+
+                        <div id="detailsContent" style="display:none; height:100%; flex-direction:column;">
+                            <div class="details-header">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <h3 id="detOrderId" style="margin:0; font-family:'Outfit'; font-weight:900; font-size:1.3rem;">Commande #1205</h3>
+                                    <span id="detStatus" class="pill pill-orange">En attente</span>
+                                </div>
+                                <div style="margin-top:15px; display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                                    <div>
+                                        <div style="font-size:0.7rem; color:#94a3b8; text-transform:uppercase;">Client</div>
+                                        <div id="detClient" style="font-weight:700; color:#1e293b;">Aya</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size:0.7rem; color:#94a3b8; text-transform:uppercase;">Méthode</div>
+                                        <div style="font-weight:700; color:#1e293b;">Cash à la livraison</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="details-body">
+                                <table class="breakdown-table">
+                                    <tr>
+                                        <td class="breakdown-label">Montant Produits</td>
+                                        <td class="breakdown-value" id="detBase">0 DA</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="breakdown-label">Frais de Livraison</td>
+                                        <td class="breakdown-value" id="detDelivery">0 DA</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="breakdown-label">Commission NutriScope (5%)</td>
+                                        <td class="breakdown-value" id="detComm" style="color:#ea580c;">- 0 DA</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="breakdown-label">Part Livreur</td>
+                                        <td class="breakdown-value" id="detDriver" style="color:#3b82f6;">- 0 DA</td>
+                                    </tr>
+                                    <tr style="border-top: 2px solid #f1f5f9;">
+                                        <td class="breakdown-label" style="font-weight:900; color:#1e293b; font-size:1.1rem;">Total à encaisser</td>
+                                        <td class="breakdown-value breakdown-total" id="detTotal">0 DA</td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <div class="details-footer">
+                                <button class="btn-fin btn-confirm" onclick="actionPayment('paid')">
+                                    <i class="fa-solid fa-check"></i> Confirmer Paiement
+                                </button>
+                                <button class="btn-fin btn-issue" onclick="actionPayment('issue')">
+                                    <i class="fa-solid fa-triangle-exclamation"></i> Signaler Problème
+                                </button>
+                                <button class="btn-fin btn-driver" onclick="actionPayment('pay-driver')">
+                                    <i class="fa-solid fa-paper-plane"></i> Payer Livreur
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
+        </main>
+    </div>
 
-            <div class="kpi-strip">
-                <div class="kpi-card">
-                    <div class="kpi-icon green"><i class="fa-solid fa-sack-dollar"></i></div>
-                    <div>
-                        <div class="kpi-num" id="statReceived">0 DZD</div>
-                        <div class="kpi-label" data-i18n="agent-stat-received">Reçu aujourd'hui</div>
-                    </div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-icon blue"><i class="fa-solid fa-check-double"></i></div>
-                    <div>
-                        <div class="kpi-num" id="statPaid">0</div>
-                        <div class="kpi-label" data-i18n="agent-stat-paid">Commandes payées</div>
-                    </div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-icon amber"><i class="fa-solid fa-clock"></i></div>
-                    <div>
-                        <div class="kpi-num" id="statPending">0</div>
-                        <div class="kpi-label" data-i18n="agent-stat-pending">Paiements en attente</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="dash-grid">
-                <div class="data-card">
-                    <div class="card-header">
-                        <h3 data-i18n="agent-hist-title">Activités Récentes</h3>
-                        <a href="agent-history.html" class="view-all" data-i18n="view-all">Voir tout</a>
-                    </div>
-                    <table class="modern-table">
-                        <thead>
-                            <tr>
-                                <th data-i18n="logi-th-date">Date</th>
-                                <th data-i18n="logi-th-status">Type</th>
-                                <th data-i18n="agent-actor">Acteur</th>
-                                <th data-i18n="agent-th-amount">Montant</th>
-                            </tr>
-                        </thead>
-                        <tbody id="listHistory"></tbody>
-                    </table>
-                </div>
-                
-                <div class="data-card">
-                    <div class="card-header">
-                        <h3 data-i18n="agent-collect-title">À encaisser</h3>
-                    </div>
-                    <div id="quickPayments">
-                        <table class="modern-table small">
-                            <tbody id="listPayments"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
-</div>
-
-<script src="js/script.js"></script>
-<script src="js/agent.js"></script>
+    <script src="js/script.js"></script>
+    <script src="js/agent.js"></script>
 </body>
 </html>

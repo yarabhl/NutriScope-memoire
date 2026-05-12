@@ -43,9 +43,9 @@ class ReviewsManager {
             this.renderReviewForm(formContainer);
         } else {
             formContainer.innerHTML = `
-                <div class="restricted-msg">
-                    <i class="fa-solid fa-circle-info"></i> 
-                    ${this.lang === 'en' ? 'Only verified buyers can leave a review.' : 'Seuls les acheteurs vérifiés peuvent laisser un avis.'}
+                <div class="restricted-msg purchase-required">
+                    <i class="fa-solid fa-basket-shopping"></i> 
+                    ${this.lang === 'en' ? 'Buy this product to leave a review' : 'Achetez ce produit pour laisser un avis'}
                 </div>
             `;
         }
@@ -55,13 +55,20 @@ class ReviewsManager {
         const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
         const userEmail = this.currentUser.email || this.currentUser.username;
         
-        // Find orders belonging to the current user
-        const myOrders = userOrders.filter(order => order.userId === userEmail);
-        
-        // Check if any order contains this product ID
-        return myOrders.some(order => 
-            order.items.some(item => item.id == this.productId)
+        // Find orders belonging to the current user that are DELIVERED
+        const myDeliveredOrders = userOrders.filter(order => 
+            order.userId === userEmail && order.status === 'delivered'
         );
+        
+        // Check if any delivered order contains this product ID
+        return myDeliveredOrders.some(order => 
+            order.items.some(item => item.id == this.productId || item.name === this.getProductNameFromMeta())
+        );
+    }
+
+    getProductNameFromMeta() {
+        // Helper to get product name from the page title or a specific element if ID is not enough
+        return document.querySelector('.product-title')?.textContent.trim() || '';
     }
 
     renderReviewForm(container) {

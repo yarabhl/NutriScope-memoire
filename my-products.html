@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mes Produits | NutriScope</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/my-products.css">
@@ -103,46 +104,52 @@
                             <div class="lang-dropdown-content">
                                 <button class="lang-btn" data-lang="fr">Français</button>
                                 <button class="lang-btn" data-lang="en">English</button>
-
                             </div>
                         </li>
                     </ul>
                 </nav>
             </header>
 
-            <section class="management-container" style="padding-top: 30px;">
-                <div class="stats-overview">
-                    <div class="stat-card">
-                        <span id="totalProducts">0</span>
-                        <p data-i18n="p-total-products">Total produits</p>
+            <section class="management-container">
+                <!-- Header Stats & Actions -->
+                <div class="header-section">
+                    <div class="header-title">
+                        <h2 data-i18n="producer-products-title">Mes Produits</h2>
+                        <div class="total-badge"><span id="totalProductsCount">0</span> produits</div>
+                    </div>
+                    <div class="header-actions">
+                        <a href="add-product.html" class="add-btn-premium">
+                            <i class="fa-solid fa-plus"></i> <span data-i18n="btn-add-product">Ajouter un Produit</span>
+                        </a>
                     </div>
                 </div>
 
-                <div class="table-card">
-                    <div class="card-header">
-                        <h2 data-i18n="sidebar-dashboard">Tableau de Bord</h2>
-                        <div class="table-search">
-                            <i class="fa-solid fa-search"></i>
-                            <input type="text" id="searchProducts" data-i18n="search-myproducts" placeholder="Rechercher un produit...">
-                        </div>
-                    </div>
+                <!-- Global Alerts -->
+                <div id="alertsContainer" class="alerts-container">
+                    <!-- Dynamic alerts (low stock, rupture, etc.) injected here -->
+                </div>
 
-                    <div class="table-responsive">
-                        <table id="productsTable">
-                            <thead>
-                                <tr>
-                                    <th data-i18n="th-product">Produit</th>
-                                    <th data-i18n="th-category">Catégorie</th>
-                                    <th data-i18n="th-price">Prix</th>
-                                    <th data-i18n="th-stock">Stock</th>
-                                    <th data-i18n="th-date">Date d'ajout</th>
-                                    <th data-i18n="th-actions">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="productsTableBody">
-                                <!-- Data will be injected here -->
-                            </tbody>
-                        </table>
+                <!-- Search & Filters -->
+                <div class="filter-section">
+                    <div class="search-box">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="searchProducts" placeholder="Rechercher un produit..." data-i18n="placeholder-search-products">
+                    </div>
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all" data-i18n="filter-all">Tout</button>
+                        <button class="filter-tab" data-filter="available" data-i18n="filter-available">Disponible</button>
+                        <button class="filter-tab" data-filter="out" data-i18n="filter-out">Rupture</button>
+                        <button class="filter-tab" data-filter="pending" data-i18n="filter-pending">En attente</button>
+                        <button class="filter-tab" data-filter="promo" data-i18n="filter-promo">Promotions</button>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                <div id="productsGrid" class="products-grid">
+                    <!-- Modern cards will be injected here -->
+                    <div class="loading-state">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <p>Chargement de vos produits...</p>
                     </div>
                 </div>
             </section>

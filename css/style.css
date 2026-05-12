@@ -330,17 +330,23 @@ body {
 }
 
 .top-nav {
-    background: rgba(255, 255, 255, 0.4);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    padding: 10px 20px;
-    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    padding: 12px 30px;
+    border-radius: 40px;
     display: flex;
     justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
     position: relative;
     z-index: 3000;
+    transition: all 0.3s ease;
+}
+
+.top-nav:hover {
+    background: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 15px 40px rgba(82, 99, 21, 0.08);
 }
 
 .top-nav ul {
@@ -353,22 +359,33 @@ body {
     text-decoration: none;
     color: var(--text);
     font-weight: 600;
-    font-size: 0.9rem;
-    transition: all 0.3s;
+    font-size: 0.95rem;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     display: flex;
     align-items: center;
     gap: 8px;
+    position: relative;
+}
+
+.top-nav a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--primary);
+    transition: width 0.3s ease;
+    border-radius: 2px;
 }
 
 .top-nav a:hover {
     color: var(--primary);
-    transform: translateY(-2px);
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .top-nav a i {
     color: var(--primary-light);
-    font-size: 1rem;
+    font-size: 1.1rem;
 }
 
 /* Language Dropdown in Top Nav */

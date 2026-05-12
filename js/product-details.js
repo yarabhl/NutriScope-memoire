@@ -138,9 +138,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     <p class="product-story">${story}</p>
 
-                    <button class="cta-btn buy-btn add-to-cart" data-name="${name}" data-price="${product.price}" data-image="${product.img}" title="${lang === 'fr' ? 'Ajouter au Panier' : 'Add to Cart'}">
-                        <i class="fa-solid fa-cart-plus"></i>
-                    </button>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <button class="cta-btn buy-btn add-to-cart" data-name="${name}" data-price="${product.price}" data-image="${product.img}" title="${lang === 'fr' ? 'Ajouter au Panier' : 'Add to Cart'}">
+                            <i class="fa-solid fa-cart-plus"></i>
+                        </button>
+                        <button class="cta-btn cert-req-btn" onclick="requestBioCertificate(${product.id}, '${name}')" style="background:#10b981; color:white; border:none; padding:12px 20px; border-radius:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-certificate"></i> Demander Certificat Bio
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -225,3 +230,40 @@ document.addEventListener('DOMContentLoaded', () => {
         container.innerHTML = `<div class="error-msg">Produit non trouvé. <a href="shop.html">Retour à la boutique</a></div>`;
     }
 });
+
+/**
+ * Handle Bio Certificate Request
+ */
+window.requestBioCertificate = function(productId, productName) {
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    if (!user || user.type !== 'client') {
+        window.showNotification("Veuillez vous connecter en tant que client pour demander un certificat.", "info");
+        return;
+    }
+
+    const requests = JSON.parse(localStorage.getItem('certRequests') || '[]');
+    
+    // Check if already requested
+    const existing = requests.find(r => r.productId === productId && r.clientEmail === user.email);
+    if (existing) {
+        window.showNotification("Vous avez déjà demandé un certificat pour ce produit.", "warning");
+        return;
+    }
+
+    const newRequest = {
+        id: 'CERT-' + Date.now(),
+        productId: productId,
+        productName: productName,
+        clientName: user.name,
+        clientEmail: user.email,
+        date: new Date().toISOString(),
+        status: 'pending',
+        origin: 'Algérie (Région Nord)',
+        quantity: 'N/A' // Could be tied to an actual order later
+    };
+
+    requests.push(newRequest);
+    localStorage.setItem('certRequests', JSON.stringify(requests));
+    
+    window.showNotification("Demande de certificat envoyée au producteur !", "success");
+};

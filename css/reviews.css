@@ -170,4 +170,20 @@
     border-radius: 10px;
     color: #92400e;
     font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.restricted-msg.purchase-required {
+    background: #f0fdf4;
+    border: 1px solid #dcfce7;
+    color: #166534;
+    font-weight: 600;
+}
+
+.restricted-msg.purchase-required i {
+    font-size: 1.2rem;
+    color: var(--primary);
 }

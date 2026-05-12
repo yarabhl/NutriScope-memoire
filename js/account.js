@@ -812,6 +812,32 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (sectionTitle) sectionTitle.textContent = "Gestion des Stocks";
                     document.getElementById('labelMyProducts').textContent = "Articles";
                     document.getElementById('labelMySales').textContent = "Mouvements";
+                } else if (user.type === 'agent') {
+                    if (sectionTitle) sectionTitle.textContent = "Gestion Financière";
+                    document.getElementById('labelMyProducts').textContent = "Paiements réglés";
+                    document.getElementById('labelMySales').textContent    = "Commissions DA";
+
+                    // ── Compute real agent stats ──
+                    const allOrdersA = JSON.parse(localStorage.getItem('userOrders') || '[]');
+                    const paidOrders = allOrdersA.filter(o => o.paymentStatus === 'paid');
+                    const totalComm  = paidOrders.reduce((sum, o) => sum + (parseFloat(o.total || 0) - 300) * 0.05, 0);
+
+                    const elPaid = document.getElementById('countMyProducts');
+                    const elComm = document.getElementById('countMySales');
+                    if (elPaid) elPaid.textContent = paidOrders.length;
+                    if (elComm) elComm.textContent = Math.round(totalComm).toLocaleString();
+
+                    const agentMenu = document.getElementById('agentQuickAccess');
+                    const producerSec = document.getElementById('producerActionsSection');
+                    if (agentMenu) agentMenu.style.display = 'block';
+                    if (producerSec) producerSec.style.display = 'none';
+
+                    // Change icon to wallet
+                    const avatarElA = document.querySelector('#vendorDashboard .user-avatar i');
+                    if (avatarElA) {
+                        avatarElA.className = 'fa-solid fa-wallet';
+                        avatarElA.style.color = '#2563eb';
+                    }
                 }
             } else {
                 // Standard Producer behavior
