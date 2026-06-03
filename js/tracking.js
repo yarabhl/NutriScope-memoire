@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 100);
 
     // Real Tracking Logic
-    window.trackOrder = function () {
+    window.trackOrder = async function () {
         const inputEl = document.getElementById('orderNumberInput');
         if (!inputEl) return;
         const input = inputEl.value.trim().toUpperCase();
@@ -101,20 +101,44 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
         btn.disabled = true;
 
-        setTimeout(() => {
+        const orderId = input.replace(/\D/g, ''); // Extract numeric ID
+        const token = localStorage.getItem('accessToken');
+
+        if (!token) {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            alert("Veuillez vous connecter pour suivre votre commande.");
+            window.location.href = 'account.html';
+            return;
+        }
+
+        try {
+            const response = await fetch(`http://127.0.0.1:8080/api/orders/${orderId}/`, {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+
             btn.innerHTML = originalText;
             btn.disabled = false;
 
-            const allOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-            const foundOrder = allOrders.find(o => o.orderId === input);
-
-            if (foundOrder) {
+            if (response.ok) {
+                const foundOrder = await response.json();
                 if (errorMsg) errorMsg.style.display = 'none';
+                
                 const resOrderNum = document.getElementById('resultOrderNumber');
-                if (resOrderNum) resOrderNum.textContent = foundOrder.orderId;
+                if (resOrderNum) resOrderNum.textContent = '#' + foundOrder.id;
 
-                // Map status to level
-                const statusMap = { 'pending': 1, 'processing': 2, 'shipped': 3, 'delivered': 4 };
+                const statusMap = {
+                    'pending': 1,
+                    'paid': 1,
+                    'failed_payment': 1,
+                    'warehouse': 2,
+                    'logistics': 2,
+                    'delivery': 3,
+                    'delivered': 4,
+                    'cancelled': 0
+                };
                 const level = statusMap[foundOrder.status] || 1;
 
                 updateStepper(level);
@@ -126,7 +150,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (errorMsg) errorMsg.style.display = 'block';
                 if (resultCard) resultCard.style.display = 'none';
             }
-        }, 800);
+        } catch (error) {
+            console.error("Error tracking order:", error);
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            if (errorMsg) errorMsg.style.display = 'block';
+            if (resultCard) resultCard.style.display = 'none';
+        }
     };
 
     function updateStepper(level) {

@@ -197,130 +197,123 @@
 <script src="js/script.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    const token = localStorage.getItem('accessToken');
+    const tbody = document.getElementById('driversBody');
 
-    // ── Seed demo drivers if empty ──────────────────────────────────
-    if (!localStorage.getItem('deliveryDrivers')) {
-        const demo = [
-            { name:'Karim Beloufa',  email:'karim@nutri.dz',  phone:'0550 11 22 33', driverStatus:'available' },
-            { name:'Youcef Hamdani', email:'youcef@nutri.dz', phone:'0660 44 55 66', driverStatus:'available' },
-            { name:'Lamine Rouai',   email:'lamine@nutri.dz', phone:'0770 77 88 99', driverStatus:'available' },
-        ];
-        localStorage.setItem('deliveryDrivers', JSON.stringify(demo));
+    let cachedDrivers = [];
+    let cachedOrders = [];
+
+    async function fetchData() {
+        try {
+            // Fetch Drivers
+            const dr = await fetch('http://127.0.0.1:8080/api/auth/drivers/', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            if (dr.ok) cachedDrivers = await dr.json();
+
+            // Fetch Orders
+            const od = await fetch('http://127.0.0.1:8080/api/orders/', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            if (od.ok) cachedOrders = await od.json();
+
+            renderDrivers();
+        } catch (err) {
+            console.error("Error loading data:", err);
+        }
     }
 
     window.renderDrivers = function() {
-        const drivers = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
-        const orders  = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        const tbody   = document.getElementById('driversBody');
+        let avail = 0, busy = 0;
 
-        let avail = 0, busy = 0, off = 0;
-
-        tbody.innerHTML = drivers.map((d, i) => {
-            const activeOrder = orders.find(o => o.assignedTo === d.email && o.status === 'processing');
+        tbody.innerHTML = cachedDrivers.map((d) => {
+            // Find active order for this driver
+            const activeOrder = cachedOrders.find(o => 
+                o.delivery_assignment?.driver_details?.email === d.email && 
+                ['logistics', 'delivery'].includes(o.status)
+            );
             
-            // Derive effective status from active order
-            let effStatus = d.driverStatus || 'available';
+            let effStatus = 'available';
             if (activeOrder) effStatus = 'busy';
 
             if (effStatus === 'available') avail++;
             else if (effStatus === 'busy') busy++;
-            else off++;
 
-            const dotClass = effStatus === 'available' ? 'dot-avail' : effStatus === 'busy' ? 'dot-busy' : 'dot-off';
             const statusLabel = effStatus === 'available'
                 ? '<span class="dot dot-avail"></span><b style="color:#16a34a;">Disponible</b>'
-                : effStatus === 'busy'
-                ? '<span class="dot dot-busy"></span><b style="color:#d97706;">En mission</b>'
-                : '<span class="dot dot-off"></span><b style="color:#dc2626;">Indisponible</b>';
+                : '<span class="dot dot-busy"></span><b style="color:#d97706;">En mission</b>';
 
+            const clientName = activeOrder?.client_details?.name || activeOrder?.client_details?.email || '—';
             const clientInfo = activeOrder
-                ? `<div style="font-size:.82rem;"><b>${activeOrder.userName||'—'}</b><br><span style="color:var(--p-text-lt);">📍 Annaba • ${activeOrder.userPhone||'—'}</span></div>`
+                ? `<div style="font-size:.82rem;"><b>${clientName}</b><br><span style="color:var(--p-text-lt);">📍 ${activeOrder.delivery_address || 'Annaba'} • ${activeOrder.delivery_phone || '—'}</span></div>`
                 : '<span style="color:#cbd5e1;font-size:.82rem;">Aucune</span>';
 
-            const freeBtnStyle = effStatus === 'busy' ? '' : 'display:none;';
-            const busyBtnStyle = effStatus !== 'busy' ? '' : 'display:none;';
+            const actions = `<span style="font-size: 0.8rem; color: #94a3b8; font-style: italic;">Géré via Dashboard</span>`;
 
             return `<tr>
                 <td>
                     <div style="display:flex;align-items:center;gap:12px;">
-                        <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--p-success),#059669);color:white;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;">${d.name.charAt(0)}</div>
-                        <div style="font-weight:700;">${d.name}</div>
+                        <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--p-success),#059669);color:white;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;">${(d.name || d.email).charAt(0).toUpperCase()}</div>
+                        <div style="font-weight:700;">${d.name || d.email}</div>
                     </div>
                 </td>
-                <td style="color:var(--p-text-lt);font-size:.85rem;"><i class="fa-solid fa-phone" style="font-size:.7rem;margin-right:4px;"></i>${d.phone||'—'}</td>
+                <td style="color:var(--p-text-lt);font-size:.85rem;"><i class="fa-solid fa-phone" style="font-size:.7rem;margin-right:4px;"></i>${d.phone || '—'}</td>
                 <td>${statusLabel}</td>
-                <td style="font-weight:700;color:var(--p-primary);">${activeOrder ? '#'+activeOrder.orderId.slice(-6) : '—'}</td>
+                <td style="font-weight:700;color:var(--p-primary);">${activeOrder ? '#'+activeOrder.id : '—'}</td>
                 <td>${clientInfo}</td>
-                <td>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <button class="btn-premium btn-p-outline" style="padding:5px 10px;font-size:.72rem;${freeBtnStyle}" onclick="freeDriver(${i})" title="Libérer le livreur">
-                            <i class="fa-solid fa-unlock"></i> Libérer
-                        </button>
-                        <button class="btn-premium" style="padding:5px 10px;font-size:.72rem;background:#fff1f2;color:#e11d48;${off > 0 && effStatus === 'off' ? '' : ''}${effStatus === 'unavailable' ? '' : ''}" onclick="toggleStatus(${i})">
-                            ${effStatus === 'unavailable' ? '<i class="fa-solid fa-rotate"></i> Activer' : '<i class="fa-solid fa-power-off"></i> Désactiver'}
-                        </button>
-                        <button class="btn-premium" style="padding:5px 10px;font-size:.72rem;background:#fee2e2;color:#ef4444;" onclick="deleteDriver(${i})" title="Supprimer">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </div>
-                </td>
+                <td>${actions}</td>
             </tr>`;
         }).join('');
 
-        document.getElementById('kpiTotal').textContent = drivers.length;
+        document.getElementById('kpiTotal').textContent = cachedDrivers.length;
         document.getElementById('kpiAvail').textContent = avail;
         document.getElementById('kpiBusy').textContent  = busy;
-    };
-
-    // ── Actions ────────────────────────────────────────────────────
-    window.freeDriver = function(i) {
-        const drivers = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
-        drivers[i].driverStatus = 'available';
-        localStorage.setItem('deliveryDrivers', JSON.stringify(drivers));
-        if (window.showNotification) window.showNotification('🟢 Livreur libéré', 'success');
-        renderDrivers();
-    };
-
-    window.toggleStatus = function(i) {
-        const drivers = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
-        const d = drivers[i];
-        d.driverStatus = (d.driverStatus === 'unavailable') ? 'available' : 'unavailable';
-        localStorage.setItem('deliveryDrivers', JSON.stringify(drivers));
-        renderDrivers();
-    };
-
-    window.deleteDriver = function(i) {
-        if (!confirm('Supprimer ce livreur ?')) return;
-        const drivers = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
-        drivers.splice(i, 1);
-        localStorage.setItem('deliveryDrivers', JSON.stringify(drivers));
-        renderDrivers();
     };
 
     // ── Add modal ──────────────────────────────────────────────────
     window.openAddModal  = () => document.getElementById('addDriverModal').classList.add('open');
     window.closeAddModal = () => document.getElementById('addDriverModal').classList.remove('open');
 
-    window.saveDriver = function() {
+    window.saveDriver = async function() {
         const name  = document.getElementById('driverName').value.trim();
         const email = document.getElementById('driverEmail').value.trim();
         const phone = document.getElementById('driverPhone').value.trim();
         if (!name || !email) { alert('Nom et email obligatoires.'); return; }
 
-        const drivers = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
-        drivers.push({ name, email, phone, driverStatus: 'available' });
-        localStorage.setItem('deliveryDrivers', JSON.stringify(drivers));
+        try {
+            const res = await fetch('http://127.0.0.1:8080/api/auth/register/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: email,
+                    username: email,
+                    password: 'defaultDriverPassword123!',
+                    role: 'delivery',
+                    phone: phone,
+                    producer_name: name
+                })
+            });
 
-        document.getElementById('driverName').value = '';
-        document.getElementById('driverEmail').value = '';
-        document.getElementById('driverPhone').value = '';
-        closeAddModal();
-        if (window.showNotification) window.showNotification('🟢 Nouveau livreur ajouté', 'success');
-        renderDrivers();
+            if (res.ok) {
+                document.getElementById('driverName').value = '';
+                document.getElementById('driverEmail').value = '';
+                document.getElementById('driverPhone').value = '';
+                closeAddModal();
+                if (window.showNotification) window.showNotification('🟢 Nouveau livreur ajouté avec succès !', 'success');
+                fetchData();
+            } else {
+                const data = await res.json();
+                alert(data.email || data.error || 'Erreur lors de la création du livreur');
+            }
+        } catch (err) {
+            console.error(err);
+        }
     };
 
-    renderDrivers();
-    setInterval(renderDrivers, 5000); // Auto-refresh every 5s
+    fetchData();
+    setInterval(fetchData, 8000); // Auto-refresh every 8s
 });
 </script>
 </body>

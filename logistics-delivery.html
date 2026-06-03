@@ -183,17 +183,45 @@
 <script src="js/script.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    const token = localStorage.getItem('accessToken');
+
+    let cachedOrders = [];
+    let cachedDrivers = [];
+
+    async function fetchData() {
+        try {
+            // Fetch Orders
+            const resOrders = await fetch('http://127.0.0.1:8080/api/orders/', {
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                }
+            });
+            if (resOrders.ok) cachedOrders = await resOrders.json();
+
+            // Fetch Drivers
+            const resDrivers = await fetch('http://127.0.0.1:8080/api/auth/drivers/', {
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                }
+            });
+            if (resDrivers.ok) cachedDrivers = await resDrivers.json();
+
+            render();
+        } catch (err) {
+            console.error("Error loading delivery tracking data:", err);
+        }
+    }
 
     function render() {
-        const orders  = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        const drivers = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
-
-        const active   = orders.filter(o => o.status === 'processing');
-        const ready    = orders.filter(o => o.status === 'ready');
-        const done     = orders.filter(o => o.status === 'delivered');
-        // Simple "retard" = assigned > 2h ago and still processing
+        const active   = cachedOrders.filter(o => ['logistics', 'delivery'].includes(o.status));
+        const ready    = cachedOrders.filter(o => o.status === 'warehouse');
+        const done     = cachedOrders.filter(o => o.status === 'delivered');
+        
+        // Simple "retard" = delivery status active for more than 2h
         const now = Date.now();
-        const retards  = active.filter(o => o.assignedAt && (now - new Date(o.assignedAt).getTime()) > 2*60*60*1000);
+        const retards  = active.filter(o => o.updated_at && (now - new Date(o.updated_at).getTime()) > 2*60*60*1000);
 
         document.getElementById('kpiActive').textContent = active.length;
         document.getElementById('kpiDone').textContent   = done.length;
@@ -203,29 +231,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Build card
         function driverCard(o, color, badgeHtml) {
-            const driver = drivers.find(d => d.email === o.assignedTo);
-            const items  = (o.items || []).map(i => `<li style="font-size:.8rem;color:var(--p-text-lt);">• ${i.name} × ${i.qty||1}</li>`).join('');
+            const driverEmail = o.delivery_assignment?.driver_details?.email;
+            const driver = cachedDrivers.find(d => d.email === driverEmail);
+            const driverName = o.delivery_assignment?.driver_details?.name || o.delivery_assignment?.driver_details?.email || 'Livreur';
+            const driverPhone = o.delivery_assignment?.driver_details?.phone || '—';
+            
+            const items = (o.items || []).map(i => `<li style="font-size:.8rem;color:var(--p-text-lt);">• ${i.product_details?.name || 'Produit'} × ${i.quantity||1}</li>`).join('');
+            const clientName = o.client_details?.name || o.client_details?.email || 'Client';
+
             return `
             <div class="delivery-card" style="border-left:4px solid ${color};">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;">
                     <div>
-                        <span class="order-ref">#${o.orderId.slice(-6)}</span>
-                        <div class="client-name" style="margin-top:8px;">${o.userName||'—'}</div>
+                        <span class="order-ref">#${o.id}</span>
+                        <div class="client-name" style="margin-top:8px;">${clientName}</div>
                         <div style="font-size:.8rem;color:var(--p-text-lt);margin-top:3px;">
-                            <i class="fa-solid fa-phone" style="font-size:.65rem;"></i> ${o.userPhone||'—'}
+                            <i class="fa-solid fa-phone" style="font-size:.65rem;"></i> ${o.delivery_phone || '—'}
                             &nbsp;•&nbsp;
-                            <i class="fa-solid fa-location-dot" style="color:#ef4444;font-size:.65rem;"></i> Annaba
+                            <i class="fa-solid fa-location-dot" style="color:#ef4444;font-size:.65rem;"></i> ${o.delivery_address || 'Annaba'}
                         </div>
                     </div>
                     ${badgeHtml}
                 </div>
                 <ul style="list-style:none;padding:10px 0 0;margin:0;">${items || '<li style="font-size:.8rem;color:#cbd5e1;">—</li>'}</ul>
-                ${driver ? `
+                ${driverEmail ? `
                 <div class="driver-line">
-                    <div class="driver-avatar">${driver.name.charAt(0)}</div>
+                    <div class="driver-avatar">${driverName.charAt(0).toUpperCase()}</div>
                     <div>
-                        <div style="font-weight:700;font-size:.85rem;">${driver.name}</div>
-                        <div style="font-size:.72rem;color:var(--p-text-lt);">${driver.phone||'—'}</div>
+                        <div style="font-weight:700;font-size:.85rem;">${driverName}</div>
+                        <div style="font-size:.72rem;color:var(--p-text-lt);">${driverPhone}</div>
                     </div>
                 </div>` : `
                 <div class="driver-line">
@@ -261,8 +295,8 @@ document.addEventListener('DOMContentLoaded', () => {
             : '<div style="text-align:center;padding:50px;color:#cbd5e1;grid-column:1/-1;"><i class="fa-solid fa-circle-check" style="font-size:3rem;display:block;margin-bottom:15px;"></i>Aucune livraison terminée.</div>';
     }
 
-    render();
-    setInterval(render, 5000); // Auto-refresh
+    fetchData();
+    setInterval(fetchData, 8000); // Auto-refresh every 8s
 });
 </script>
 </body>

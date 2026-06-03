@@ -2,52 +2,48 @@ document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
     let currentCategory = urlParams.get('cat') || 'all';
 
-    // --- New Standardized Categories ---
-    const categories = [
-        { id: 'all', name_fr: 'Tout', name_en: 'All', img: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=200' },
-        { id: 'primary', name_fr: 'Produits primaires', name_en: 'Primary Products', img: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&q=80&w=200' },
-        { id: 'transformed', name_fr: 'Produits transformés', name_en: 'Processed Products', img: 'https://images.unsplash.com/photo-1550989460-0adf9ea622e2?auto=format&fit=crop&q=80&w=200' },
-        { id: 'artisanal', name_fr: 'Produits artisanaux', name_en: 'Artisanal Products', img: 'https://images.unsplash.com/photo-1541529086526-db283c563270?auto=format&fit=crop&q=80&w=200' },
-        { id: 'bio', name_fr: 'Produits bio', name_en: 'Organic Products', img: 'https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&q=80&w=200' },
-        { id: 'industrial', name_fr: 'Produits industriels', name_en: 'Industrial Products', img: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=200' },
-        { id: 'integrated', name_fr: 'Produits intégrés', name_en: 'Integrated Products', img: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&q=80&w=200' }
+    let categories = [
+        { id: 'all', name_fr: 'Tout', name_en: 'All', img: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=200' }
     ];
 
-    // --- Standardized Default Products ---
-    const defaultProducts = [
-        // ARTISANAL
-        { id: 1, cat: 'artisanal', name_fr: 'Miel de Harmel', name_en: 'Harmel Honey', price: 1300, img: 'assets/images/miel_harmel.png', seller_name: 'La Miellée', seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100' },
-        { id: 2, cat: 'artisanal', name_fr: 'Miel de Thym', name_en: 'Thyme Honey', price: 1800, img: 'assets/images/miel_thym.png', seller_name: 'La Miellée', seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100' },
-        { id: 40, cat: 'artisanal', name_fr: 'Couscous Traditionnel', name_en: 'Traditional Couscous', price: 450, img: 'assets/images/couscous_artisanal.png', seller_name: 'Maison Tradition', seller_img: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100' },
-        { id: 301, cat: 'artisanal', name_fr: 'Poterie de Kabylie', name_en: 'Kabyle Pottery', price: 2500, img: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&q=80&w=400', seller_name: 'Artisanat Local', seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100' },
+    let allProducts = [];
 
-        // PRIMARY
-        { id: 11, cat: 'primary', name_fr: 'Huile d\'Olive Vierge', name_en: 'Virgin Olive Oil', price: 1400, img: 'assets/images/huile_olive_kabylie.png', seller_name: 'Massinissa Tizi', seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100' },
-        { id: 30, cat: 'primary', name_fr: 'Dattes Deglet Nour', name_en: 'Deglet Nour Dates', price: 850, img: 'assets/images/dattes_deglet_nour.png', seller_name: 'Palmeraie Biskra', seller_img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100' },
-        { id: 101, cat: 'primary', name_fr: 'Amandes de Médéa', name_en: 'Medea Almonds', price: 2200, img: 'https://images.unsplash.com/photo-1508817628294-5a453fa0b8fb?auto=format&fit=crop&q=80&w=400', seller_name: 'Ferme des Monts', seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100' },
+    async function loadCategories() {
+        try {
+            const response = await fetch('http://127.0.0.1:8080/api/categories/');
+            const data = await response.json();
+            const apiCategories = data.map(c => ({
+                id: c.id, // Using the DB ID
+                name_fr: c.name_fr,
+                name_en: c.name_en,
+                img: c.image_url || 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=200'
+            }));
+            categories = [{ id: 'all', name_fr: 'Tout', name_en: 'All', img: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=200' }, ...apiCategories];
+            renderCategories();
+        } catch (error) {
+            console.error("Error loading categories:", error);
+        }
+    }
 
-        // TRANSFORMED
-        { id: 201, cat: 'transformed', name_fr: 'Confiture d\'Abricot', name_en: 'Apricot Jam', price: 650, img: 'https://images.unsplash.com/photo-1590779033100-9f60705a2f3b?auto=format&fit=crop&q=80&w=400', seller_name: 'Saveurs du Terroir', seller_img: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100' },
-        { id: 202, cat: 'transformed', name_fr: 'Harissa Traditionnelle', name_en: 'Traditional Harissa', price: 350, img: 'https://images.unsplash.com/photo-1588612196147-3a13725791c3?auto=format&fit=crop&q=80&w=400', seller_name: 'Maison Tradition', seller_img: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100' },
-
-        // BIO
-        { id: 401, cat: 'bio', name_fr: 'Figues Sèches Bio', name_en: 'Organic Dried Figs', price: 1200, img: 'https://images.unsplash.com/photo-1601379327928-390494883188?auto=format&fit=crop&q=80&w=400', seller_name: 'Bio Jardin', seller_img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100' },
-        { id: 402, cat: 'bio', name_fr: 'Huile d\'Olive Bio', name_en: 'Organic Olive Oil', price: 1700, img: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&q=80&w=400', seller_name: 'Bio Jardin', seller_img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100' },
-
-        // INDUSTRIAL
-        { id: 501, cat: 'industrial', name_fr: 'Eau Minérale 1.5L', name_en: 'Mineral Water 1.5L', price: 40, img: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&q=80&w=400', seller_name: 'Distributeur National', seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100' },
-        { id: 502, cat: 'industrial', name_fr: 'Pâtes Alimentaires', name_en: 'Pasta - Standard', price: 95, img: 'https://images.unsplash.com/photo-1551462147-37885acc3c41?auto=format&fit=crop&q=80&w=400', seller_name: 'Distributeur National', seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100' },
-
-        // INTEGRATED
-        { id: 601, cat: 'integrated', name_fr: 'Pommes Rouges', name_en: 'Red Apples', price: 300, img: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&q=80&w=400', seller_name: 'Verger Intégré', seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100' },
-        { id: 602, cat: 'integrated', name_fr: 'Poires Victoria', name_en: 'Victoria Pears', price: 450, img: 'https://images.unsplash.com/photo-1514756331096-242f390ef2a5?auto=format&fit=crop&q=80&w=400', seller_name: 'Verger Intégré', seller_img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100' },
-
-        // PINTEREST INSPIRED
-        { id: 701, cat: 'primary', name_fr: 'Tomates Grappe Fraîches', name_en: 'Fresh Vine Tomatoes', price: 180, img: 'https://images.unsplash.com/photo-1518977676601-b53f02ac6d31?auto=format&fit=crop&q=80&w=400', seller_name: 'Potager d\'Annaba', seller_img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100' },
-        { id: 702, cat: 'primary', name_fr: 'Petits Pois Tendres', name_en: 'Fresh Green Peas', price: 350, img: 'https://images.unsplash.com/photo-1589332200236-47a61d153284?auto=format&fit=crop&q=80&w=400', seller_name: 'Potager d\'Annaba', seller_img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100' },
-        { id: 703, cat: 'artisanal', name_fr: 'Fromage Emmental Affiné', name_en: 'Aged Emmental Cheese', price: 2100, img: 'https://images.unsplash.com/photo-1486299267070-83823f5448dd?auto=format&fit=crop&q=80&w=400', seller_name: 'Fromagerie Artisanale', seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100' },
-        { id: 704, cat: 'industrial', name_fr: 'Concentré de Tomate (Conserve)', name_en: 'Canned Tomato Paste', price: 150, img: 'https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&q=80&w=400', seller_name: 'Distributeur National', seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100' }
-    ];
+    async function loadAllProducts() {
+        try {
+            const response = await fetch('http://127.0.0.1:8080/api/products/');
+            const data = await response.json();
+            allProducts = data.map(p => ({
+                id: p.id,
+                cat: p.category, // Assuming category is the ID from DB
+                name_fr: p.name_fr,
+                name_en: p.name_en || p.name_fr,
+                price: parseFloat(p.price),
+                img: p.image_url,
+                seller_name: p.producer_details ? (p.producer_details.producer_name || p.producer_details.username) : 'NutriScope',
+                seller_img: p.producer_details ? (p.producer_details.image_url || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100') : 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100'
+            }));
+            renderProducts();
+        } catch (error) {
+            console.error("Error loading products:", error);
+        }
+    }
 
     function renderCategories() {
         const scroller = document.getElementById('categoryScroller');
@@ -65,18 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderProducts() {
-        // Get user products and honor the producer's choice
-        const userProducts = JSON.parse(localStorage.getItem('userProducts')) || [];
-        
-        // Remove old auto-guess logic and keep existing cat or default to artisanal
-        const mappedUserProducts = userProducts.map(p => {
-            if (!p.cat) p.cat = 'artisanal';
-            return p;
-        });
-
-        const allProducts = [...defaultProducts, ...mappedUserProducts];
         const shopTitle = document.getElementById('shop-title');
-        const shopGrid = document.getElementById('shop-grid');
         const currentLang = localStorage.getItem('preferred-lang') || 'fr';
 
         if (shopTitle) {
@@ -89,17 +74,23 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const filteredProducts = currentCategory === 'all' ? allProducts : allProducts.filter(p => p.cat === currentCategory);
+        renderFilteredProducts(filteredProducts);
+    }
+
+    function renderFilteredProducts(products) {
+        const shopGrid = document.getElementById('shop-grid');
+        const currentLang = localStorage.getItem('preferred-lang') || 'fr';
 
         if (shopGrid) {
-            if (filteredProducts.length === 0) {
+            if (products.length === 0) {
                 shopGrid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; padding: 60px; color: #888; font-size: 1.1rem;">
                     <i class="fa-solid fa-box-open" style="display: block; font-size: 3rem; margin-bottom: 20px; opacity: 0.3;"></i>
-                    Aucun produit trouvé dans cette catégorie pour le moment.
+                    Aucun produit trouvé pour le moment.
                 </p>`;
                 return;
             }
 
-            shopGrid.innerHTML = filteredProducts.map(p => `
+            shopGrid.innerHTML = products.map(p => `
                 <div class="product-card" style="animation: fadeIn 0.5s ease-out forwards;">
                     <a href="product-details.html?id=${p.id}" style="text-decoration: none;">
                         <div class="card-img" style="background-image: url('${p.img}'); background-size: cover; background-position: center; background-repeat: no-repeat; background-color: #fff;">
@@ -113,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <h4 style="cursor: pointer; margin-bottom: 8px;" onclick="window.location.href='product-details.html?id=${p.id}'">${currentLang === 'fr' ? (p.name_fr || p.name) : (p.name_en || p.name)}</h4>
                         <div class="price-action" style="margin-top: auto;">
                             <span class="price">${p.price.toLocaleString()} <small>DZD</small></span>
-                            <button class="add-to-cart" data-name="${p.name_fr || p.name}" data-price="${p.price}" data-image="${p.img}" data-producer="${p.producer_email || 'admin@nutriscope.dz'}">
+                            <button class="add-to-cart" data-id="${p.id}" data-name="${p.name_fr || p.name}" data-price="${p.price}" data-image="${p.img}" data-producer="${p.producer_email || 'admin@nutriscope.dz'}">
                                 <i class="fa-solid fa-plus"></i>
                             </button>
                         </div>
@@ -140,6 +131,108 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    renderCategories();
-    renderProducts();
+    // --- Search & Autocomplete Suggestions Logic ---
+    const searchInput = document.querySelector('.search-bar input');
+    const searchBar = document.querySelector('.search-bar');
+    
+    // Create suggestions dropdown container dynamically
+    const suggestionsContainer = document.createElement('div');
+    suggestionsContainer.className = 'search-suggestions';
+    if (searchBar) {
+        searchBar.appendChild(suggestionsContainer);
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            const query = searchInput.value.trim().toLowerCase();
+            if (!query) {
+                suggestionsContainer.classList.remove('active');
+                suggestionsContainer.innerHTML = '';
+                renderProducts();
+                return;
+            }
+            
+            // Filter all products by query (cross-category search)
+            const currentLang = localStorage.getItem('preferred-lang') || 'fr';
+            const matchedProducts = allProducts.filter(p => {
+                const name = currentLang === 'fr' ? (p.name_fr || p.name) : (p.name_en || p.name);
+                return name.toLowerCase().includes(query);
+            });
+            
+            // Render shop grid matching search query in real-time
+            renderFilteredProducts(matchedProducts);
+            
+            // Render autocomplete suggestions dropdown
+            if (matchedProducts.length > 0) {
+                suggestionsContainer.innerHTML = matchedProducts.map(p => {
+                    const name = currentLang === 'fr' ? (p.name_fr || p.name) : (p.name_en || p.name);
+                    const categoryName = categories.find(c => c.id === p.cat)?.name_fr || p.cat;
+                    return `
+                        <div class="suggestion-item" data-id="${p.id}">
+                            <img src="${p.img}" alt="${name}">
+                            <div class="suggestion-info">
+                                <h5>${name}</h5>
+                                <div class="suggestion-meta">
+                                    <span>${categoryName}</span>
+                                    <span class="suggestion-price">${p.price.toLocaleString()} DZD</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                suggestionsContainer.classList.add('active');
+                
+                // Add click events to suggestion items
+                suggestionsContainer.querySelectorAll('.suggestion-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const id = item.getAttribute('data-id');
+                        window.location.href = `product-details.html?id=${id}`;
+                    });
+                });
+            } else {
+                suggestionsContainer.innerHTML = `<div class="no-suggestions">${currentLang === 'fr' ? 'Aucun produit trouvé' : 'No products found'}</div>`;
+                suggestionsContainer.classList.add('active');
+            }
+        });
+        
+        // Hide suggestions dropdown on click outside
+        document.addEventListener('click', (e) => {
+            if (searchBar && !searchBar.contains(e.target)) {
+                suggestionsContainer.classList.remove('active');
+            }
+        });
+        
+        // Focus search input triggers suggestions again if query is present
+        searchInput.addEventListener('focus', () => {
+            if (searchInput.value.trim()) {
+                suggestionsContainer.classList.add('active');
+            }
+        });
+
+        // Add Enter key event listener to go directly to the first match
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const query = searchInput.value.trim().toLowerCase();
+                if (!query) return;
+                const currentLang = localStorage.getItem('preferred-lang') || 'fr';
+                const matchedProducts = allProducts.filter(p => {
+                    const name = currentLang === 'fr' ? (p.name_fr || p.name) : (p.name_en || p.name);
+                    return name.toLowerCase().includes(query);
+                });
+                if (matchedProducts.length > 0) {
+                    window.location.href = `product-details.html?id=${matchedProducts[0].id}`;
+                }
+            }
+        });
+    }
+
+    window.quickView = function (id) {
+        window.location.href = `product-details.html?id=${id}`;
+    };
+
+    // Load actual data from API when page starts
+    loadCategories();
+    loadAllProducts();
+
 });

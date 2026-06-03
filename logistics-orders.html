@@ -217,65 +217,76 @@ document.addEventListener('DOMContentLoaded', () => {
     const tbody = document.getElementById('ordersBody');
     const statusFilter = document.getElementById('statusFilter');
     const searchInput  = document.getElementById('searchOrder');
+    
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    const token = localStorage.getItem('accessToken');
+
+    let cachedOrders = [];
+    let cachedDrivers = [];
     let currentOrderId = null;
 
-    // ── Check stock for an order ──────────────────────────────────
-    function checkOrderStock(order) {
-        const stock = JSON.parse(localStorage.getItem('whStock') || '[]');
-        let result = { status: 'ok', details: [] };
-
-        (order.items || []).forEach(item => {
-            const prod = stock.find(p => p.name === item.name || p.id === item.id);
-            if (!prod) {
-                result.details.push({ name: item.name, needed: item.qty || 1, available: 0, status: 'empty' });
-                result.status = 'empty';
-            } else if (prod.qty === 0) {
-                result.details.push({ name: item.name, needed: item.qty || 1, available: 0, status: 'empty' });
-                if (result.status !== 'empty') result.status = 'empty';
-            } else if (prod.qty < (item.qty || 1)) {
-                result.details.push({ name: item.name, needed: item.qty || 1, available: prod.qty, status: 'low' });
-                if (result.status === 'ok') result.status = 'low';
-            } else {
-                result.details.push({ name: item.name, needed: item.qty || 1, available: prod.qty, status: 'ok' });
+    // ── Fetch Orders & Drivers from API ───────────────────────────
+    async function fetchOrders() {
+        try {
+            const res = await fetch('http://127.0.0.1:8080/api/orders/', {
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                }
+            });
+            if (res.ok) {
+                cachedOrders = await res.json();
+                renderOrders();
             }
-        });
-
-        return result;
+        } catch (err) {
+            console.error("Error fetching orders:", err);
+        }
     }
 
-    // ── Deduct stock when order goes to "preparing" ───────────────
-    function deductStock(order) {
-        if (order.stockDeducted) return;
-        const stock = JSON.parse(localStorage.getItem('whStock') || '[]');
-        (order.items || []).forEach(item => {
-            const idx = stock.findIndex(p => p.name === item.name || p.id === item.id);
-            if (idx !== -1) {
-                stock[idx].qty = Math.max(0, stock[idx].qty - (item.qty || 1));
-                stock[idx].lastUpdated = new Date().toISOString();
-                if (stock[idx].qty === 0) stock[idx].status = 'empty';
-                else if (stock[idx].qty <= (stock[idx].threshold || 5)) stock[idx].status = 'low';
-                else stock[idx].status = 'ok';
+    async function fetchDrivers() {
+        try {
+            const res = await fetch('http://127.0.0.1:8080/api/auth/drivers/', {
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                }
+            });
+            if (res.ok) {
+                cachedDrivers = await res.json();
             }
-        });
-        localStorage.setItem('whStock', JSON.stringify(stock));
+        } catch (err) {
+            console.error("Error fetching drivers:", err);
+        }
     }
-    // ── Build stock badge ─────────────────────────────────────────
-    function stockBadge(stockResult) {
-        if (stockResult.status === 'ok')    return '<span class="pill-modern" style="background:#dcfce7;color:#166534;"><i class="fa-solid fa-circle-check"></i> OK</span>';
-        if (stockResult.status === 'low')   return '<span class="pill-modern" style="background:#fef3c7;color:#92400e;"><i class="fa-solid fa-triangle-exclamation"></i> Faible</span>';
-        if (stockResult.status === 'empty') return '<span class="pill-modern" style="background:#fee2e2;color:#be123c;"><i class="fa-solid fa-ban"></i> Rupture</span>';
-        return '—';
+
+    // ── Build stock badge (from backend, everything transactionally validated) ──
+    function stockBadge(o) {
+        return '<span class="pill-modern" style="background:#dcfce7;color:#166534;"><i class="fa-solid fa-circle-check"></i> OK</span>';
     }
 
     // ── Render ────────────────────────────────────────────────────
     window.renderOrders = function() {
-        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
         const filter = statusFilter.value;
         const search = searchInput.value.toLowerCase();
 
-        const filtered = orders.filter(o => {
-            const ms = filter === 'all' || o.status === filter;
-            const mq = (o.orderId||'').toLowerCase().includes(search) || (o.userName||'').toLowerCase().includes(search);
+        const filtered = cachedOrders.filter(o => {
+            let ms = false;
+            if (filter === 'all') {
+                ms = true;
+            } else if (filter === 'pending') {
+                ms = (o.status === 'pending');
+            } else if (filter === 'preparing') {
+                ms = (o.status === 'paid');
+            } else if (filter === 'ready') {
+                ms = (o.status === 'warehouse');
+            } else if (filter === 'processing') {
+                ms = ['logistics', 'delivery'].includes(o.status);
+            } else if (filter === 'delivered') {
+                ms = (o.status === 'delivered');
+            }
+
+            const clientName = o.client_details?.name || o.client_details?.email || '';
+            const mq = o.id.toString().includes(search) || clientName.toLowerCase().includes(search);
             return ms && mq;
         });
 
@@ -283,119 +294,106 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!filtered.length) {
             tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:60px;color:#cbd5e1;"><i class="fa-solid fa-box-open" style="font-size:3rem;display:block;margin-bottom:15px;"></i><span data-i18n="logi-no-orders">Aucune commande trouvée.</span></td></tr>`;
-            if (typeof updateLanguage === 'function') updateLanguage();
             return;
         }
 
         const statusLabels = {
-            pending:'<span data-i18n="pipe-confirmed">Confirmée</span>', preparing:'<span data-i18n="logi-stat-preparing">→ Magasinier</span>', packing:'<span data-i18n="logi-stat-packing">Chez Magasinier</span>',
-            ready:'<span data-i18n="logi-stat-ready">Prête ✓</span>', processing:'<span data-i18n="pipe-delivery">En livraison</span>', delivered:'<span data-i18n="pipe-delivered">Livrée</span>'
+            pending: 'Confirmée',
+            paid: 'Payée (À préparer)',
+            warehouse: 'Prête (Magasinier)',
+            logistics: 'Transit Hub',
+            delivery: 'En livraison',
+            delivered: 'Livrée',
+            cancelled: 'Annulée'
         };
         const pillMap = {
-            pending:'pill-modern-pending', preparing:'pill-modern-preparing',
-            packing:'pill-modern-preparing', ready:'pill-modern-ready',
-            processing:'pill-modern-shipping', delivered:'pill-modern-delivered'
+            pending: 'pill-modern-pending',
+            paid: 'pill-modern-preparing',
+            warehouse: 'pill-modern-ready',
+            logistics: 'pill-modern-shipping',
+            delivery: 'pill-modern-shipping',
+            delivered: 'pill-modern-delivered',
+            cancelled: 'pill-modern-delivered'
         };
 
         tbody.innerHTML = filtered.map(o => {
-            const stockRes = checkOrderStock(o);
-            const items    = (o.items || []);
-            const isBlocked = o.status === 'pending' && stockRes.status === 'empty';
+            const items = (o.items || []);
+            const clientName = o.client_details?.name || o.client_details?.email || 'Client';
 
             let actions = '';
             if (o.status === 'pending') {
-                if (isBlocked) {
-                    actions = `<span style="color:#be123c;font-size:.8rem;font-weight:700;"><i class="fa-solid fa-ban"></i> <span data-i18n="logi-stock-empty">Stock vide</span></span>`;
-                } else {
-                    actions = `<button class="btn-premium btn-p-primary" style="font-size:.8rem;" onclick="validateOrder('${o.orderId}')">
-                        <i class="fa-solid fa-paper-plane"></i> <span data-i18n="logi-btn-send">Envoyer au Magasinier</span>
-                    </button>`;
-                }
-            } else if (o.status === 'preparing') {
-                actions = `<span style="color:#64748b;font-size:.8rem;font-weight:600;"><i class="fa-solid fa-hourglass-half" style="color:#f59e0b;"></i> <span data-i18n="logi-wait-mag">En attente du magasinier…</span></span>`;
-            } else if (o.status === 'packing') {
-                actions = `<span style="color:#2563eb;font-size:.8rem;font-weight:700;"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="logi-prep-prog">Préparation en cours…</span></span>`;
-            } else if (o.status === 'ready') {
-                actions = `<button class="btn-premium btn-p-primary" style="font-size:.8rem;" onclick="openAssignModal('${o.orderId}')">
+                actions = `<button class="btn-premium btn-p-primary" style="font-size:.8rem;" onclick="validateOrder(${o.id})">
+                    <i class="fa-solid fa-paper-plane"></i> <span data-i18n="logi-btn-send">Envoyer au Magasinier</span>
+                </button>`;
+            } else if (o.status === 'paid') {
+                actions = `<span style="color:#d97706;font-size:.8rem;font-weight:700;display:inline-flex;align-items:center;gap:6px;"><i class="fa-solid fa-clock fa-spin"></i> En préparation (Magasinier)</span>`;
+            } else if (o.status === 'warehouse') {
+                actions = `<button class="btn-premium btn-p-primary" style="font-size:.8rem;" onclick="openAssignModal(${o.id})">
                     <i class="fa-solid fa-truck-ramp-box"></i> <span data-i18n="logi-btn-assign">Assigner Livreur</span>
                 </button>`;
+            } else if (o.status === 'logistics' || o.status === 'delivery') {
+                const driverName = o.delivery_assignment?.driver_details?.name || o.delivery_assignment?.driver_details?.email || 'Livreur';
+                actions = `<span style="color:#2563eb;font-size:.8rem;font-weight:700;"><i class="fa-solid fa-truck-fast"></i> En cours (${driverName})</span>`;
             } else {
-                actions = `<button class="btn-premium btn-p-outline" style="font-size:.75rem;padding:6px 12px;" onclick="showDetail('${o.orderId}')">
+                actions = `<button class="btn-premium btn-p-outline" style="font-size:.75rem;padding:6px 12px;" onclick="showDetail(${o.id})">
                     <i class="fa-solid fa-eye"></i>
                 </button>`;
             }
 
-            const stockHtml = (o.status === 'pending' || o.status === 'preparing')
-                ? stockBadge(stockRes)
-                : '<span style="color:#cbd5e1;font-size:0.8rem;">—</span>';
-
-            const lowAlert = (o.status === 'pending' && stockRes.status === 'low')
-                ? `<div style="font-size:0.72rem;color:#92400e;margin-top:4px;"><i class="fa-solid fa-triangle-exclamation"></i> <span data-i18n="logi-stock-low">Alerte : stock faible sur certains articles</span></div>`
-                : '';
-
             return `<tr>
-                <td style="font-weight:800;color:var(--p-primary);">#${o.orderId.slice(-6)}</td>
+                <td style="font-weight:800;color:var(--p-primary);">#${o.id}</td>
                 <td>
-                    <div style="font-weight:700;">${o.userName||'—'}</div>
-                    <div style="font-size:0.75rem;color:var(--p-text-lt);">${o.userPhone||'Annaba'}</div>
+                    <div style="font-weight:700;">${clientName}</div>
+                    <div style="font-size:0.75rem;color:var(--p-text-lt);">${o.delivery_phone || 'Algeria'}</div>
                 </td>
-                <td style="color:var(--p-text-lt);font-size:0.85rem;">${items.length} <span data-i18n="logi-items">article(s)</span>${lowAlert}</td>
-                <td><span class="pill-modern ${pillMap[o.status]||''}">${statusLabels[o.status]||o.status}</span></td>
-                <td>${stockHtml}</td>
+                <td style="color:var(--p-text-lt);font-size:0.85rem;">${items.length} <span data-i18n="logi-items">article(s)</span></td>
+                <td><span class="pill-modern ${pillMap[o.status] || ''}">${statusLabels[o.status] || o.status}</span></td>
+                <td>${stockBadge(o)}</td>
                 <td>${actions}</td>
             </tr>`;
         }).join('');
-        
-        if (typeof updateLanguage === 'function') updateLanguage();
     };
 
-    // ── Validate & deduct stock ───────────────────────────────────
-    window.validateOrder = function(id) {
-        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        const idx = orders.findIndex(o => o.orderId === id);
-        if (idx === -1) return;
-        deductStock(orders[idx]);
-        orders[idx].stockDeducted = true;
-        orders[idx].status = 'preparing';
-        localStorage.setItem('userOrders', JSON.stringify(orders));
-        if (window.showNotification) window.showNotification('✅ Stock déduit — commande en préparation', 'success');
-        renderOrders();
-    };
+    // ── Send to Warehouse ──────────────────────────────────────────
+    window.validateOrder = async function(id) {
+        try {
+            const res = await fetch(`http://127.0.0.1:8080/api/orders/${id}/status/`, {
+                method: 'PATCH',
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status: 'paid' })
+            });
 
-    window.markReady = function(id) {
-        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        const idx = orders.findIndex(o => o.orderId === id);
-        if (idx !== -1) {
-            orders[idx].status = 'ready';
-            localStorage.setItem('userOrders', JSON.stringify(orders));
-            if (window.showNotification) window.showNotification('📦 Commande prête à être expédiée', 'success');
-            renderOrders();
+            if (res.ok) {
+                if (window.showNotification) window.showNotification('✅ Commande envoyée au magasinier !', 'success');
+                fetchOrders();
+            } else {
+                const data = await res.json();
+                alert(data.error || 'Erreur lors de l\'envoi');
+            }
+        } catch (err) {
+            console.error(err);
         }
     };
 
     // ── Assign modal ──────────────────────────────────────────────
     window.openAssignModal = function(id) {
         currentOrderId = id;
-        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        const o = orders.find(x => x.orderId === id);
-        document.getElementById('assignOrderRef').textContent = `#${id.slice(-6)} — ${o?.userName || ''}`;
+        const o = cachedOrders.find(x => x.id === id);
+        const clientName = o?.client_details?.name || o?.client_details?.email || '';
+        document.getElementById('assignOrderRef').textContent = `#${id} — ${clientName}`;
 
-        const drivers  = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
-        const activeOrders = orders.filter(x => x.status === 'processing');
         const sel = document.getElementById('driverSelect');
         sel.innerHTML = '<option value="">-- Choisir un livreur --</option>';
 
-        drivers.forEach(d => {
-            const isBusy = d.driverStatus === 'busy' || d.driverStatus === 'unavailable' ||
-                           activeOrders.some(x => x.assignedTo === d.email);
-            if (!isBusy || d.driverStatus === 'available') {
-                const status = isBusy ? '🟡 En mission' : '🟢 Disponible';
-                const opt = document.createElement('option');
-                opt.value = d.email;
-                opt.textContent = `${d.name} — ${status}`;
-                if (isBusy) opt.disabled = true;
-                sel.appendChild(opt);
-            }
+        cachedDrivers.forEach(d => {
+            const status = 'Disponible';
+            const opt = document.createElement('option');
+            opt.value = d.email;
+            opt.textContent = `${d.name || d.email} — 🟢 ${status}`;
+            sel.appendChild(opt);
         });
 
         document.getElementById('assignModal').classList.add('open');
@@ -406,40 +404,54 @@ document.addEventListener('DOMContentLoaded', () => {
         currentOrderId = null;
     };
 
-    window.confirmAssign = function() {
+    window.confirmAssign = async function() {
         const sel = document.getElementById('driverSelect');
         if (!sel.value) { alert('Veuillez choisir un livreur.'); return; }
-        const orders  = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        const drivers = JSON.parse(localStorage.getItem('deliveryDrivers') || '[]');
-        const idx = orders.findIndex(o => o.orderId === currentOrderId);
-        const dIdx = drivers.findIndex(d => d.email === sel.value);
+        const email = sel.value;
 
-        if (idx !== -1) {
-            orders[idx].status = 'processing';
-            orders[idx].assignedTo = sel.value;
-            orders[idx].assignedAt = new Date().toISOString();
-            localStorage.setItem('userOrders', JSON.stringify(orders));
+        try {
+            const res = await fetch(`http://127.0.0.1:8080/api/orders/${currentOrderId}/status/`, {
+                method: 'PATCH',
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    status: 'logistics',
+                    driver_email: email
+                })
+            });
+
+            if (res.ok) {
+                closeAssignModal();
+                if (window.showNotification) window.showNotification('🚚 Livreur assigné — commande en livraison !', 'success');
+                fetchOrders();
+            } else {
+                const data = await res.json();
+                alert(data.error || 'Erreur lors de l\'assignation');
+            }
+        } catch (err) {
+            console.error(err);
         }
-        if (dIdx !== -1) {
-            drivers[dIdx].driverStatus = 'busy';
-            localStorage.setItem('deliveryDrivers', JSON.stringify(drivers));
-        }
-        closeAssignModal();
-        if (window.showNotification) window.showNotification('🚚 Livreur assigné — commande en livraison !', 'success');
-        renderOrders();
     };
 
     window.showDetail = function(id) {
-        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        const o = orders.find(x => x.orderId === id);
+        const o = cachedOrders.find(x => x.id === id);
         if (!o) return;
-        const items = (o.items || []).map(i => `• ${i.name} × ${i.qty||1}`).join('\n');
-        alert(`📦 Commande #${id.slice(-6)}\nClient : ${o.userName}\nTél : ${o.userPhone||'—'}\nAdresse : Annaba\n\nArticles :\n${items}`);
+        const clientName = o.client_details?.name || o.client_details?.email || 'Client';
+        const items = (o.items || []).map(i => `• ${i.product_details?.name_fr || 'Produit'} × ${i.quantity}`).join('\n');
+        alert(`📦 Commande #${o.id}\nClient : ${clientName}\nTél : ${o.delivery_phone || '—'}\nAdresse : ${o.delivery_address || '—'}\n\nArticles :\n${items}`);
     };
 
     statusFilter.addEventListener('change', renderOrders);
     searchInput.addEventListener('input', renderOrders);
-    renderOrders();
+
+    // Initial load
+    fetchOrders();
+    fetchDrivers();
+
+    // Auto-refresh every 10s
+    setInterval(fetchOrders, 10000);
 });
 </script>
 </body>

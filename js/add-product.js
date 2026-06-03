@@ -60,9 +60,31 @@ document.addEventListener('DOMContentLoaded', function() {
         dropZone.style.borderColor = '#d1d1d1';
     };
 
+    // --- Fetch Categories ---
+    const categorySelect = document.getElementById('productCategory');
+    if (categorySelect) {
+        categorySelect.innerHTML = '<option value="">Chargement des catégories...</option>';
+        fetch('http://127.0.0.1:8080/api/categories/')
+            .then(res => {
+                if (!res.ok) throw new Error("Status " + res.status);
+                return res.json();
+            })
+            .then(data => {
+                if (data && data.length > 0) {
+                    categorySelect.innerHTML = data.map(cat => `<option value="${cat.id}">${cat.name_fr}</option>`).join('');
+                } else {
+                    categorySelect.innerHTML = '<option value="">Aucune catégorie disponible</option>';
+                }
+            })
+            .catch(err => {
+                console.error("Erreur de chargement des catégories:", err);
+                categorySelect.innerHTML = '<option value="">Erreur de chargement (Serveur éteint ?)</option>';
+            });
+    }
+
     // --- Form Submission ---
     
-    form.addEventListener('submit', function(e) {
+    form.addEventListener('submit', async function(e) {
         e.preventDefault();
 
         if (!currentImageData) {
@@ -74,38 +96,68 @@ document.addEventListener('DOMContentLoaded', function() {
         const category = document.getElementById('productCategory').value;
         const price = document.getElementById('productPrice').value;
         const stock = document.getElementById('productStock').value;
-        const expiry = document.getElementById('productExpiry').value;
-        const origin = document.getElementById('productOrigin').value;
         const description = document.getElementById('productDesc').value;
 
-        const user = JSON.parse(localStorage.getItem('currentUser'));
-        
+        if (!category) {
+            alert('Veuillez sélectionner une catégorie valide.');
+            return;
+        }
+
+        const token = localStorage.getItem('accessToken');
+        if (!token) {
+            alert('Vous devez être connecté en tant que producteur pour ajouter un produit.');
+            return;
+        }
+
         const newProduct = {
-            id: 'PROD-' + Date.now(),
-            producer_id: user ? user.email : 'guest',
-            name: name,
-            cat: category,
+            name_fr: name,
+            name_en: name, // Default fallback
+            category: parseInt(category),
             price: price,
-            quantity: stock,
-            expiry: expiry,
-            origin: origin,
+            quantity: parseInt(stock),
             description: description,
-            img: currentImageData,
-            status: 'pending',
-            date_added: new Date().toLocaleDateString('fr-FR'),
-            rating: '0.0',
-            reviews_count: 0,
-            sales: 0,
-            views: 0
+            image_url: currentImageData
         };
 
-        // Persistence
-        let products = JSON.parse(localStorage.getItem('userProducts')) || [];
-        products.push(newProduct);
-        localStorage.setItem('userProducts', JSON.stringify(products));
+        try {
+            const response = await fetch('http://127.0.0.1:8080/api/products/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify(newProduct)
+            });
 
-        // Show Success
-        publishSuccess.style.display = 'flex';
+            if (!response.ok) {
+                let errMsg = "Erreur lors de la création du produit.";
+                try {
+                    const errData = await response.json();
+                    console.error("API Error:", errData);
+                    if (errData.detail) {
+                        errMsg = errData.detail;
+                    } else {
+                        // Format field-specific validation errors nicely
+                        const errorsList = [];
+                        for (const [key, val] of Object.entries(errData)) {
+                            const valMsg = Array.isArray(val) ? val.join(", ") : val;
+                            errorsList.push(`${key}: ${valMsg}`);
+                        }
+                        if (errorsList.length > 0) {
+                            errMsg = "Erreurs de validation :\n" + errorsList.join("\n");
+                        }
+                    }
+                } catch (jsonErr) {
+                    console.error("Failed to parse error JSON:", jsonErr);
+                }
+                throw new Error(errMsg);
+            }
+
+            // Show Success
+            publishSuccess.style.display = 'flex';
+        } catch (error) {
+            alert(error.message);
+        }
     });
 
     // --- Preview Modal Logic ---

@@ -7,6 +7,7 @@ class ReviewsManager {
     constructor(productId) {
         this.productId = productId;
         this.currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        this.token = localStorage.getItem('accessToken');
         this.reviewsKey = `product_reviews_${this.productId}`;
         this.reviews = JSON.parse(localStorage.getItem(this.reviewsKey) || '[]');
         this.lang = localStorage.getItem('preferred-lang') || 'fr';
@@ -14,13 +15,13 @@ class ReviewsManager {
         this.init();
     }
 
-    init() {
+    async init() {
         this.renderOverallRating();
         this.renderReviewsList();
-        this.checkEligibility();
+        await this.checkEligibility();
     }
 
-    checkEligibility() {
+    async checkEligibility() {
         const formContainer = document.getElementById('review-form-container');
         if (!formContainer) return;
 
@@ -37,7 +38,7 @@ class ReviewsManager {
         }
 
         // Check if user has purchased this product
-        const hasPurchased = this.verifyPurchase();
+        const hasPurchased = await this.verifyPurchase();
 
         if (hasPurchased) {
             this.renderReviewForm(formContainer);
@@ -51,23 +52,37 @@ class ReviewsManager {
         }
     }
 
-    verifyPurchase() {
-        const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        const userEmail = this.currentUser.email || this.currentUser.username;
-        
-        // Find orders belonging to the current user that are DELIVERED
-        const myDeliveredOrders = userOrders.filter(order => 
-            order.userId === userEmail && order.status === 'delivered'
-        );
-        
-        // Check if any delivered order contains this product ID
-        return myDeliveredOrders.some(order => 
-            order.items.some(item => item.id == this.productId || item.name === this.getProductNameFromMeta())
-        );
+    async verifyPurchase() {
+        if (!this.token) return false;
+        try {
+            const res = await fetch('http://127.0.0.1:8080/api/orders/', {
+                headers: {
+                    'Authorization': 'Bearer ' + this.token,
+                    'Content-Type': 'application/json'
+                }
+            });
+            if (!res.ok) return false;
+            
+            const userOrders = await res.json();
+            
+            // Find orders that are DELIVERED
+            const myDeliveredOrders = userOrders.filter(order => order.status === 'delivered');
+            
+            // Check if any delivered order contains this product ID
+            return myDeliveredOrders.some(order => 
+                order.items.some(item => 
+                    item.product == this.productId || 
+                    item.product_details?.name_fr === this.getProductNameFromMeta() ||
+                    item.product_details?.name_en === this.getProductNameFromMeta()
+                )
+            );
+        } catch (err) {
+            console.error("Error verifying purchase:", err);
+            return false;
+        }
     }
 
     getProductNameFromMeta() {
-        // Helper to get product name from the page title or a specific element if ID is not enough
         return document.querySelector('.product-title')?.textContent.trim() || '';
     }
 

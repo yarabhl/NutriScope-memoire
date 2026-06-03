@@ -1,17 +1,42 @@
 document.addEventListener('DOMContentLoaded', () => {
     const ordersList = document.getElementById('ordersList');
     const user = JSON.parse(localStorage.getItem('currentUser'));
+    const token = localStorage.getItem('accessToken');
     const lang = localStorage.getItem('preferred-lang') || 'fr';
 
-    if (!user) {
+    if (!user || !token) {
         window.location.href = 'account.html';
         return;
     }
 
-    function renderOrders() {
-        const allOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        // Filter orders for the current user
-        const userOrders = allOrders.filter(order => order.userId === (user.email || user.username));
+    async function fetchOrders() {
+        try {
+            const res = await fetch('http://127.0.0.1:8080/api/orders/', {
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                }
+            });
+            if (!res.ok) throw new Error('Erreur de chargement');
+            return await res.json();
+        } catch (err) {
+            console.error(err);
+            ordersList.innerHTML = `<div class="error-state" style="text-align:center; padding: 40px; color: var(--red); font-weight: 500;">
+                <i class="fa-solid fa-circle-exclamation"></i> Une erreur est survenue lors de la récupération de vos commandes.
+            </div>`;
+            return [];
+        }
+    }
+
+    async function renderOrders() {
+        ordersList.innerHTML = `
+            <div class="loading-placeholder">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <p>${lang === 'en' ? 'Loading your orders...' : 'Chargement de vos commandes...'}</p>
+            </div>
+        `;
+
+        const userOrders = await fetchOrders();
 
         if (userOrders.length === 0) {
             ordersList.innerHTML = `
@@ -24,114 +49,87 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        ordersList.innerHTML = userOrders.map(order => `
+        ordersList.innerHTML = userOrders.map(order => {
+            const orderTotal = parseFloat(order.total_price);
+            const orderDate = new Date(order.created_at);
+            const statusLabel = getStatusLabel(order.status, lang);
+            
+            return `
             <div class="order-card" style="animation: fadeInUp 0.5s ease-out forwards;">
                 <div class="order-header">
                     <div class="order-info">
-                        <span class="order-number">#${order.orderId}</span>
-                        <span class="order-date">${new Date(order.date).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                        <span class="order-number">#${order.id}</span>
+                        <span class="order-date">${orderDate.toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
                     </div>
                     <div class="header-actions">
                         <div class="order-status status-${order.status}">
-                            ${getStatusLabel(order.status, lang)}
+                            ${statusLabel}
                         </div>
-                        <button class="delete-order-btn" onclick="cancelOrder('${order.orderId}')" title="${lang === 'ar' ? 'حذف' : 'Supprimer'}">
-                            &times;
-                        </button>
+                        ${order.status === 'pending' ? `
+                            <button class="delete-order-btn" onclick="cancelOrder('${order.id}')" title="${lang === 'ar' ? 'حذف' : 'Supprimer'}">
+                                &times;
+                            </button>
+                        ` : ''}
                     </div>
                 </div>
                 <div class="order-items">
                     ${order.items.map(item => `
                         <div class="order-item">
-                            <span class="item-name">${item.name}</span>
+                            <span class="item-name">${item.product_details?.name_fr || 'Produit'}</span>
                             <span class="item-qty">x${item.quantity}</span>
-                            <span class="item-price">${(item.price * item.quantity).toLocaleString()} DZD</span>
+                            <span class="item-price">${(parseFloat(item.price) * item.quantity).toLocaleString()} DZD</span>
                         </div>
                     `).join('')}
                 </div>
                 <div class="order-footer">
                     <div class="order-total">
                         <span>Total</span>
-                        <strong>${order.total.toLocaleString()} DZD</strong>
+                        <strong>${orderTotal.toLocaleString()} DZD</strong>
                     </div>
                     ${order.status === 'pending' ? `
                         <div class="order-actions">
-                            <button class="btn-track" onclick="window.location.href='tracking.html?id=${order.orderId}'">
-                                <i class="fa-solid fa-truck-fast"></i> ${lang === 'en' ? 'Track Order' : 'Suivre la livraison'}
-                            </button>
-                            <button class="btn-cancel" onclick="cancelOrder('${order.orderId}')">
+                            <button class="btn-cancel" onclick="cancelOrder('${order.id}')" style="background: var(--red); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer;">
                                 <i class="fa-solid fa-ban"></i> ${lang === 'en' ? 'Cancel' : 'Annuler'}
                             </button>
                         </div>
-                    ` : ''}
+                    ` : `
+                        <div class="order-actions">
+                            <button class="btn-track" onclick="window.location.href='tracking.html?id=${order.id}'">
+                                <i class="fa-solid fa-truck-fast"></i> ${lang === 'en' ? 'Track Order' : 'Suivre la livraison'}
+                            </button>
+                        </div>
+                    `}
                 </div>
             </div>
-        `).join('');
-    }
-
-    let deletedOrderBackup = null;
-
-    window.cancelOrder = function (orderId) {
-        const lang = localStorage.getItem('preferred-lang') || 'fr';
-        const confirmMsg = lang === 'ar' ? 'هل تريد حذف هذا الطلب؟' : 'Voulez-vous supprimer cette commande ?';
-        if (confirm(confirmMsg)) {
-            const allOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-            const index = allOrders.findIndex(o => o.orderId === orderId);
-            
-            if (index !== -1) {
-                // Save backup for "Undo"
-                deletedOrderBackup = { ...allOrders[index] };
-                
-                // Animate and Remove
-                const targetCard = Array.from(document.querySelectorAll('.order-card')).find(c => c.textContent.includes('#' + orderId));
-                if (targetCard) {
-                    targetCard.style.transition = 'all 0.5s ease';
-                    targetCard.style.opacity = '0';
-                    targetCard.style.transform = 'scale(0.9) translateY(20px)';
-                    setTimeout(() => {
-                        allOrders.splice(index, 1);
-                        localStorage.setItem('userOrders', JSON.stringify(allOrders));
-                        renderOrders();
-                        showUndoNotification(lang);
-                    }, 500);
-                }
-            }
-        }
-    };
-
-    function showUndoNotification(lang) {
-        const msg = lang === 'ar' ? 'تم حذف الطلب' : 'Commande supprimée';
-        const undoLabel = lang === 'ar' ? 'رجوع' : 'Restaurer';
-        
-        const toast = document.createElement('div');
-        toast.className = 'toast-notification undo-toast';
-        toast.innerHTML = `
-            <span>${msg}</span>
-            <button onclick="restoreDeletedOrder()">${undoLabel}</button>
         `;
-        document.body.appendChild(toast);
-        setTimeout(() => toast.classList.add('show'), 10);
-        setTimeout(() => {
-            toast.classList.remove('show');
-            setTimeout(() => toast.remove(), 400);
-        }, 5000);
+        }).join('');
     }
 
-    window.restoreDeletedOrder = function() {
-        if (deletedOrderBackup) {
-            const allOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-            allOrders.push(deletedOrderBackup);
-            localStorage.setItem('userOrders', JSON.stringify(allOrders));
-            deletedOrderBackup = null;
-            
-            // Remove the toast immediately
-            const toast = document.querySelector('.undo-toast');
-            if (toast) toast.remove();
-            
-            renderOrders();
-            const lang = localStorage.getItem('preferred-lang') || 'fr';
-            if (window.showNotification) {
-                window.showNotification(lang === 'ar' ? 'تمت استعادة الطلب' : 'Commande restaurée !');
+    window.cancelOrder = async function (orderId) {
+        const confirmMsg = lang === 'en' ? 'Do you want to cancel this order?' : 'Voulez-vous annuler cette commande ?';
+        if (confirm(confirmMsg)) {
+            try {
+                const res = await fetch(`http://127.0.0.1:8080/api/orders/${orderId}/status/`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status: 'cancelled' })
+                });
+
+                if (res.ok) {
+                    if (window.showNotification) {
+                        window.showNotification(lang === 'en' ? 'Order cancelled successfully!' : 'Commande annulée avec succès !', 'success');
+                    }
+                    renderOrders();
+                } else {
+                    const data = await res.json();
+                    alert(data.error || 'Erreur lors de l\'annulation');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Erreur réseau');
             }
         }
     };
@@ -140,15 +138,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const labels = {
             fr: {
                 pending: 'En attente',
-                processing: 'En préparation',
-                shipped: 'Expédiée',
+                paid: 'Payée',
+                failed_payment: 'Paiement échoué',
+                warehouse: 'Préparée',
+                logistics: 'Transit Hub',
+                delivery: 'En livraison',
                 delivered: 'Livrée',
                 cancelled: 'Annulée'
             },
             en: {
                 pending: 'Pending',
-                processing: 'Processing',
-                shipped: 'Shipped',
+                paid: 'Paid',
+                failed_payment: 'Payment Failed',
+                warehouse: 'Prepared',
+                logistics: 'Transit Hub',
+                delivery: 'Out for Delivery',
                 delivered: 'Delivered',
                 cancelled: 'Cancelled'
             }

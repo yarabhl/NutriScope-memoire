@@ -9,27 +9,85 @@ document.addEventListener('DOMContentLoaded', function() {
     let currentFilter = 'all';
     let searchTerm = '';
 
-    function loadProducts() {
-        const products = JSON.parse(localStorage.getItem('userProducts')) || [];
-        const user = JSON.parse(localStorage.getItem('currentUser'));
-        
-        // Filter by current user email
-        allUserProducts = user ? products.filter(p => p.producer_id === user.email) : [];
-        
-        // Inject random stats for visual purposes (since they aren't in the base data)
-        allUserProducts = allUserProducts.map(p => ({
-            ...p,
-            sales: p.sales || Math.floor(Math.random() * 50),
-            views: p.views || Math.floor(Math.random() * 500),
-            reviews: p.reviews_count || Math.floor(Math.random() * 15),
-            rating: p.rating || (3.5 + Math.random() * 1.5).toFixed(1),
-            stock: parseInt(p.quantity) || 0,
-            status: p.status || (parseInt(p.quantity) > 0 ? 'available' : 'out')
-        }));
+    async function loadProducts() {
+        const token = localStorage.getItem('accessToken');
+        if (!token) {
+            console.error("No access token found.");
+            return;
+        }
 
-        updateStats();
-        updateAlerts();
-        filterAndRender();
+        try {
+            const response = await fetch('http://127.0.0.1:8080/api/products/?producer=me', {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch products from backend.");
+            }
+
+            const products = await response.json();
+            
+            // Try to load orders to count real sales
+            let realSalesMap = {};
+            try {
+                const ordersResponse = await fetch('http://127.0.0.1:8080/api/orders/', {
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+                if (ordersResponse.ok) {
+                    const orders = await ordersResponse.json();
+                    orders.forEach(order => {
+                        if (order.status !== 'cancelled') {
+                            const items = order.items || [];
+                            items.forEach(item => {
+                                const prodId = item.product;
+                                const qty = parseInt(item.quantity) || 0;
+                                if (prodId) {
+                                    realSalesMap[prodId] = (realSalesMap[prodId] || 0) + qty;
+                                }
+                            });
+                        }
+                    });
+                }
+            } catch (ordersError) {
+                console.error("Error loading orders for sales count:", ordersError);
+            }
+
+            allUserProducts = products.map(p => {
+                const reviewsKey = `product_reviews_${p.id}`;
+                const localReviews = JSON.parse(localStorage.getItem(reviewsKey) || '[]');
+                const reviewsCount = localReviews.length;
+                const rating = reviewsCount > 0 
+                    ? (localReviews.reduce((sum, r) => sum + r.rating, 0) / reviewsCount).toFixed(1) 
+                    : '0.0';
+
+                return {
+                    id: p.id,
+                    name: p.name_fr || p.name_en || 'Sans nom',
+                    price: p.price,
+                    img: p.image_url || 'placeholder.jpg',
+                    stock: parseInt(p.quantity) || 0,
+                    status: p.quantity > 0 ? 'available' : 'out',
+                    sales: realSalesMap[p.id] || 0,
+                    views: 0, // Views are not tracked, starting at 0 is the only honest way
+                    reviews: reviewsCount,
+                    rating: rating
+                };
+            });
+
+            updateStats();
+            updateAlerts();
+            filterAndRender();
+
+        } catch (error) {
+            console.error("Error loading products:", error);
+            if (window.showNotification) {
+                window.showNotification("Erreur de connexion au serveur pour récupérer vos produits.", "error");
+            }
+        }
     }
 
     function updateStats() {
@@ -168,13 +226,29 @@ document.addEventListener('DOMContentLoaded', function() {
         window.location.href = `product-details.html?id=${id}`;
     };
 
-    window.deleteProduct = function(id) {
+    window.deleteProduct = async function(id) {
         if (confirm('Voulez-vous vraiment supprimer ce produit ?')) {
-            let products = JSON.parse(localStorage.getItem('userProducts')) || [];
-            products = products.filter(p => p.id !== id);
-            localStorage.setItem('userProducts', JSON.stringify(products));
-            loadProducts();
-            if (window.showNotification) window.showNotification('Produit supprimé.', 'success');
+            const token = localStorage.getItem('accessToken');
+            if (!token) return;
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8080/api/products/${id}/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+
+                if (response.ok) {
+                    await loadProducts();
+                    if (window.showNotification) window.showNotification('Produit supprimé avec succès.', 'success');
+                } else {
+                    throw new Error("Erreur de suppression.");
+                }
+            } catch (err) {
+                console.error(err);
+                if (window.showNotification) window.showNotification('Impossible de supprimer ce produit.', 'error');
+            }
         }
     };
 

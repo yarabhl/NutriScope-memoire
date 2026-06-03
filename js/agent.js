@@ -1,12 +1,13 @@
 /**
- * NutriScope – Financial Agent Logic (v2)
- * Implementation of 3-bloc layout and refined financial workflow.
+ * NutriScope – Financial Agent Logic (v3)
+ * Connected to live Django REST + PostgreSQL.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
     // Auth Check
     const user = JSON.parse(localStorage.getItem('currentUser'));
-    if (!user || user.type !== 'agent') {
+    const token = localStorage.getItem('accessToken');
+    if (!user || user.type !== 'agent' || !token) {
         window.location.href = 'account.html';
         return;
     }
@@ -14,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // State
     let selectedOrderId = null;
     let currentFilter = 'all';
+    let cachedOrders = [];
 
     // UI Elements
     const paymentList = document.getElementById('paymentList');
@@ -22,18 +24,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const agentNameEl = document.getElementById('agentName');
     if (agentNameEl) agentNameEl.textContent = user.name || user.email;
 
-    // --- Data Helpers ---
-    function getOrders() { return JSON.parse(localStorage.getItem('userOrders') || '[]'); }
-    function saveOrders(o) { localStorage.setItem('userOrders', JSON.stringify(o)); }
-    function getHistory() { return JSON.parse(localStorage.getItem('agentHistory') || '[]'); }
-    function saveHistory(h) { localStorage.setItem('agentHistory', JSON.stringify(h)); }
+    /* ════════════════════════════════════════════════════════
+       1. DATA FETCHING
+     ════════════════════════════════════════════════════════ */
+    async function fetchAgentData() {
+        try {
+            const res = await fetch('http://127.0.0.1:8080/api/orders/', {
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                }
+            });
+            if (res.ok) {
+                cachedOrders = await res.json();
+                updateKPIs();
+                renderPaymentList();
+                if (selectedOrderId) {
+                    showDetails(selectedOrderId);
+                }
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    }
 
     /* ════════════════════════════════════════════════════════
-       1. STATS CALCULATION
-    ════════════════════════════════════════════════════════ */
-
+       2. STATS CALCULATION
+     ════════════════════════════════════════════════════════ */
     function updateKPIs() {
-        const orders = getOrders();
         const now = new Date();
         const startOfDay = new Date(now.setHours(0,0,0,0));
         const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
@@ -44,20 +62,25 @@ document.addEventListener('DOMContentLoaded', () => {
         let toPayDrivers = 0;
         let count = 0;
 
-        orders.forEach(o => {
-            if (o.paymentStatus === 'paid') {
-                const total = parseFloat(o.total || 0);
-                const date = new Date(o.paidAt || o.updatedAt || o.createdAt);
+        cachedOrders.forEach(o => {
+            const paymentStatus = o.payment_details?.status;
+            if (paymentStatus === 'paid') {
+                const total = parseFloat(o.total_price || 0);
+                const date = new Date(o.updated_at || o.created_at);
                 
                 if (date >= startOfDay) totalDay += total;
                 if (date >= startOfWeek) totalWeek += total;
                 
                 // Commission (5% of total minus delivery)
-                const delivery = 300; // Assuming 300 DA delivery fee
+                const delivery = 300; 
                 const base = Math.max(0, total - delivery);
                 totalComm += base * 0.05;
                 
-                if (!o.driverPaid) toPayDrivers += delivery;
+                // If the delivery is marked as completed but driver settlement hasn't completed
+                const driverPaid = o.delivery_assignment?.delivery_time !== null;
+                if (!driverPaid && o.status === 'delivered') {
+                    toPayDrivers += delivery;
+                }
                 count++;
             }
         });
@@ -70,19 +93,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ════════════════════════════════════════════════════════
-       2. PAYMENT LIST
-    ════════════════════════════════════════════════════════ */
-
+       3. PAYMENT LIST
+     ════════════════════════════════════════════════════════ */
     window.renderPaymentList = function() {
-        const orders = getOrders();
-        let filtered = orders.filter(o => o.status === 'delivered' || o.status === 'shipped');
+        let filtered = cachedOrders.filter(o => ['pending', 'paid', 'delivered'].includes(o.status));
 
         if (currentFilter === 'pending') {
-            filtered = filtered.filter(o => o.paymentStatus !== 'paid');
+            filtered = filtered.filter(o => o.payment_details?.status !== 'paid');
         }
 
         // Sort: newest first
-        filtered.sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt));
+        filtered.sort((a, b) => new Date(b.updated_at || b.created_at) - new Date(a.updated_at || a.created_at));
 
         if (filtered.length === 0) {
             paymentList.innerHTML = `<div class="empty-state" style="padding:20px;">Aucun paiement trouvé.</div>`;
@@ -90,18 +111,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         paymentList.innerHTML = filtered.map(o => {
-            const status = o.paymentStatus || 'pending';
-            const statusLabel = status === 'paid' ? 'Payé' : (status === 'issue' ? 'Problème' : 'En attente');
-            const statusClass = status === 'paid' ? 'pill-green' : (status === 'issue' ? 'pill-red' : 'pill-orange');
-            const total = parseFloat(o.total || 0);
+            const status = o.payment_details?.status || 'pending';
+            const statusLabel = status === 'paid' ? 'Payé' : (status === 'failed' ? 'Problème' : 'En attente');
+            const statusClass = status === 'paid' ? 'pill-green' : (status === 'failed' ? 'pill-red' : 'pill-orange');
+            const total = parseFloat(o.total_price || 0);
+            const clientName = o.client_details?.name || o.client_details?.email || 'Client';
 
             return `
-                <div class="payment-card ${selectedOrderId === o.orderId ? 'active' : ''}" onclick="selectPayment('${o.orderId}')">
+                <div class="payment-card ${selectedOrderId === o.id ? 'active' : ''}" onclick="selectPayment(${o.id})">
                     <div class="pay-card-top">
-                        <span class="pay-id">Commande #${o.orderId.slice(-4)}</span>
+                        <span class="pay-id">Commande #${o.id}</span>
                         <span class="pay-amount">${total.toLocaleString()} DA</span>
                     </div>
-                    <div class="pay-client">${o.userName || 'Client'}</div>
+                    <div class="pay-client">${clientName}</div>
                     <div class="pay-meta">
                         <span class="pay-delivery">Livraison: 300 DA</span>
                         <span class="pill ${statusClass}">${statusLabel}</span>
@@ -112,9 +134,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     /* ════════════════════════════════════════════════════════
-       3. PAYMENT DETAILS
-    ════════════════════════════════════════════════════════ */
-
+       4. PAYMENT DETAILS
+     ════════════════════════════════════════════════════════ */
     window.selectPayment = function(id) {
         selectedOrderId = id;
         renderPaymentList();
@@ -122,31 +143,32 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     function showDetails(id) {
-        const orders = getOrders();
-        const o = orders.find(x => x.orderId === id);
+        const o = cachedOrders.find(x => x.id === id);
         if (!o) return;
 
         emptyState.style.display = 'none';
         detailsContent.style.display = 'flex';
 
+        const clientName = o.client_details?.name || o.client_details?.email || 'Client';
+
         // Header
-        document.getElementById('detOrderId').textContent = `Commande #${o.orderId.slice(-4)}`;
-        document.getElementById('detClient').textContent = o.userName || 'Client';
+        document.getElementById('detOrderId').textContent = `Commande #${o.id}`;
+        document.getElementById('detClient').textContent = clientName;
         
-        const status = o.paymentStatus || 'pending';
-        const statusLabel = status === 'paid' ? 'Payé' : (status === 'issue' ? 'Problème' : 'En attente');
-        const statusClass = status === 'paid' ? 'pill-green' : (status === 'issue' ? 'pill-red' : 'pill-orange');
+        const status = o.payment_details?.status || 'pending';
+        const statusLabel = status === 'paid' ? 'Payé' : (status === 'failed' ? 'Problème' : 'En attente');
+        const statusClass = status === 'paid' ? 'pill-green' : (status === 'failed' ? 'pill-red' : 'pill-orange');
         
         const statusEl = document.getElementById('detStatus');
         statusEl.textContent = statusLabel;
         statusEl.className = `pill ${statusClass}`;
 
         // Breakdown
-        const total = parseFloat(o.total || 0);
+        const total = parseFloat(o.total_price || 0);
         const delivery = 300; 
         const base = Math.max(0, total - delivery);
         const comm = base * 0.05;
-        const driver = delivery; // Driver gets full delivery fee in this model
+        const driver = delivery; 
 
         document.getElementById('detBase').textContent = `${base.toLocaleString()} DA`;
         document.getElementById('detDelivery').textContent = `${delivery.toLocaleString()} DA`;
@@ -156,45 +178,65 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Action visibility
         const footer = document.querySelector('.details-footer');
-        if (o.paymentStatus === 'paid' && o.driverPaid) {
+        const driverPaid = o.delivery_assignment?.delivery_time !== null;
+
+        if (status === 'paid' && driverPaid) {
             footer.innerHTML = `<div style="width:100%; text-align:center; color:#10b981; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Dossier complet et réglé.</div>`;
         } else {
-            // Restore buttons if needed (logic handled by specific clicks anyway)
+            footer.innerHTML = `
+                <div class="detail-actions" style="display:flex; gap:12px; width:100%;">
+                    ${status !== 'paid' ? `
+                        <button class="btn-pay" onclick="actionPayment('paid')" style="flex:1; background:#22c55e; color:white; border:none; padding:12px; border-radius:10px; cursor:pointer; font-weight:600;">
+                            <i class="fa-solid fa-check"></i> Confirmer Paiement Client
+                        </button>
+                        <button class="btn-issue" onclick="actionPayment('issue')" style="background:#ef4444; color:white; border:none; padding:12px; border-radius:10px; cursor:pointer; font-weight:600;">
+                            Signaler Problème
+                        </button>
+                    ` : ''}
+                    ${status === 'paid' && !driverPaid && o.status === 'delivered' ? `
+                        <button class="btn-pay-driver" onclick="actionPayment('pay-driver')" style="width:100%; background:var(--primary); color:white; border:none; padding:12px; border-radius:10px; cursor:pointer; font-weight:600;">
+                            <i class="fa-solid fa-money-bill-transfer"></i> Verser gains livreur (300 DA)
+                        </button>
+                    ` : ''}
+                </div>
+            `;
         }
     }
 
     /* ════════════════════════════════════════════════════════
-       4. ACTIONS
-    ════════════════════════════════════════════════════════ */
-
-    window.actionPayment = function(action) {
+       5. ACTIONS
+     ════════════════════════════════════════════════════════ */
+    window.actionPayment = async function(action) {
         if (!selectedOrderId) return;
-        let orders = getOrders();
-        const idx = orders.findIndex(x => x.orderId === selectedOrderId);
-        if (idx === -1) return;
+        const o = cachedOrders.find(x => x.id === selectedOrderId);
+        if (!o) return;
 
-        const o = orders[idx];
-
-        if (action === 'paid') {
-            o.paymentStatus = 'paid';
-            o.paidAt = new Date().toISOString();
-            if (window.showNotification) window.showNotification("Paiement confirmé !", "success");
-        } else if (action === 'issue') {
-            o.paymentStatus = 'issue';
-            if (window.showNotification) window.showNotification("Problème signalé.", "warning");
-        } else if (action === 'pay-driver') {
-            if (o.paymentStatus !== 'paid') {
-                if (window.showNotification) window.showNotification("Confirmez d'abord le paiement client.", "error");
-                return;
-            }
-            o.driverPaid = true;
-            if (window.showNotification) window.showNotification("Livreur payé !", "info");
+        if (action === 'pay-driver' && o.payment_details?.status !== 'paid') {
+            if (window.showNotification) window.showNotification("Confirmez d'abord le paiement client.", "error");
+            return;
         }
 
-        saveOrders(orders);
-        updateKPIs();
-        renderPaymentList();
-        showDetails(selectedOrderId);
+        try {
+            const res = await fetch(`http://127.0.0.1:8080/api/orders/${selectedOrderId}/pay/`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ action: action })
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                if (window.showNotification) window.showNotification(data.message || "Opération validée !", "success");
+                fetchAgentData();
+            } else {
+                const data = await res.json();
+                alert(data.error || 'Erreur lors de la transaction');
+            }
+        } catch (err) {
+            console.error(err);
+        }
     };
 
     window.setFilter = function(f) {
@@ -203,9 +245,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Initial Load
-    updateKPIs();
-    renderPaymentList();
+    fetchAgentData();
     
-    // Auto-refresh stats
-    setInterval(updateKPIs, 30000);
+    // Auto-refresh stats every 15s
+    setInterval(fetchAgentData, 15000);
 });

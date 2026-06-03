@@ -647,7 +647,8 @@ function renderRoleBasedNavigation() {
     // Warehouse Items
     if (role === 'warehouse') {
         menuStructure.push(
-            { href: 'warehouse-orders.html', icon: 'fa-boxes-stacked', label: 'sidebar-wh-orders', fallback: 'Préparer Commandes' }
+            { href: 'warehouse-orders.html', icon: 'fa-boxes-stacked', label: 'sidebar-wh-orders', fallback: 'Préparer Commandes' },
+            { href: 'warehouse.html',          icon: 'fa-warehouse',          label: 'sidebar-warehouse',       fallback: 'Gestion Stock' }
         );
     }
 
@@ -712,9 +713,82 @@ window.renderRoleBasedNavigation = renderRoleBasedNavigation;
 
 
 /**
+ * Strict Session and Role validation against Django Backend (PostgreSQL)
+ * Prevents simulated/mock connections or direct access bypasses.
+ */
+async function checkAuthAndAccess() {
+    const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+    
+    const protectedPages = {
+        'add-product.html': ['producer'],
+        'my-products.html': ['producer'],
+        'producer-certificates.html': ['producer'],
+        'sales.html': ['producer'],
+        'warehouse-orders.html': ['warehouse', 'logistics'],
+        'warehouse.html': ['warehouse', 'logistics'],
+        'logistics.html': ['logistics'],
+        'logistics-orders.html': ['logistics'],
+        'logistics-delivery.html': ['logistics'],
+        'logistics-drivers.html': ['logistics'],
+        'deliveries.html': ['delivery'],
+        'agent-dashboard.html': ['agent'],
+        'orders.html': ['client'],
+        'tracking.html': ['client'],
+        'notifications.html': ['client', 'producer']
+    };
+
+    if (protectedPages[currentPath]) {
+        const allowedRoles = protectedPages[currentPath];
+        const accessToken = localStorage.getItem('accessToken');
+        const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        const role = localStorage.getItem('userRole') || user?.type;
+
+        // 1. Instant frontend validation: no token or incorrect role -> Redirect
+        if (!accessToken || !role || !allowedRoles.includes(role.toLowerCase())) {
+            console.warn("NutriScope Security: Accès refusé.");
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('accessToken');
+            localStorage.removeItem('refreshToken');
+            window.location.href = 'account.html';
+            return;
+        }
+
+        // 2. Strict backend token validation
+        try {
+            const response = await fetch('http://127.0.0.1:8080/api/auth/me/', {
+                headers: {
+                    'Authorization': 'Bearer ' + accessToken
+                }
+            });
+
+            if (!response.ok) {
+                console.warn("NutriScope Security: Session expirée.");
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('userRole');
+                localStorage.removeItem('accessToken');
+                localStorage.removeItem('refreshToken');
+                window.location.href = 'account.html?session=expired';
+            }
+        } catch (error) {
+            console.error("NutriScope Security: Serveur injoignable:", error);
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('accessToken');
+            localStorage.removeItem('refreshToken');
+            window.location.href = 'account.html?server=offline';
+        }
+    }
+}
+
+
+/**
  * Initialize all page features
  */
 function initNutriScope() {
+    // --- Security check ---
+    checkAuthAndAccess();
+
     // --- Cart setup ---
     let cart = JSON.parse(localStorage.getItem('cart') || '[]');
     const cartCountElement = document.querySelector('.cart-count');
@@ -780,11 +854,15 @@ function initNutriScope() {
         }, 3000);
     };
 
-    window.addToCart = function (name, price, image, producerEmail = 'admin@nutriscope.dz') {
+    window.addToCart = function (id, name, price, image, producerEmail = 'admin@nutriscope.dz') {
         let cart = JSON.parse(localStorage.getItem('cart') || '[]');
-        const existingItem = cart.find(item => item.name === name);
-        if (existingItem) existingItem.quantity += 1;
-        else cart.push({ name, price: parseFloat(price), image, quantity: 1, producerEmail });
+        const existingItem = cart.find(item => (id && item.id === id) || item.name === name);
+        if (existingItem) {
+            existingItem.quantity += 1;
+            if (id && !existingItem.id) existingItem.id = id;
+        } else {
+            cart.push({ id, name, price: parseFloat(price), image, quantity: 1, producerEmail });
+        }
         localStorage.setItem('cart', JSON.stringify(cart));
         updateCartCount();
         window.showNotification(`${name} ajouté au panier !`);
@@ -806,11 +884,13 @@ function initNutriScope() {
                 return;
             }
 
+            const productIdRaw = button.getAttribute('data-id');
+            const productId = productIdRaw ? (productIdRaw.startsWith('prod_') ? productIdRaw : parseInt(productIdRaw)) : null;
             const productName = button.getAttribute('data-name') || 'Produit';
             const productPrice = button.getAttribute('data-price') || 0;
             const productImage = button.getAttribute('data-image') || 'placeholder.jpg';
             const producerEmail = button.getAttribute('data-producer') || 'admin@nutriscope.dz';
-            window.addToCart(productName, productPrice, productImage, producerEmail);
+            window.addToCart(productId, productName, productPrice, productImage, producerEmail);
         }
     });
 
@@ -828,13 +908,12 @@ function initNutriScope() {
     });
 
     // --- Dynamic Homepage Rendering ---
-    window.renderRecommendedProducts = function() {
+    window.renderRecommendedProducts = async function() {
         const container = document.getElementById('recommended-grid');
         if (!container) return;
 
-        console.log("NutriScope: Rendering Recommended Products...");
+        console.log("NutriScope: Fetching Recommended Products from DB...");
         
-        // 1. Get Synchronized Default Products
         const defaultHomeProducts = [
             { id: 1, cat: 'artisanal', name: 'Miel de Harmel – عسل الحرمل', price: 1300, img: 'assets/images/miel_harmel.png', seller_name: 'La Miellée' },
             { id: 2, cat: 'artisanal', name: 'Miel de Thym - عسل الزعتر', price: 1800, img: 'assets/images/miel_thym.png', seller_name: 'La Miellée' },
@@ -842,12 +921,25 @@ function initNutriScope() {
             { id: 30, cat: 'primary', name: 'Dattes Deglet Nour de Tolga', price: 850, img: 'assets/images/dattes_deglet_nour.png', seller_name: 'Palmeraie Biskra' }
         ];
 
-        // 2. Add New User Products (up to 2)
-        const userProducts = JSON.parse(localStorage.getItem('userProducts') || '[]');
-        const latestUserProducts = userProducts.slice(0, 2);
-        
-        const allHomeProducts = [...latestUserProducts, ...defaultHomeProducts].slice(0, 6); // Top 6
+        let dbProducts = [];
+        try {
+            const res = await fetch('http://127.0.0.1:8080/api/products/');
+            if (res.ok) {
+                const data = await res.json();
+                dbProducts = data.map(p => ({
+                    id: p.id,
+                    cat: p.category_details ? p.category_details.slug : 'naturel',
+                    name: p.name_fr || p.name_en || p.name,
+                    price: parseFloat(p.price),
+                    img: p.image_url || 'assets/images/photo_miel_olive.png',
+                    seller_name: p.producer_details ? (p.producer_details.producer_name || p.producer_details.email) : 'Producteur Local'
+                }));
+            }
+        } catch (error) {
+            console.error("Error fetching recommended products:", error);
+        }
 
+        const allHomeProducts = [...dbProducts, ...defaultHomeProducts].slice(0, 6); // Top 6
         const lang = localStorage.getItem('preferred-lang') || 'fr';
 
         container.innerHTML = allHomeProducts.map(p => `
@@ -858,17 +950,17 @@ function initNutriScope() {
                     </div>
                 </a>
                 <div class="card-content">
-                    <span class="category">${p.cat.toUpperCase()}</span>
-                    <h4><a href="product-details.html?id=${p.id}" style="color: inherit; text-decoration: none;">${p.name_fr || p.name}</a></h4>
+                    <span class="category">${(p.cat || 'naturel').toUpperCase()}</span>
+                    <h4><a href="product-details.html?id=${p.id}" style="color: inherit; text-decoration: none;">${p.name}</a></h4>
                     <div class="price-action">
                         <span class="price">${p.price.toLocaleString()} <small>DZD</small></span>
-                        <button class="add-to-cart" data-name="${p.name}" data-price="${p.price}" data-image="${p.img}">
+                        <button class="add-to-cart" data-id="${p.id}" data-name="${p.name}" data-price="${p.price}" data-image="${p.img}">
                             <i class="fa-solid fa-plus"></i>
                         </button>
                     </div>
                     <div class="seller-info">
-                        <div class="seller-avatar" style="background-image: url('${p.seller_img || 'https://images.unsplash.com/photo-1484156818144-ad2774569346?auto=format&fit=crop&q=80&w=100'}')"></div>
-                        <span class="seller-name">${p.seller_name || (lang === 'fr' ? 'Producteur local' : 'Local Producer')}</span>
+                        <div class="seller-avatar" style="background-image: url('https://images.unsplash.com/photo-1484156818144-ad2774569346?auto=format&fit=crop&q=80&w=100')"></div>
+                        <span class="seller-name">${p.seller_name}</span>
                     </div>
                 </div>
             </div>

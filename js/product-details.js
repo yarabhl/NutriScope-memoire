@@ -76,39 +76,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     ];
 
-    // Load custom products from localStorage
-    const userProducts = JSON.parse(localStorage.getItem('userProducts')) || [];
-
-    // Combine hardcoded and custom products
-    let product = detailedProducts.find(p => p.id === productId);
-
-    if (!product) {
-        // Try searching in userProducts
-        // Map user product info to match expected detailedProducts format
-        const customProd = userProducts.find(p => p.id === productId);
-        if (customProd) {
-            product = {
-                id: customProd.id,
-                cat: customProd.cat,
-                name_fr: customProd.name,
-                name_en: customProd.name,
-                price: customProd.price,
-                img: customProd.img,
-                seller_name: customProd.seller_name || customProd.producer_id || 'Producteur Local',
-                seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100', // Default local avatar
-                process_fr: customProd.desc || 'Méthode artisanale locale.',
-                process_en: customProd.desc || 'Local artisanal method.',
-                story_fr: 'Un produit authentique.',
-                story_en: 'An authentic product.'
-            };
-        }
-    }
-
     const container = document.getElementById('product-details-container');
     const lang = localStorage.getItem('preferred-lang') || 'fr';
 
-    if (product) {
-        const name = lang === 'fr' ? product.name_fr : product.name_en;
+    function renderDetails(product) {
+        if (!product) {
+            container.innerHTML = `<div class="error-msg">Produit non trouvé. <a href="shop.html">Retour à la boutique</a></div>`;
+            return;
+        }
+
+        const name = lang === 'fr' ? (product.name_fr || product.name) : (product.name_en || product.name);
         const process = lang === 'fr' ? product.process_fr : product.process_en;
         const story = lang === 'fr' ? product.story_fr : product.story_en;
 
@@ -116,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="product-details-layout">
                 <div class="details-image" style="background-image: url('${product.img}')"></div>
                 <div class="details-info">
-                    <span class="category-tag">${product.cat === 'honey' ? (lang === 'fr' ? 'Miel' : 'Honey') : (lang === 'fr' ? 'Huile d\'Olive' : 'Olive Oil')}</span>
+                    <span class="category-tag">${(product.cat || 'naturel').toUpperCase()}</span>
                     <h2 class="product-title">${name}</h2>
                     <div class="product-rating interactive-rating" data-id="${product.id}" style="color: #ccc; margin-top: 5px; margin-bottom: 15px; font-size: 1.1rem; display: flex; align-items: center; gap: 0px; cursor: pointer; transition: color 0.2s;">
                         <i class="fa-solid fa-star user-star" data-val="1"></i>
@@ -126,10 +103,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         <i class="fa-solid fa-star user-star" data-val="5"></i>
                         <span class="rating-txt" style="color: #666; font-size: 0.95rem; margin-left: 8px;">Évaluez ce produit</span>
                     </div>
-                    <div class="details-price">${product.price} <small>DZD</small></div>
+                    <div class="details-price">${product.price.toLocaleString()} <small>DZD</small></div>
                     
                     <div class="seller-card">
-                        <div class="seller-avatar" style="background-image: url('${product.seller_img}')"></div>
+                        <div class="seller-avatar" style="background-image: url('https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100')"></div>
                         <div class="seller-meta">
                             <span class="seller-name">${product.seller_name}</span>
                             <span class="seller-badge">Producteur Vérifié</span>
@@ -139,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p class="product-story">${story}</p>
 
                     <div style="display:flex; gap:10px; align-items:center;">
-                        <button class="cta-btn buy-btn add-to-cart" data-name="${name}" data-price="${product.price}" data-image="${product.img}" title="${lang === 'fr' ? 'Ajouter au Panier' : 'Add to Cart'}">
+                        <button class="cta-btn buy-btn add-to-cart" data-id="${product.id}" data-name="${name}" data-price="${product.price}" data-image="${product.img}" title="${lang === 'fr' ? 'Ajouter au Panier' : 'Add to Cart'}">
                             <i class="fa-solid fa-cart-plus"></i>
                         </button>
                         <button class="cta-btn cert-req-btn" onclick="requestBioCertificate(${product.id}, '${name}')" style="background:#10b981; color:white; border:none; padding:12px 20px; border-radius:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px;">
@@ -226,9 +203,40 @@ document.addEventListener('DOMContentLoaded', () => {
         if (window.initReviews) {
             window.initReviews(product.id);
         }
-    } else {
-        container.innerHTML = `<div class="error-msg">Produit non trouvé. <a href="shop.html">Retour à la boutique</a></div>`;
     }
+
+    async function loadProduct() {
+        let product = detailedProducts.find(p => p.id === productId);
+
+        if (!product) {
+            try {
+                const response = await fetch(`http://127.0.0.1:8080/api/products/${productId}/`);
+                if (response.ok) {
+                    const p = await response.json();
+                    product = {
+                        id: p.id,
+                        cat: p.category_details ? p.category_details.name : 'naturel',
+                        name_fr: p.name_fr || p.name_en || p.name,
+                        name_en: p.name_en || p.name_fr || p.name,
+                        price: parseFloat(p.price),
+                        img: p.image_url || 'assets/images/photo_miel_olive.png',
+                        seller_name: p.producer_details ? (p.producer_details.producer_name || p.producer_details.email) : 'Producteur Local',
+                        seller_img: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=100',
+                        process_fr: p.description || 'Méthode artisanale locale.',
+                        process_en: p.description || 'Local artisanal method.',
+                        story_fr: 'Un produit de notre coopérative.',
+                        story_en: 'A product of our cooperative.'
+                    };
+                }
+            } catch (err) {
+                console.error("Error loading product from API:", err);
+            }
+        }
+
+        renderDetails(product);
+    }
+
+    loadProduct();
 });
 
 /**

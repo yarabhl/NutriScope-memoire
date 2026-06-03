@@ -28,6 +28,44 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     migrateCartPaths();
 
+    async function healCartItems() {
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        if (cart.length === 0) return;
+        
+        const needsHealing = cart.some(item => !item.id || typeof item.id !== 'number');
+        if (!needsHealing) return;
+        
+        try {
+            const response = await fetch('http://127.0.0.1:8080/api/products/');
+            if (response.ok) {
+                const dbProducts = await response.json();
+                let updated = false;
+                cart = cart.map(item => {
+                    if (!item.id || typeof item.id !== 'number') {
+                        const matched = dbProducts.find(p => {
+                            const pName = (p.name_fr || p.name || '').toLowerCase();
+                            const itemName = (item.name || '').toLowerCase();
+                            return pName.includes(itemName) || itemName.includes(pName);
+                        });
+                        if (matched) {
+                            item.id = matched.id;
+                            updated = true;
+                        }
+                    }
+                    return item;
+                });
+                if (updated) {
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    console.log("NutriScope: Cart items healed with correct database IDs.");
+                    renderCart();
+                }
+            }
+        } catch (err) {
+            console.error("Cart healing error:", err);
+        }
+    }
+    healCartItems();
+
     // --- 2. Shipping & Tax Logic ---
     const getShippingCost = (wilaya) => {
         if (!wilaya) return 0;
@@ -382,74 +420,116 @@ document.addEventListener('DOMContentLoaded', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    window.processFinalOrder = function() {
+    window.processFinalOrder = async function() {
         const lang = localStorage.getItem('preferred-lang') || 'fr';
-        const name = document.getElementById('orderFullname').value;
-        const phone = document.getElementById('orderPhone').value;
         const address = document.getElementById('orderAddress').value;
         const wilaya = document.getElementById('orderWilaya').value;
+        const phone = document.getElementById('orderPhone').value;
         
-        // Simple internal ID for orders without tracking
-        const simpleId = 'ORD-' + Math.floor(Math.random() * 100000);
-        
-        // Save order to history
-        const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        const user = JSON.parse(localStorage.getItem('currentUser'));
         const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-        const productsPrice = parseInt(document.getElementById('summarySubtotalHT').textContent.replace(/\D/g,'')) || 0;
-        const shippingPrice = parseInt(document.getElementById('summaryShipping').textContent.replace(/\D/g,'')) || 0;
-        const finalTotal = productsPrice + shippingPrice;
+        const checkedInputs = document.querySelectorAll('.item-checkbox input');
+        const checkedItems = cart.filter((item, idx) => checkedInputs[idx] && checkedInputs[idx].checked);
+        
+        if (checkedItems.length === 0) {
+            alert('Veuillez sélectionner au moins un article.');
+            return;
+        }
 
-        const newOrder = {
-            orderId: simpleId,
-            userId: user ? (user.email || user.username) : 'Guest',
-            userName: name,
-            phone: phone,
-            address: address + ', ' + wilaya,
-            items: cart.filter((item, idx) => document.querySelectorAll('.item-checkbox input')[idx].checked),
-            total: finalTotal,
-            shippingPrice: shippingPrice,
-            status: 'pending',
-            date: new Date().toISOString()
+        const token = localStorage.getItem('accessToken');
+        if (!token) {
+            alert('Vous devez être connecté pour passer une commande.');
+            window.location.href = 'account.html';
+            return;
+        }
+
+        const orderData = {
+            delivery_address: address + ', ' + wilaya,
+            delivery_phone: phone,
+            items: checkedItems.map(item => ({
+                product: item.id, // Assuming cart item.id is the DB product ID
+                quantity: item.quantity
+            }))
         };
-        
-        currentOrderForTracking = newOrder; // Store for potential tracking upgrade
-        
-        userOrders.push(newOrder);
-        localStorage.setItem('userOrders', JSON.stringify(userOrders));
 
-        localStorage.removeItem('cart');
-        if (window.updateCartCount) window.updateCartCount();
+        try {
+            const response = await fetch('http://127.0.0.1:8080/api/orders/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify(orderData)
+            });
 
-        // Close modal
-        closeConfirmModal();
-
-        // Show success
-        const checkoutSection = document.getElementById('checkoutSection');
-        checkoutSection.innerHTML = `
-            <div class="order-success-premium" style="text-align: center; padding: 40px 20px;">
-                <div style="width: 80px; height: 80px; background: #f9fbf2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; border: 2px solid #526315;">
-                    <i class="fa-solid fa-check" style="color: #526315; font-size: 2rem;"></i>
-                </div>
-                <h3 style="font-size: 1.8rem; margin-bottom: 20px;">${lang === 'ar' ? 'تم تأكيد طلبك!' : 'Commande Confirmée !'}</h3>
+            if (!response.ok) {
+                const err = await response.json();
+                console.error("Erreur API:", err);
                 
-                <p style="color: #666; line-height: 1.6; margin-bottom: 30px; max-width: 500px; margin-left: auto; margin-right: auto;">
-                    ${lang === 'ar' ? 'شكرا لثقتكم. سنتصل بكم قريبا لتأكيد تفاصيل التوصيل.' : 'Merci de votre confiance. Votre commande simple a été enregistrée avec succès. Notre équipe vous contactera bientôt.'}
-                </p>
+                function extractErrorMsg(errorObj) {
+                    if (typeof errorObj === 'string') return errorObj;
+                    if (Array.isArray(errorObj)) {
+                        for (let item of errorObj) {
+                            const res = extractErrorMsg(item);
+                            if (res) return res;
+                        }
+                    }
+                    if (typeof errorObj === 'object' && errorObj !== null) {
+                        if (errorObj.message) return errorObj.message;
+                        if (errorObj.detail) return errorObj.detail;
+                        if (errorObj.error) return extractErrorMsg(errorObj.error);
+                        for (let key in errorObj) {
+                            const res = extractErrorMsg(errorObj[key]);
+                            if (res) return res;
+                        }
+                    }
+                    return 'Erreur lors de la création de la commande.';
+                }
+                
+                throw new Error(extractErrorMsg(err));
+            }
 
-                <div style="background: #f8fafc; padding: 30px; border-radius: 15px; border: 1px dashed #cbd5e1; margin-bottom: 30px;">
-                    <h4 style="margin-bottom: 15px; color: var(--dark);">Voulez-vous suivre votre livraison ?</h4>
-                    <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 20px;">Activez le suivi en temps réel pour seulement 200 DZD supplémentaires.</p>
-                    <button class="checkout-btn" onclick="openTrackingService()" style="background: var(--primary); padding: 12px 30px;">
-                        <i class="fa-solid fa-map-location-dot"></i> Suivre Livraison (Optionnel)
-                    </button>
+            const savedOrder = await response.json();
+
+            // Clear ordered items from cart
+            const newCart = cart.filter((item, idx) => !(checkedInputs[idx] && checkedInputs[idx].checked));
+            localStorage.setItem('cart', JSON.stringify(newCart));
+            if (window.updateCartCount) window.updateCartCount();
+
+            // Close modal
+            closeConfirmModal();
+
+            // Show success
+            const checkoutSection = document.getElementById('checkoutSection');
+            checkoutSection.innerHTML = `
+                <div class="order-success-premium" style="text-align: center; padding: 40px 20px;">
+                    <div style="width: 80px; height: 80px; background: #f9fbf2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; border: 2px solid #526315;">
+                        <i class="fa-solid fa-check" style="color: #526315; font-size: 2rem;"></i>
+                    </div>
+                    <h3 style="font-size: 1.8rem; margin-bottom: 20px;">${lang === 'ar' ? 'تم تأكيد طلبك!' : 'Commande Confirmée !'}</h3>
+                    
+                    <p style="color: #666; line-height: 1.6; margin-bottom: 30px; max-width: 500px; margin-left: auto; margin-right: auto;">
+                        ${lang === 'ar' ? 'شكرا لثقتكم. رقم طلبك هو: ' : 'Merci de votre confiance. Votre numéro de commande est : '} <strong>#${savedOrder.id}</strong>.
+                    </p>
+
+                    <div style="background: #f8fafc; padding: 30px; border-radius: 15px; border: 1px dashed #cbd5e1; margin-bottom: 30px;">
+                        <h4 style="margin-bottom: 15px; color: var(--dark);">Prochaine étape ?</h4>
+                        <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 20px;">
+                            ${lang === 'ar' ? 'سيتم توجيهك إلى صفحة تتبع طلبك خلال لحظات...' : 'Vous allez être redirigé vers le suivi de votre commande dans quelques instants...'}
+                        </p>
+                        <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 1.5rem; color: var(--primary);"></i>
+                    </div>
                 </div>
+            `;
+            document.getElementById('cartContent').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            setTimeout(() => {
+                window.location.href = 'tracking.html?id=' + savedOrder.id;
+            }, 1000);
 
-                <a href="shop.html" style="text-decoration: none; color: #64748b; font-weight: 600;">Retour à la boutique</a>
-            </div>
-        `;
-        document.getElementById('cartContent').style.display = 'none';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (error) {
+            alert("Erreur: " + error.message);
+        }
     };
 
     // --- Init ---

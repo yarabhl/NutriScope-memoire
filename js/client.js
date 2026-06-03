@@ -120,7 +120,8 @@ document.addEventListener('DOMContentLoaded', () => {
         location.reload();
     };
 
-    // --- Registration Logic ---
+    // --- Registration Logic (Disabled to prevent conflict with live database in account.js) ---
+    /*
     const regForm = document.getElementById('regClientForm');
     if (regForm) {
         regForm.addEventListener('submit', function (e) {
@@ -161,8 +162,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+    */
 
-    // --- Login Logic Simulation ---
+    // --- Login Logic Simulation (Disabled to prevent conflict with live database in account.js) ---
+    /*
     const loginFormEl = document.querySelector('#loginForm form');
     if (loginFormEl) {
         loginFormEl.addEventListener('submit', function(e) {
@@ -177,6 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
             location.reload();
         });
     }
+    */
 
     // --- Autocomplete Wilayas ---
     const wilayas = [
