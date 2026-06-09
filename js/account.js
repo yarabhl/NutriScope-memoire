@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+(function () {
     const currentLang = localStorage.getItem('preferred-lang') || 'fr';
     const localTranslations = {
         fr: {
@@ -161,10 +161,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Core Logic ---
     let selectedRole = null;
 
-    window.selectRole = function(role) {
+    window.selectRole = function (role) {
         selectedRole = role;
         document.getElementById('roleSelectionScreen').style.display = 'none';
-        
+
         const sections = ['client', 'producer', 'delivery', 'logistics', 'warehouse', 'agent'];
         sections.forEach(s => {
             const el = document.getElementById(s + 'Section');
@@ -176,13 +176,13 @@ document.addEventListener('DOMContentLoaded', () => {
             fr: { client: "Espace Client", producer: "Espace Producteur", delivery: "Espace Livreur", logistics: "Espace Logistique", warehouse: "Espace Magasinier", agent: "Espace Agent" },
             en: { client: "Customer Area", producer: "Producer Area", delivery: "Driver Area", logistics: "Logistics Area", warehouse: "Warehouse Area", agent: "Agent Area" }
         };
-        
+
         document.getElementById('pageTitle').textContent = titles[lang][role] || "Mon Compte";
         toggleForm(role + 'Register');
         document.getElementById('backToRoleSelection').style.display = 'block';
     };
 
-    window.backToRoleSelect = function() {
+    window.backToRoleSelect = function () {
         document.getElementById('roleSelectionScreen').style.display = 'block';
         const sections = ['client', 'producer', 'delivery', 'logistics', 'warehouse', 'agent'];
         sections.forEach(s => {
@@ -193,9 +193,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('pageTitle').textContent = (localStorage.getItem('preferred-lang') === 'en') ? "My Account" : "Mon Compte";
     };
 
-    window.toggleForm = function(target) {
+    window.toggleForm = function (target) {
         const sections = [
-            'clientLogin', 'clientRegister', 
+            'clientLogin', 'clientRegister',
             'producerLogin', 'producerRegister',
             'deliveryLogin', 'deliveryRegister',
             'logisticsLogin', 'logisticsRegister',
@@ -208,7 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    window.togglePassword = function(id, icon) {
+    window.togglePassword = function (id, icon) {
         const input = document.getElementById(id);
         if (input.type === 'password') {
             input.type = 'text';
@@ -222,14 +222,31 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // --- Auth Logic ---
-    window.handleLogin = async function(e, role) {
+    window.handleLogin = async function (e, role) {
         e.preventDefault();
-        const email = e.target.querySelector('input[type="email"]').value.trim().toLowerCase();
-        const passwordInput = e.target.querySelector('input[type="password"]');
+        const form = e.currentTarget || e.target;
+        if (form.dataset.submitting === "true") return;
+        form.dataset.submitting = "true";
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        let originalBtnHtml = "";
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            originalBtnHtml = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connexion...';
+        }
+
+        const email = form.querySelector('input[type="email"]').value.trim().toLowerCase();
+        const passwordInput = form.querySelector('input[type="password"]');
         const password = passwordInput ? passwordInput.value : '';
 
         if (!validateEmail(email)) {
             window.showNotification("Email invalide !", "error");
+            delete form.dataset.submitting;
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnHtml;
+            }
             return;
         }
 
@@ -247,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const data = await response.json();
-            
+
             // Store tokens securely
             localStorage.setItem('accessToken', data.access);
             localStorage.setItem('refreshToken', data.refresh);
@@ -258,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     'Authorization': 'Bearer ' + data.access
                 }
             });
-            
+
             if (userResponse.ok) {
                 const userData = await userResponse.json();
                 const user = {
@@ -299,6 +316,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         } catch (error) {
             window.showNotification(error.message, "error");
+        } finally {
+            delete form.dataset.submitting;
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnHtml;
+            }
         }
     };
 
@@ -313,12 +336,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return re.test(phone);
     }
 
-    window.logout = function() {
+    window.logout = function () {
         localStorage.removeItem('currentUser');
         localStorage.removeItem('role');
         localStorage.removeItem('userRole');
         localStorage.removeItem('userType');
-        
+
         // Redirect to home page to force a full navigation reset
         window.location.href = 'index.html';
     };
@@ -362,8 +385,8 @@ document.addEventListener('DOMContentLoaded', () => {
             list.innerHTML = '';
             if (!val) { list.style.display = 'none'; return; }
             const matches = wilayas.filter(w => {
-                 const name = w.split('-')[1].trim().toLowerCase();
-                 return name.startsWith(val.toLowerCase());
+                const name = w.split('-')[1].trim().toLowerCase();
+                return name.startsWith(val.toLowerCase());
             });
             if (matches.length > 0) {
                 list.style.display = 'block';
@@ -383,19 +406,19 @@ document.addEventListener('DOMContentLoaded', () => {
     setupWilaya('settWilayaInput', 'settWilayaList');
 
     // --- View & Settings Logic ---
-    window.toggleView = function(target) {
+    window.toggleView = function (target) {
         const dashboard = document.getElementById('clientDashboard');
         const settings = document.getElementById('clientSettingsView');
-        
+
         if (target === 'settings') {
             const user = JSON.parse(localStorage.getItem('currentUser'));
             if (!user) return;
-            
+
             // Fill current data
             document.getElementById('settName').value = user.name || '';
             document.getElementById('settEmail').value = user.email || '';
             document.getElementById('settWilayaInput').value = user.location || '';
-            
+
             const preview = document.getElementById('settPhotoPreview');
             if (user.photo) {
                 preview.innerHTML = `<img src="${user.photo}" alt="Profile">`;
@@ -416,10 +439,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.saveAllSettings = function() {
+    window.saveAllSettings = function () {
         const viewId = 'clientSettingsView';
         clearFieldErrors(viewId);
-        
+
         const nameInput = document.getElementById('settName');
         const emailInput = document.getElementById('settEmail');
         const locationInput = document.getElementById('settWilayaInput');
@@ -476,7 +499,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         localStorage.setItem('currentUser', JSON.stringify(user));
         window.showNotification("Toutes les modifications ont été enregistrées !");
-        
+
         setTimeout(() => {
             location.reload(); // Refresh to update all UI links and labels
         }, 1000);
@@ -486,8 +509,19 @@ document.addEventListener('DOMContentLoaded', () => {
     function handleRegister(formId, role) {
         const form = document.getElementById(formId);
         if (!form) return;
-        form.onsubmit = async function(e) {
+        form.onsubmit = async function (e) {
             e.preventDefault();
+            if (form.dataset.submitting === "true") return;
+            form.dataset.submitting = "true";
+
+            const submitBtn = form.querySelector('button[type="submit"]');
+            let originalBtnHtml = "";
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                originalBtnHtml = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Inscription...';
+            }
+
             clearFieldErrors(formId);
 
             const nameInput = form.querySelector('input[placeholder*="Nom"], input[id*="Name"], input[id*="Agency"]');
@@ -533,7 +567,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 hasError = true;
             }
 
-            if (hasError) return;
+            if (hasError) {
+                delete form.dataset.submitting;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHtml;
+                }
+                return;
+            }
 
             // Role specific data
             let extraData = {};
@@ -610,7 +651,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             'Authorization': 'Bearer ' + data.access
                         }
                     });
-                    
+
                     if (userResponse.ok) {
                         const userData = await userResponse.json();
                         const user = {
@@ -653,6 +694,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } catch (error) {
                 window.showNotification(error.message, "error");
+            } finally {
+                delete form.dataset.submitting;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHtml;
+                }
             }
         };
     }
@@ -661,14 +708,13 @@ document.addEventListener('DOMContentLoaded', () => {
     handleRegister('regDeliveryForm', 'delivery');
     handleRegister('regLogisticsForm', 'logistics');
     handleRegister('regWarehouseForm', 'warehouse');
-    handleRegister('regAgentForm', 'agent');
 
     // --- Profile Photo Preview ---
-    window.previewProfilePhoto = function(input, previewId) {
+    window.previewProfilePhoto = function (input, previewId) {
         const file = input.files[0];
         if (file) {
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = function (e) {
                 const preview = document.getElementById(previewId);
                 preview.innerHTML = `<img src="${e.target.result}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
                 preview.dataset.photo = e.target.result;
@@ -678,7 +724,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // --- Vendor Type Toggle ---
-    window.toggleVendorFields = function(type) {
+    window.toggleVendorFields = function (type) {
         const entFields = document.getElementById('enterpriseFields');
         const docLabel = document.getElementById('docLabel');
         const typePart = document.getElementById('typePart');
@@ -750,7 +796,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    window.deleteUserProduct = async function(id) {
+    window.deleteUserProduct = async function (id) {
         if (confirm('Voulez-vous vraiment supprimer ce produit ?')) {
             const token = localStorage.getItem('accessToken');
             try {
@@ -773,13 +819,13 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // --- Forgot Password Flow ---
-    window.showForgotModal = function() {
+    window.showForgotModal = function () {
         const modal = document.getElementById('forgotPassModal');
         modal.classList.add('show');
         renderForgotStep1();
     };
 
-    window.closeForgotModal = function() {
+    window.closeForgotModal = function () {
         document.getElementById('forgotPassModal').classList.remove('show');
     };
 
@@ -802,7 +848,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }
 
-    window.renderForgotStep2 = function(method) {
+    window.renderForgotStep2 = function (method) {
         const modal = document.getElementById('forgotPassModal');
         const isEmail = method === 'email';
         modal.innerHTML = `
@@ -819,14 +865,14 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     };
 
-    window.handleForgotSubmit = function(e, method) {
+    window.handleForgotSubmit = function (e, method) {
         e.preventDefault();
         const val = document.getElementById('forgotInput').value;
         if (method === 'email' && !validateEmail(val)) return window.showNotification("Email invalide", "error");
         if (method === 'sms' && !validateAlgerianPhone(val)) return window.showNotification("Numéro invalide", "error");
 
         window.showNotification(method === 'email' ? "Lien de validation envoyé à " + val : "Code de vérification envoyé à " + val);
-        
+
         if (method === 'sms') {
             renderForgotStep3();
         } else {
@@ -858,7 +904,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const initSession = async () => {
         const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
         const accessToken = localStorage.getItem('accessToken');
-        
+
         if (user && accessToken) {
             try {
                 // Secure server validation
@@ -867,12 +913,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         'Authorization': 'Bearer ' + accessToken
                     }
                 });
-                
+
                 if (response.ok) {
                     // Valid backend-authenticated session
                     document.getElementById('roleSelectionScreen').style.display = 'none';
                     document.getElementById('backToRoleSelection').style.display = 'none';
-                    
+
                     ['client', 'producer', 'delivery', 'logistics', 'warehouse'].forEach(s => {
                         const el = document.getElementById(s + 'Section');
                         if (el) el.style.display = 'none';
@@ -882,7 +928,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         document.getElementById('clientDashboard').style.display = 'block';
                         document.getElementById('dashClientName').textContent = user.name;
                         document.getElementById('dashClientEmail').textContent = user.email;
-                        
+
                         const badge = document.getElementById('dashUserTypeBadge');
                         if (badge) {
                             badge.textContent = 'Client';
@@ -901,13 +947,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         document.getElementById('vendorDashboard').style.display = 'block';
                         document.getElementById('dashVendorName').textContent = user.name;
                         document.getElementById('dashVendorEmail').textContent = user.email;
-                        
+
                         const badge = document.querySelector('.badge.premium');
-                        const roleNames = { 
-                            producer: "Producteur", 
-                            delivery: "Livreur", 
-                            logistics: "Logistique", 
-                            warehouse: "Magasinier" 
+                        const roleNames = {
+                            producer: "Producteur",
+                            delivery: "Livreur",
+                            logistics: "Logistique",
+                            warehouse: "Magasinier"
                         };
                         if (badge) badge.textContent = roleNames[user.type] || "Membre Pro";
 
@@ -920,12 +966,12 @@ document.addEventListener('DOMContentLoaded', () => {
                             // Hide "Add Product" and products grid
                             const addBtn = document.getElementById('addProductBtn');
                             if (addBtn) addBtn.style.display = 'none';
-                            
+
                             const grid = document.getElementById('vendorProductsGrid');
                             if (grid) grid.style.display = 'none';
 
                             const sectionTitle = document.getElementById('producerSectionTitle');
-                            
+
                             if (user.type === 'warehouse') {
                                 // ── Magasinier API Dashboard ──
                                 if (sectionTitle) sectionTitle.textContent = "Commandes à préparer";
@@ -940,7 +986,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 document.getElementById('labelMyProducts').textContent = "À Expédier";
                                 document.getElementById('labelMySales').textContent = "";
                                 if (grid) grid.style.display = 'grid';
-                                
+
                                 const logiMenu = document.getElementById('logiQuickAccess');
                                 const producerSec = document.getElementById('producerActionsSection');
                                 if (logiMenu) logiMenu.style.display = 'block';
@@ -948,7 +994,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                                 const avatarElL = document.querySelector('#vendorDashboard .user-avatar i');
                                 if (avatarElL) { avatarElL.className = 'fa-solid fa-network-wired'; avatarElL.style.color = '#1e3a5f'; }
-                                
+
                                 loadRoleDashboard('logistics');
 
                             } else if (user.type === 'delivery') {
@@ -968,30 +1014,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
                                 loadRoleDashboard('delivery');
 
-                            } else if (user.type === 'agent') {
-                                // ── Agent Financier API Dashboard ──
-                                if (sectionTitle) sectionTitle.textContent = "Gestion Financière";
-                                document.getElementById('labelMyProducts').textContent = "Paiements validés";
-                                document.getElementById('labelMySales').textContent = "";
-                                if (grid) grid.style.display = 'grid';
 
-                                const agentMenu = document.getElementById('agentQuickAccess');
-                                const producerSec = document.getElementById('producerActionsSection');
-                                if (agentMenu) agentMenu.style.display = 'block';
-                                if (producerSec) producerSec.style.display = 'none';
-
-                                const avatarElA = document.querySelector('#vendorDashboard .user-avatar i');
-                                if (avatarElA) { avatarElA.className = 'fa-solid fa-wallet'; avatarElA.style.color = '#2563eb'; }
-
-                                loadRoleDashboard('agent');
+                            }
+                            if (user.hasCert || user.hasPermitDoc) {
+                                document.getElementById('verifiedBadge').style.display = 'inline-block';
                             }
                         } else {
                             // Standard Producer behavior
                             renderVendorProducts();
-                        }
-
-                        if (user.hasCert || user.hasPermitDoc) {
-                            document.getElementById('verifiedBadge').style.display = 'inline-block';
                         }
                     }
                     return;
@@ -1000,41 +1030,41 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.error("Verification error:", err);
             }
         }
-        
+
         // Session invalid or offline: clear and show role selection
         localStorage.removeItem('currentUser');
-        localStorage.removeItem('userRole');
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
-        const screen = document.getElementById('roleSelectionScreen');
-        if (screen) screen.style.display = 'block';
-    };
-    initSession();
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('accessToken');
+            localStorage.removeItem('refreshToken');
+            const screen = document.getElementById('roleSelectionScreen');
+            if (screen) screen.style.display = 'block';
+        };
+        initSession();
 
-    // --- Dynamic API Dashboards ---
-    async function loadRoleDashboard(userType) {
-        const token = localStorage.getItem('accessToken');
-        if(!token) return;
-        try {
-            const response = await fetch('http://127.0.0.1:8080/api/orders/', {
-                headers: { 'Authorization': 'Bearer ' + token }
-            });
-            if(!response.ok) return;
-            const orders = await response.json();
-            
-            const grid = document.getElementById('vendorProductsGrid');
-            if(!grid) return;
-            
-            const countEl = document.getElementById('countMyProducts');
-            if(countEl) countEl.textContent = orders.length;
+        // --- Dynamic API Dashboards ---
+        async function loadRoleDashboard(userType) {
+            const token = localStorage.getItem('accessToken');
+            if (!token) return;
+            try {
+                const response = await fetch('http://127.0.0.1:8080/api/orders/', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!response.ok) return;
+                const orders = await response.json();
 
-            if (orders.length === 0) {
-                grid.innerHTML = '<p class="empty-msg" style="grid-column: 1 / -1;">Aucune commande pour le moment.</p>';
-                return;
-            }
-            
-            if(userType === 'warehouse') {
-                grid.innerHTML = orders.map(o => `
+                const grid = document.getElementById('vendorProductsGrid');
+                if (!grid) return;
+
+                const countEl = document.getElementById('countMyProducts');
+                if (countEl) countEl.textContent = orders.length;
+
+                if (orders.length === 0) {
+                    grid.innerHTML = '<p class="empty-msg" style="grid-column: 1 / -1;">Aucune commande pour le moment.</p>';
+                    return;
+                }
+
+                if (userType === 'warehouse') {
+                    grid.innerHTML = orders.map(o => `
                     <div class="mini-product-card" style="padding:15px; text-align:left; display:block;">
                         <h4>Commande #${o.id}</h4>
                         <p style="margin:5px 0; color:#666; font-size:0.9rem;">Date: ${new Date(o.created_at).toLocaleDateString()}</p>
@@ -1043,8 +1073,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button onclick="updateOrderStatus(${o.id}, 'warehouse')" class="checkout-btn" style="width:100%; margin-top:15px; background:#16a34a; padding:10px; font-size:0.9rem;">✅ Confirmer Préparation</button>
                     </div>
                 `).join('');
-            } else if (userType === 'logistics') {
-                grid.innerHTML = orders.map(o => `
+                } else if (userType === 'logistics') {
+                    grid.innerHTML = orders.map(o => `
                     <div class="mini-product-card" style="padding:15px; text-align:left; display:block;">
                         <h4>Commande #${o.id}</h4>
                         <p style="margin:5px 0; color:#666; font-size:0.9rem;">Lieu: ${o.delivery_address}</p>
@@ -1052,8 +1082,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button onclick="updateOrderStatus(${o.id}, 'logistics')" class="checkout-btn" style="width:100%; margin-top:15px; background:#1e3a5f; padding:10px; font-size:0.9rem;">🚚 Assigner et Expédier</button>
                     </div>
                 `).join('');
-            } else if (userType === 'delivery') {
-                grid.innerHTML = orders.map(o => `
+                } else if (userType === 'delivery') {
+                    grid.innerHTML = orders.map(o => `
                     <div class="mini-product-card" style="padding:15px; text-align:left; display:block;">
                         <h4>Commande #${o.id}</h4>
                         <p style="margin:5px 0; color:#666; font-size:0.9rem;">Adresse: ${o.delivery_address}</p>
@@ -1062,40 +1092,32 @@ document.addEventListener('DOMContentLoaded', () => {
                         ${o.status !== 'delivered' ? `<button onclick="updateOrderStatus(${o.id}, 'delivered')" class="checkout-btn" style="width:100%; margin-top:15px; background:#166534; padding:10px; font-size:0.9rem;">📦 Confirmer Livraison</button>` : ''}
                     </div>
                 `).join('');
-            } else if (userType === 'agent') {
-                grid.innerHTML = orders.map(o => `
-                    <div class="mini-product-card" style="padding:15px; text-align:left; display:block;">
-                        <h4>Commande #${o.id}</h4>
-                        <p style="margin:5px 0; color:#666; font-size:0.9rem;">Total: ${o.total_price} DZD</p>
-                        <p style="margin:5px 0;">Statut: <span class="badge certified">Livrée</span></p>
-                        <button class="checkout-btn" style="width:100%; margin-top:15px; background:#2563eb; padding:10px; font-size:0.9rem;">💸 Transférer au Producteur</button>
-                    </div>
-                `).join('');
-            }
-        } catch(e) { console.error(e); }
-    }
 
-    window.updateOrderStatus = async function(orderId, newStatus) {
-        const token = localStorage.getItem('accessToken');
-        if(!confirm("Confirmer la mise à jour du statut de cette commande ?")) return;
-        try {
-            const res = await fetch(`http://127.0.0.1:8080/api/orders/${orderId}/status/`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token
-                },
-                body: JSON.stringify({ status: newStatus })
-            });
-            if(res.ok) {
-                window.showNotification("Statut mis à jour avec succès !");
-                const user = JSON.parse(localStorage.getItem('currentUser'));
-                loadRoleDashboard(user.type); // Refresh
-            } else {
-                const err = await res.json();
-                alert(err.error || "Erreur lors de la mise à jour.");
-            }
-        } catch(e) { console.error(e); }
-    };
+                }
+            } catch (e) { console.error(e); }
+        }
 
-});
+        window.updateOrderStatus = async function (orderId, newStatus) {
+            const token = localStorage.getItem('accessToken');
+            if (!confirm("Confirmer la mise à jour du statut de cette commande ?")) return;
+            try {
+                const res = await fetch(`http://127.0.0.1:8080/api/orders/${orderId}/status/`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                if (res.ok) {
+                    window.showNotification("Statut mis à jour avec succès !");
+                    const user = JSON.parse(localStorage.getItem('currentUser'));
+                    loadRoleDashboard(user.type); // Refresh
+                } else {
+                    const err = await res.json();
+                    alert(err.error || "Erreur lors de la mise à jour.");
+                }
+            } catch (e) { console.error(e); }
+        };
+
+})();

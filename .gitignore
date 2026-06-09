@@ -17,6 +17,7 @@ backend/nutriscope_backend/.env
 # Databases
 *.sqlite3
 db.sqlite3
+*.sql
 
 # OS files
 Thumbs.db

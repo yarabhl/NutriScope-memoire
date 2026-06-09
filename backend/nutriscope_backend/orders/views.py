@@ -25,8 +25,6 @@ class OrderViewSet(viewsets.ModelViewSet):
             return base_queryset.filter(status__in=['pending', 'paid', 'warehouse', 'logistics', 'delivery', 'delivered', 'cancelled']).order_by('-created_at')
         elif user.role == 'delivery':
             return base_queryset.filter(status__in=['logistics', 'delivery'], delivery_assignment__driver=user).order_by('-created_at')
-        elif user.role == 'agent':
-            return base_queryset.filter(status__in=['pending', 'paid', 'delivered']).order_by('-created_at')
         elif user.role == 'producer':
             return base_queryset.filter(items__product__producer=user).distinct().order_by('-created_at')
         return Order.objects.none()
@@ -83,8 +81,8 @@ class OrderViewSet(viewsets.ModelViewSet):
     def pay(self, request, pk=None):
         order = self.get_object()
         user = request.user
-        if user.role != 'agent':
-            return Response({'error': 'Seuls les agents financiers peuvent valider les paiements.'}, status=status.HTTP_403_FORBIDDEN)
+        if user.role != 'logistics':
+            return Response({'error': 'Seuls les coordinateurs logistiques peuvent valider les paiements.'}, status=status.HTTP_403_FORBIDDEN)
             
         action_type = request.data.get('action') # 'paid', 'issue', or 'pay_driver'
         

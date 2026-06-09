@@ -652,12 +652,7 @@ function renderRoleBasedNavigation() {
         );
     }
 
-    // Agent Items
-    if (role === 'agent') {
-        menuStructure.push(
-            { href: 'agent-dashboard.html', icon: 'fa-chart-pie', label: 'sidebar-agent-dash', fallback: 'Dashboard Agent' }
-        );
-    }
+
 
     menuStructure.push({ type: 'separator' });
 
@@ -731,7 +726,6 @@ async function checkAuthAndAccess() {
         'logistics-delivery.html': ['logistics'],
         'logistics-drivers.html': ['logistics'],
         'deliveries.html': ['delivery'],
-        'agent-dashboard.html': ['agent'],
         'orders.html': ['client'],
         'tracking.html': ['client'],
         'notifications.html': ['client', 'producer']

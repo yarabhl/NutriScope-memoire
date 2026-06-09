@@ -150,12 +150,7 @@
                                 <p data-i18n="role-warehouse-desc">Pour gérer les stocks et l'entreposage des produits.</p>
                                 <span class="role-btn" data-i18n="role-btn-common">Accéder</span>
                             </div>
-                            <div class="role-card" onclick="selectRole('agent')">
-                                <i class="fa-solid fa-cash-register role-icon"></i>
-                                <h3 data-i18n="role-agent-title">Agent de Paiement</h3>
-                                <p data-i18n="role-agent-desc">Pour gérer les encaissements et la redistribution des gains.</p>
-                                <span class="role-btn" data-i18n="role-btn-common">Accéder</span>
-                            </div>
+
                         </div>
                     </div>
 
@@ -420,41 +415,7 @@
                         </div>
                     </div>
 
-                    <!-- Agent Section -->
-                    <div id="agentSection" style="display:none">
-                        <div id="agentRegisterForm" style="display:none">
-                            <form class="account-form" id="regAgentForm">
-                                <input type="text" id="regAgentName" placeholder="Nom complet" data-i18n="name-placeholder" required minlength="3">
-                                <div class="field-error" id="regAgentName-error"></div>
-                                <input type="email" id="regAgentEmail" placeholder="Email" data-i18n="email-placeholder" required>
-                                <div class="field-error" id="regAgentEmail-error"></div>
-                                <div class="password-wrapper">
-                                    <input type="password" id="regAgentPass" placeholder="Mot de passe" data-i18n="password-placeholder" required>
-                                    <i class="fa-regular fa-eye-slash toggle-pass" onclick="togglePassword('regAgentPass', this)"></i>
-                                </div>
-                                <div class="field-error" id="regAgentPass-error"></div>
-                                <div class="password-wrapper">
-                                    <input type="password" id="regAgentConfirmPass" placeholder="Confirmer" data-i18n="confirm-password-placeholder" required>
-                                    <i class="fa-regular fa-eye-slash toggle-pass" onclick="togglePassword('regAgentConfirmPass', this)"></i>
-                                </div>
-                                <div class="field-error" id="regAgentConfirmPass-error"></div>
-                                <input type="text" id="agentWilayaInput" value="23 - Annaba" readonly hidden>
-                                <button type="submit" data-i18n="btn-register">Créer un compte</button>
-                            </form>
-                            <p class="switch-form" onclick="toggleForm('agentLogin')" data-i18n="switch-login">Déjà un compte ? Se connecter</p>
-                        </div>
-                        <div id="agentLoginForm">
-                            <form class="account-form" onsubmit="handleLogin(event, 'agent')">
-                                <input type="email" placeholder="Email" data-i18n="email-placeholder" required>
-                                <div class="password-wrapper">
-                                    <input type="password" id="agentLogPass" placeholder="Mot de passe" data-i18n="password-placeholder" required>
-                                    <i class="fa-regular fa-eye-slash toggle-pass" onclick="togglePassword('agentLogPass', this)"></i>
-                                </div>
-                                <button type="submit" data-i18n="btn-login">Se connecter</button>
-                            </form>
-                            <p class="switch-form" onclick="toggleForm('agentRegister')" data-i18n="switch-register-agent">Compte Agent</p>
-                        </div>
-                    </div>
+
 
                     <!-- Dashboards (Initially Hidden) -->
                     <div id="clientDashboard" style="display: none;">
@@ -614,23 +575,6 @@
                                  <div class="setting-item" onclick="window.location.href='logistics.html'">
                                      <i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i>
                                      <span>Gérer les alertes</span>
-                                     <i class="fa-solid fa-chevron-right"></i>
-                                 </div>
-                             </div>
-                         </div>
-
-                         <!-- Agent Quick Access (shown only for agent role) -->
-                         <div id="agentQuickAccess" style="display:none;" class="dashboard-section">
-                             <div class="settings-list">
-                                 <div class="setting-item" onclick="window.location.href='agent-dashboard.html'"
-                                      style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1.5px solid #3b82f6;border-radius:14px;margin-bottom:10px;">
-                                     <i class="fa-solid fa-chart-pie" style="color:#2563eb;"></i>
-                                     <span style="font-weight:700;color:#1e293b;">Accéder au Dashboard Financier</span>
-                                     <i class="fa-solid fa-chevron-right" style="color:#2563eb;"></i>
-                                 </div>
-                                 <div class="setting-item" onclick="window.location.href='agent-dashboard.html'">
-                                     <i class="fa-solid fa-money-bill-transfer" style="color:#10b981;"></i>
-                                     <span>Flux de paiements</span>
                                      <i class="fa-solid fa-chevron-right"></i>
                                  </div>
                              </div>
